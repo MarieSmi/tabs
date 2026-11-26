@@ -2175,6 +2175,7 @@
       if (!tabDotsScope.hidden) {
         const menu = stageRect(tabDotsMenu);
         const spaceOnRight = stage.clientWidth - (menu.left + menu.width);
+        tabDotsScope.style.maxWidth = `${Math.floor(Math.max(menu.left, spaceOnRight))}px`;
         tabDotsScope.classList.toggle('is-right', spaceOnRight >= tabDotsScope.offsetWidth);
         tabDotsScope.style.top = `${tabDotsDownload.offsetTop - tabDotsScope.querySelector('button').offsetTop}px`;
       }
@@ -2197,6 +2198,10 @@
   // tw: { start — снимок при открытии, screen: 'list' | 'edit', editId — открытая вкладка, isNew — экран новой вкладки, prevActive }
   let tw = null;
   const twAccess = $('#twAccess');
+  const twRoleSelection = $('#twRoleSelection');
+  const twRoleNames = $('#twRoleNames');
+  const twRoleCount = $('#twRoleCount');
+  const twRoleMore = $('#twRoleMore');
   const rolesLayer = $('#tabRolesLayer');
   const rolesDialog = $('#tabRoles');
   const rolesSearch = $('#tabRolesSearch');
@@ -2256,10 +2261,12 @@
     if (rolesLayer.hidden) return;
     rolesLayer.hidden = true;
     twAccess.setAttribute('aria-expanded', 'false');
-    if (returnFocus) twAccess.focus();
+    twRoleCount.setAttribute('aria-expanded', 'false');
+    twRoleMore.setAttribute('aria-expanded', 'false');
+    if (returnFocus) (twAccess.hidden ? twRoleMore : twAccess).focus();
   }
 
-  twAccess.addEventListener('click', () => {
+  function openTabRoles(event) {
     const tab = findTab(tw.editId);
     if (!tab) return;
     closeTabMenus();
@@ -2269,8 +2276,16 @@
     filterRoleRows();
     updateRoleSelection();
     rolesLayer.hidden = false;
-    twAccess.setAttribute('aria-expanded', 'true');
+    event.currentTarget.setAttribute('aria-expanded', 'true');
     rolesDialog.focus();
+  }
+  twAccess.addEventListener('click', openTabRoles);
+  twRoleCount.addEventListener('click', openTabRoles);
+  twRoleMore.addEventListener('click', openTabRoles);
+  $('#twRoleClear').addEventListener('click', () => {
+    delete findTab(tw.editId).roleGroups;
+    renderTabsWin();
+    twAccess.focus();
   });
   functionalRoles.addEventListener('click', () => {
     functionalOpen = !functionalOpen;
@@ -2281,14 +2296,15 @@
     selectedRoles = new Set(rolesAll.checked ? roleRows.keys() : []);
     updateRoleSelection();
   });
-  rolesClose.addEventListener('click', () => closeTabRoles(true));
-  rolesDone.addEventListener('click', () => {
+  function applyTabRoles() {
     const tab = findTab(tw.editId);
-    if (selectedRoles.size === roleRows.length) delete tab.roleGroups;
+    if (selectedRoles.size === 0 || selectedRoles.size === roleRows.length) delete tab.roleGroups;
     else tab.roleGroups = [...selectedRoles].sort((a, b) => a - b);
     renderTabsWin();
     closeTabRoles(true);
-  });
+  }
+  rolesClose.addEventListener('click', applyTabRoles);
+  rolesDone.addEventListener('click', applyTabRoles);
   rolesLayer.addEventListener('click', (e) => {
     if (e.target === rolesLayer) closeTabRoles(true);
   });
@@ -2375,10 +2391,27 @@
     twReset.disabled = tabsSnapshot() === tw.start;
     if (edit) {
       const tab = findTab(tw.editId);
+      const roles = tab?.roleGroups ?? [];
       twAccess.disabled = !tab;
-      twAccess.textContent = tab?.roleGroups?.length
-        ? 'Доступна выбранным ролям'
-        : 'Доступна всем пользователям';
+      twAccess.hidden = roles.length > 0;
+      twRoleSelection.hidden = roles.length === 0;
+      twRoleCount.textContent = `(${roles.length})`;
+      twRoleCount.setAttribute('aria-label', `Открыть выбор ролей, выбрано: ${roles.length}`);
+      twRoleNames.replaceChildren(...roles.map((index) => {
+        const name = roleGroups[index];
+        const item = el('li', 'tw-access__role');
+        const remove = el('button', 'tw-access__remove', '<span aria-hidden="true">&#xE66C;</span>');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Убрать роль «${name}»`);
+        remove.addEventListener('click', () => {
+          tab.roleGroups = roles.filter((role) => role !== index);
+          if (!tab.roleGroups.length) delete tab.roleGroups;
+          renderTabsWin();
+          (twAccess.hidden ? twRoleMore : twAccess).focus();
+        });
+        item.append(name, remove);
+        return item;
+      }));
       return;
     }
     twList.innerHTML = '';
@@ -2393,6 +2426,13 @@
         (t.installation ? '' : '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24">&#xEB72;</span></button>'));
       row.append(text);
       appendInstallationIcon(row, t);
+      const names = t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
+      if (names) {
+        const roles = el('span', 'tw-row__roles');
+        roles.textContent = names;
+        roles.title = names;
+        row.append(roles);
+      }
       row.append(cmds);
       twList.append(row);
     });
@@ -3566,12 +3606,15 @@
       insideSnap = snapshot();
     });
   }
+  function openAccountScenario() {
+    if (frame) frame.select('editor-account');
+    else changeScenario({ scenario: 'editor-account' });
+  }
+
   $('.ctor-header .done-btn').addEventListener('click', () => {
-    // «Общее демо»: ✓ сохраняет настройки и уводит на сценарий захода из админки
     if (stage.dataset.scenario === 'demo') {
       saveScenarioTabs();
-      if (frame) frame.select('editor-inside');
-      else changeScenario({ scenario: 'editor-inside' });
+      openAccountScenario();
       return;
     }
     if (insideSnap === null) return;
@@ -3581,6 +3624,10 @@
     showInside();
   });
   $('.ctor-header .close-btn').addEventListener('click', () => {
+    if (stage.dataset.scenario === 'demo') {
+      openAccountScenario();
+      return;
+    }
     if (insideSnap === null) return;
     record();
     if (snapshot() === insideSnap) { resetHistory(); showInside(); return; }

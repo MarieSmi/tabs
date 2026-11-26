@@ -806,7 +806,17 @@
         <div class="tw-list" id="twList"></div>
         <div class="set-win__body tw-edit" id="twEdit">
           <input class="tw-input" type="text" id="twInput" placeholder="Новая вкладка" spellcheck="false" autocomplete="off">
-          <div class="tw-access"><button class="mw-link" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button></div>
+          <div class="tw-access">
+            <button class="mw-link" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
+            <div class="tw-access__selection" id="twRoleSelection" hidden>
+              <ul class="tw-access__roles" id="twRoleNames" aria-label="Выбранные роли"></ul>
+              <button class="tw-access__count" id="twRoleCount" type="button" aria-label="Открыть выбор ролей" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false"></button>
+              <div class="tw-access__actions">
+                <button type="button" id="twRoleMore" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">+ещё</button>
+                <button type="button" id="twRoleClear">Очистить</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

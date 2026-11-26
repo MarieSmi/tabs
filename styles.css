@@ -1507,7 +1507,10 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-list { display: flex; flex-direction: column; padding: 8px 0; background: #fff; border-radius: 8px; }
 .tw-row { position: relative; display: flex; align-items: center; height: 31px; padding: 3px 12px 4px; background: #fff; cursor: pointer; transition: background-color .12s; }
 .tw-row__text { font-size: 14px; letter-spacing: -.1974px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-row:has(.tw-row__roles) .tw-row__text { flex: none; max-width: 50%; }
+.tw-row__roles { min-width: 0; margin-left: 6px; font-size: 14px; letter-spacing: -.1974px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tw-row__cmds { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }
+.tw-row:has(.tw-row__roles) .tw-row__cmds { background: #f3f4f8; box-shadow: 0 0 8px 6px #f3f4f8; }
 .tw-row__cmd { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .tw-row__cmd .ico24 { color: var(--label); transition: color .12s; }
 .tw-row__cmd:hover .ico24 { color: var(--text); }
@@ -1522,8 +1525,16 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   font: inherit; font-size: 16px; letter-spacing: -.2256px; color: var(--text);
 }
 .tw-input::placeholder { color: rgba(137, 145, 169, .6); }
-.tw-access { display: flex; align-items: center; height: 24px; }
 .tw-access .mw-link { display: flex; align-items: center; }
+.tw-access :is(.mw-link, .tw-access__selection)[hidden] { display: none; }
+.tw-access__selection { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 14px; line-height: 20px; letter-spacing: -.1974px; }
+.tw-access__roles { display: contents; }
+.tw-access__role { display: inline-flex; align-items: center; padding-right: 4px; }
+.tw-access__remove { width: 16px; height: 16px; font: 16px/1 "cbuc-icons"; color: #ccc; }
+.tw-access__count { padding-right: 5px; color: #8991a9; }
+.tw-access__actions { display: flex; align-items: center; gap: 8px; color: #8991a9; }
+.tw-access__actions button { height: 20px; font-size: 12px; letter-spacing: -.1692px; }
+.tw-access__selection button:hover { color: var(--link-hover); }
 
 .tab-roles-layer { position: absolute; inset: 0; z-index: 60; }
 .tab-roles {
@@ -1608,6 +1619,8 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
 #tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
 #tabDotsDownload .rp-more-item__arrow { margin-left: auto; }
+#tabDotsScope { width: max-content; }
+#tabDotsScope .mw-menu__text { display: block; line-height: 31px; }
 #tabDotsScope.is-right { left: 100%; right: auto; }
 
 /* ---------- Тултип ---------- */
