@@ -1872,7 +1872,8 @@
     setDashResetOpen(false);
     if (!findTab(activeTab)) activeTab = tabs[0]?.id ?? null;
     const canDemoDashReset = ['demo', 'editor-user'].includes(stage.dataset.scenario);
-    const showDashReset = canDemoDashReset && dashLayoutChanged;
+    const canEditDash = canDemoDashReset && !stage.classList.contains('is-runtime');
+    const showDashReset = canEditDash && dashLayoutChanged;
     tabsList.innerHTML = '';
     rpScopeTabs.replaceChildren(...tabs.map(({ title }) => {
       const item = el('button', 'mw-menu__item');
@@ -1899,8 +1900,8 @@
     }
     const pane = findTab(activeTab)?.pane ?? 'main';
     for (const p of pageMain.querySelectorAll('.dash')) p.hidden = p.dataset.pane !== pane;
-    dashPin.hidden = !canDemoDashReset || dashLayoutChanged || pane !== 'main';
-    dashCompanies.hidden = showDashReset;
+    dashPin.hidden = !canEditDash || dashLayoutChanged || pane !== 'main';
+    dashCompanies.hidden = canDemoDashReset && dashLayoutChanged;
   }
 
   // single — сценарии «Добавление вкладки»: только «Главный», виджет вкладок скрыт до добавления вкладки (.tabs-added).
@@ -3394,8 +3395,13 @@
       selectTabs(false);
       if (state.page.section) { state.page = { section: null, item: null }; updatePage(); renderAccordion(); } // дашборд — Главная
       stage.classList.add('is-runtime');
+      renderTabs();
     },
-    hide() { stage.classList.remove('is-runtime'); },
+    hide() {
+      if (!stage.classList.contains('is-runtime')) return;
+      stage.classList.remove('is-runtime');
+      renderTabs();
+    },
   };
   // ключ — сценарий или «сценарий:вилка»
   const ENTRIES = {

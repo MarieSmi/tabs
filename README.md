@@ -8,8 +8,13 @@
 ## Ссылки
 
 - Локальное демо: http://127.0.0.1:8765/
+- Демо на GitHub Pages: https://mariesmi.github.io/tabs/
 - Репозиторий (публичный): https://github.com/MarieSmi/tabs
 - Шапка демо и вспомогательная панель — модуль demo-frame из https://github.com/MarieSmi/ui-kit вместе с токенами (подключён с jsDelivr по тегу, `index.html`)
+
+## Публикация
+
+GitHub Pages публикует сайт из корня ветки `main`. Файл `.nojekyll` отключает обработку Jekyll.
 
 ## Источники в Figma
 
