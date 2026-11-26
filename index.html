@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/property-editor/property-editor.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/button/button.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,40 +19,43 @@
     <div class="stage tabs-added" id="stage" data-scenario="demo">
 
       <!-- Шапка конструктора -->
-      <header class="ctor-header">
-        <div class="ctor-header__left">
-          <div class="pill-group">
-            <button class="tb-btn tb-btn--text" type="button" id="menuBtn"><span class="ico">&#xEBBE;</span><span class="tb-btn__label">Меню</span></button>
-            <button class="tb-btn tb-btn--text" type="button" id="logoBtn"><span class="ico">&#xE9E2;</span><span class="tb-btn__label">Логотип</span></button>
+      <header class="ctor-header ch">
+        <div class="ch-title">Название сайта</div>
+        <div class="ch-center">
+          <div class="ch-tumbler" aria-label="Устройство">
+            <button class="ch-seg is-active" type="button" id="devDesktop" aria-label="Десктоп"><span class="ch-seg__ico">&#xE730;</span></button>
+            <button class="ch-seg" type="button" id="devMobile" aria-label="Мобильная версия"><span class="ch-seg__ico">&#xE637;</span></button>
+            <button class="ch-seg" type="button" aria-label="Ещё"><span class="ch-seg__ico">&#xEAB4;</span></button>
           </div>
         </div>
-
-        <div class="ctor-header__center">
-          <div class="ctor-header__tools">
-            <div class="pill-group" id="alignGroup" role="radiogroup" aria-label="Позиционирование контента">
-              <button class="tb-btn" type="button" role="radio" data-align="left" aria-label="Слева" aria-checked="false"><span class="ico">&#xE6C0;</span></button>
-              <button class="tb-btn" type="button" role="radio" data-align="center" aria-label="По центру" aria-checked="false"><span class="ico">&#xE6BF;</span></button>
-              <button class="tb-btn is-active" type="button" role="radio" data-align="stretch" aria-label="Растянуть" aria-checked="true"><span class="ico">&#xE6C2;</span></button>
-            </div>
-            <div class="pill-group pill-group--r12">
-              <!-- Десктоп / мобилка: мобильный вид — во всех сценариях (в точках захода — в конструкторе) -->
-              <button class="tb-btn is-active" type="button" id="devDesktop" aria-label="Десктоп"><span class="ico">&#xE730;</span></button>
-              <button class="tb-btn" type="button" id="devMobile" aria-label="Мобильная версия"><span class="ico">&#xE637;</span></button>
-              <button class="tb-btn" type="button"><span class="ico">&#xEAB4;</span></button>
-            </div>
-            <div class="pill-group pill-group--r12">
-              <button class="tb-btn" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="ico">&#xE6CF;</span></button>
-              <button class="tb-btn" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="ico">&#xE6CA;</span></button>
-              <button class="tb-btn" type="button"><span class="ico">&#xE629;</span></button>
-              <button class="tb-btn tb-btn--zoom" type="button">100%</button>
+        <div class="ch-right">
+          <div class="ch-cmds">
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" aria-label="Сбросить" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" aria-label="Предпросмотр"><span class="btn__icon">&#xEAB9;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" aria-label="Компоновка"><span class="btn__icon">&#xEBBA;</span></button>
+            <div class="ch-zoom">
+              <span class="ch-zoom__sep"></span>
+              <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Уменьшить"><span class="btn__icon">&#xE6EA;</span></button>
+              <button class="btn btn--link btn--style-label btn--size-m ch-zoom__val" type="button">100%</button>
+              <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Увеличить"><span class="btn__icon">&#xE6E9;</span></button>
             </div>
           </div>
+          <div class="ch-save">
+            <button class="btn btn--filled btn--style-success btn--icon ch-done done-btn" type="button" aria-label="Сохранить"><span class="btn__icon">&#xE75E;</span></button>
+            <button class="btn btn--filled btn--style-pale btn--icon close-btn" type="button" aria-label="Закрыть"><img src="assets/img/close-editor.svg" width="12" height="12" alt=""></button>
+          </div>
         </div>
-
-        <div class="ctor-header__right">
+        <div hidden>
+          <button class="tb-btn tb-btn--text" type="button" id="menuBtn"><span class="ico">&#xEBBE;</span><span class="tb-btn__label">Меню</span></button>
+          <button class="tb-btn tb-btn--text" type="button" id="logoBtn"><span class="ico">&#xE9E2;</span><span class="tb-btn__label">Логотип</span></button>
           <button class="pill-group lang-btn" type="button" id="langBtn">Язык RU</button>
-          <button class="done-btn" type="button" aria-label="Сохранить"><span class="ico ico--20">&#xE75E;</span></button>
-          <button class="close-btn" type="button" aria-label="Закрыть"><img src="assets/img/close-header.svg" width="28" height="28" alt=""></button>
+          <div class="pill-group" id="alignGroup" role="radiogroup" aria-label="Позиционирование контента">
+            <button class="tb-btn" type="button" role="radio" data-align="left" aria-label="Слева" aria-checked="false"><span class="ico">&#xE6C0;</span></button>
+            <button class="tb-btn" type="button" role="radio" data-align="center" aria-label="По центру" aria-checked="false"><span class="ico">&#xE6BF;</span></button>
+            <button class="tb-btn is-active" type="button" role="radio" data-align="stretch" aria-label="Растянуть" aria-checked="true"><span class="ico">&#xE6C2;</span></button>
+          </div>
         </div>
       </header>
 
@@ -804,9 +808,34 @@
         <div class="tw-list" id="twList"></div>
         <div class="set-win__body tw-edit" id="twEdit">
           <input class="tw-input" type="text" id="twInput" placeholder="Новая вкладка" spellcheck="false" autocomplete="off">
-          <div class="tw-access"><span class="mw-link">Доступна всем пользователям</span></div>
+          <div class="tw-access"><button class="mw-link" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button></div>
         </div>
       </section>
+
+      <div class="tab-roles-layer" id="tabRolesLayer" hidden>
+        <section class="tab-roles" id="tabRoles" role="dialog" aria-modal="true" aria-label="Выбор ролей" tabindex="-1">
+          <div class="tab-roles__main">
+            <div class="tab-roles__toolbar">
+              <label class="tab-roles__all">
+                <input type="checkbox" id="tabRolesAll" aria-label="Выбрать все роли">
+              </label>
+              <input class="tab-roles__search" id="tabRolesSearch" type="search" placeholder="Роли" aria-label="Поиск ролей" autocomplete="off">
+            </div>
+            <div class="tab-roles__list" id="tabRolesList"></div>
+          </div>
+          <div class="tab-roles__rail">
+            <div class="tab-roles__actions">
+              <button class="sw-done" id="tabRolesDone" type="button" aria-label="Сохранить роли и закрыть" hidden><span class="ico">&#xE75E;</span></button>
+              <button class="tab-roles__close" id="tabRolesClose" type="button" aria-label="Закрыть выбор ролей"><img src="assets/img/roles-close.svg" width="32" height="32" alt=""></button>
+            </div>
+            <div class="tab-roles__informers" aria-hidden="true">
+              <span class="ico">&#xE636;</span>
+              <span class="ico">&#xE65D;</span>
+              <span class="tab-roles__help"><img src="assets/img/roles-help.svg" width="12" height="16" alt=""></span>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <!-- Окно настроек пункта подменю (Figma 9eLwMJLQCwT0xHKviN2j1P 18562:24378): по ⚙ тулбара виджета редактора,
            в «Настройке аккордеона» и «Подменю → Редактор». Встаёт справа от виджета, как «Вкладки» от виджета вкладок.

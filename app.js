@@ -2197,6 +2197,120 @@
   const twReset = $('#twReset');
   // tw: { start — снимок при открытии, screen: 'list' | 'edit', editId — открытая вкладка, isNew — экран новой вкладки, prevActive }
   let tw = null;
+  const twAccess = $('#twAccess');
+  const rolesLayer = $('#tabRolesLayer');
+  const rolesDialog = $('#tabRoles');
+  const rolesSearch = $('#tabRolesSearch');
+  const rolesAll = $('#tabRolesAll');
+  const rolesClose = $('#tabRolesClose');
+  const rolesDone = $('#tabRolesDone');
+  const roleGroups = [
+    'Бухгалтерия', 'Проверяющие', 'Продвижение ЭДО', 'Распределяющие',
+    'Служба персонала', 'Согласующие', 'Специальные', 'Служба персонала',
+    'Дополнительные', 'Специалисты', 'Обслуживающая бухгалтерия', 'Разработка',
+    'Должностные', 'Служебные', 'Менеджеры/продавцы', 'Обучение',
+  ];
+  const functionalRoles = el('button', 'tab-roles__row');
+  functionalRoles.type = 'button';
+  functionalRoles.innerHTML = '<span class="ico" aria-hidden="true"></span>Функциональные роли';
+  const roleRows = roleGroups.map((name, index) => {
+    const row = el('label', 'tab-roles__row' + (index < 8 ? ' tab-roles__row--child' : ''));
+    const checkbox = el('input', 'tab-roles__select');
+    checkbox.type = 'checkbox';
+    const arrow = el('span', 'ico', '&#xE96E;');
+    const plus = el('span', 'ico tab-roles__plus', '&#xEADD;');
+    arrow.setAttribute('aria-hidden', 'true');
+    plus.setAttribute('aria-hidden', 'true');
+    row.append(checkbox, arrow, name, plus);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedRoles.add(index);
+      else selectedRoles.delete(index);
+      updateRoleSelection();
+    });
+    return row;
+  });
+  $('#tabRolesList').append(functionalRoles, ...roleRows);
+  let functionalOpen = true;
+  let selectedRoles = new Set();
+
+  function filterRoleRows() {
+    const query = rolesSearch.value.trim().toLocaleLowerCase('ru');
+    const groupMatches = functionalRoles.lastChild.textContent.toLocaleLowerCase('ru').includes(query);
+    const expanded = functionalOpen || Boolean(query);
+    functionalRoles.hidden = !groupMatches && !roleGroups.slice(0, 8).some((name) => name.toLocaleLowerCase('ru').includes(query));
+    functionalRoles.setAttribute('aria-expanded', String(expanded));
+    functionalRoles.firstElementChild.textContent = expanded ? '\uE96D' : '\uE96E';
+    roleRows.forEach((row, index) => {
+      const matches = roleGroups[index].toLocaleLowerCase('ru').includes(query);
+      row.hidden = index < 8 ? !expanded || !(matches || groupMatches) : !matches;
+    });
+  }
+
+  function updateRoleSelection() {
+    rolesAll.checked = selectedRoles.size === roleRows.length;
+    rolesAll.indeterminate = selectedRoles.size > 0 && !rolesAll.checked;
+    rolesDone.hidden = selectedRoles.size === 0;
+    roleRows.forEach((row, index) => { row.firstElementChild.checked = selectedRoles.has(index); });
+  }
+
+  function closeTabRoles(returnFocus = false) {
+    if (rolesLayer.hidden) return;
+    rolesLayer.hidden = true;
+    twAccess.setAttribute('aria-expanded', 'false');
+    if (returnFocus) twAccess.focus();
+  }
+
+  twAccess.addEventListener('click', () => {
+    const tab = findTab(tw.editId);
+    if (!tab) return;
+    closeTabMenus();
+    selectedRoles = new Set(tab.roleGroups);
+    rolesSearch.value = '';
+    functionalOpen = true;
+    filterRoleRows();
+    updateRoleSelection();
+    rolesLayer.hidden = false;
+    twAccess.setAttribute('aria-expanded', 'true');
+    rolesDialog.focus();
+  });
+  functionalRoles.addEventListener('click', () => {
+    functionalOpen = !functionalOpen;
+    filterRoleRows();
+  });
+  rolesSearch.addEventListener('input', filterRoleRows);
+  rolesAll.addEventListener('change', () => {
+    selectedRoles = new Set(rolesAll.checked ? roleRows.keys() : []);
+    updateRoleSelection();
+  });
+  rolesClose.addEventListener('click', () => closeTabRoles(true));
+  rolesDone.addEventListener('click', () => {
+    const tab = findTab(tw.editId);
+    if (selectedRoles.size === roleRows.length) delete tab.roleGroups;
+    else tab.roleGroups = [...selectedRoles].sort((a, b) => a - b);
+    renderTabsWin();
+    closeTabRoles(true);
+  });
+  rolesLayer.addEventListener('click', (e) => {
+    if (e.target === rolesLayer) closeTabRoles(true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (rolesLayer.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeTabRoles(true);
+    } else if (e.key === 'Tab') {
+      const first = rolesAll;
+      const last = rolesClose;
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === rolesDialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }, true);
 
   const tabsSnapshot = () => JSON.stringify({ tabs, activeTab });
   function restoreTabs(snap) {
@@ -2221,6 +2335,7 @@
   }
 
   function closeTabsWin() {
+    closeTabRoles();
     closeTabMenus();
     smeConfirm.hidden = true;
     tabsWin.hidden = true;
@@ -2234,6 +2349,7 @@
   }
 
   function showTabList() {
+    closeTabRoles();
     tw.screen = 'list';
     tw.editId = null;
     tw.isNew = false;
@@ -2258,7 +2374,14 @@
     tabsWin.classList.toggle('is-edit', edit);
     $('#twTitle').textContent = edit ? 'Вкладка' : 'Вкладки';
     twReset.disabled = tabsSnapshot() === tw.start;
-    if (edit) return;
+    if (edit) {
+      const tab = findTab(tw.editId);
+      twAccess.disabled = !tab;
+      twAccess.textContent = tab?.roleGroups?.length
+        ? 'Доступна выбранным ролям'
+        : 'Доступна всем пользователям';
+      return;
+    }
     twList.innerHTML = '';
     tabs.forEach((t) => {
       const row = el('div', 'tw-row');

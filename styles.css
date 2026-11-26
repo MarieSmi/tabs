@@ -115,15 +115,27 @@ ul { list-style: none; margin: 0; padding: 0; }
   transform-origin: 0 0;
 }
 
-/* ---------- Шапка конструктора ---------- */
-.ctor-header {
-  position: absolute; left: 0; top: 0; width: 1600px; height: 45px;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.ctor-header__left { flex: 1 0 0; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; }
-.ctor-header__center { display: flex; align-items: center; gap: 80px; }
-.ctor-header__tools { display: flex; align-items: center; gap: 6px; }
-.ctor-header__right { flex: 1 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-right: 10px; }
+/* ---------- Шапка конструктора: из проекта popups ---------- */
+.ch { position: absolute; left: 0; top: 0; width: 1600px; height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.ch-title { visibility: hidden; min-width: 0; padding-left: 20px; font-size: 16px; letter-spacing: -.2256px; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* название скрыто, колонка держит центр шапки */
+/* переключатель устройств (Tumbler 1537:8661): ховера в макете нет — у невыбранных темнеет иконка */
+.ch-tumbler { height: 24px; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 100px; background: rgba(51, 51, 51, .05); }
+.ch-seg { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 100px; }
+.ch-seg.is-active { background: #fff; cursor: default; }
+.ch-seg__ico { width: 14px; height: 14px; padding-bottom: 1px; display: flex; align-items: center; justify-content: center; font-family: "cbuc-icons"; font-size: 14px; line-height: 1; color: #656c87; transition: color .12s; } /* text/label_contrast_text-color */
+.ch-seg.is-active .ch-seg__ico, .ch-seg:hover .ch-seg__ico { color: #000; }
+.ch-right { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 10px 0 24px; }
+.ch-cmds { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+/* команды: кнопки ghost из кита, иконка secondary; глиф 20 из cbuc-icons в рамке 24 */
+.ch-cmd { --s-icon: var(--icon-secondary_icon-color); }
+.ch-cmd .btn__icon { font-family: "cbuc-icons"; font-size: 20px; }
+.ch-zoom { display: flex; align-items: center; gap: 6px; padding-right: 2px; }
+.ch-zoom__sep { width: 13px; height: 24px; background: linear-gradient(rgba(0, 0, 0, .08), rgba(0, 0, 0, .08)) center / 1px 100% no-repeat; } /* extra/unaccented_separator_color */
+.ch-zoom__btn { --s-icon: var(--icon-secondary_icon-color); --btn-is: 24px; --btn-if: "cbuc-icons24"; }
+.ch-zoom__btn .btn__icon { padding-bottom: 2px; }
+.ch-zoom__val { --s-text: #656c87; height: 24px; }
+.ch-save { display: flex; align-items: center; gap: 14px; }
+.ch-done .btn__icon { padding-bottom: 2px; }
 
 .pill-group { display: flex; align-items: flex-start; gap: 2px; padding: 1px; border-radius: 11px; background: var(--pill-bg); }
 .pill-group--r12 { border-radius: 12px; }
@@ -140,13 +152,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .lang-btn { height: 30px; padding: 0 10px; align-items: center; transition: background-color .12s; }
 .lang-btn:hover, .lang-btn.is-active { background: var(--pill-hover); }
-
-.done-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--success); display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)); transition: filter .12s; }
-.done-btn .ico { color: #fff; }
-.done-btn:hover { filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)) brightness(1.08); }
-.close-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
-.close-btn img { display: block; transition: opacity .12s; }
-.close-btn:hover img { opacity: .8; }
 
 /* ---------- Аккордеон ---------- */
 .accordion {
@@ -340,24 +345,22 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* ---------- Контент ---------- */
 /* Область контента — вся рабочая область 1538 (x 8…1546): [отступ под аккордеон][середина][информеры + ЦУ 322].
    Середина свёрстана и перестраивается по ширине; информеры и ЦУ — скриншот (последние 322px).
-   --acc-gap — от края области до середины (аккордеон 220 / узкий 56 + 1px);
-   --mid — ширина середины: «Растянуть» 996 / 1160 (узкий аккордеон), «По центру» / «Слева» 696 / 860;
+   --acc-gap — место под аккордеон в режиме чтения (220 / узкий 56 + 1px);
+   --mid — ширина середины с учётом режима и позиционирования;
    --center — 1 при «По центру», 0 при «Слева»; --align-shift — сдвиг блока: половина разницы с полной шириной × --center.
    При переключении плавно меняются --mid и --center (@property), аккордеон и ЦУ идут за краями середины. */
 @property --mid { syntax: '<length>'; inherits: true; initial-value: 996px; }
 @property --center { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --acc-gap { syntax: '<length>'; inherits: true; initial-value: 221px; }
 @property --mid-full { syntax: '<length>'; inherits: true; initial-value: 996px; }
-.stage { --acc-gap: 221px; --mid-full: 996px; --mid: 996px; --center: 0; --align-shift: calc((var(--mid-full) - var(--mid)) / 2 * var(--center)); }
-.stage.is-narrow { --acc-gap: 57px; --mid-full: 1160px; --mid: 1160px; }
+.stage { --acc-gap: 0px; --mid-full: 1217px; --mid: 1217px; --center: 0; --align-shift: calc((var(--mid-full) - var(--mid)) / 2 * var(--center)); }
 .stage.is-aligned { --mid: 696px; }
-.stage.is-aligned.is-narrow { --mid: 860px; }
 .stage.is-align-center { --center: 1; }
 /* «Пользователь → С главной» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18398:16347): та же сцена как приложение — без шапки и правой панели
    конструктора, экран 1600×843 (аккордеон 220, середина 1058, информеры и ЦУ — до правого края), ниже полоса подложки.
    Кликается только «4 квадратика» — вход в конструктор */
-.stage.is-runtime { --mid-full: 1058px; --mid: 1058px; }
-.stage.is-runtime.is-narrow { --mid-full: 1222px; --mid: 1222px; }
+.stage.is-runtime { --acc-gap: 221px; --mid-full: 1058px; --mid: 1058px; }
+.stage.is-runtime.is-narrow { --acc-gap: 57px; --mid-full: 1222px; --mid: 1222px; }
 .stage.is-runtime.is-aligned { --mid: 696px; }
 .stage.is-runtime.is-aligned.is-narrow { --mid: 860px; }
 .stage.is-runtime .ctor-header,
@@ -376,6 +379,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage.is-aligning,
 .stage.is-resizing { transition: --mid .3s cubic-bezier(.4, 0, .2, 1), --center .3s cubic-bezier(.4, 0, .2, 1), --acc-gap .3s cubic-bezier(.4, 0, .2, 1), --mid-full .3s cubic-bezier(.4, 0, .2, 1); }
 .stage.is-resizing .accordion { overflow: hidden; } /* пока ширина меняется, пункты обрезаются по краю */
+.stage:not(.is-runtime) #accordion { display: none; }
 .accordion { left: calc(9px + var(--align-shift)); z-index: 1; } /* поверх области контента */
 .content { position: absolute; left: 8px; top: 45px; width: 1539px; height: 855px; overflow: hidden; background: var(--content-bg); border-radius: 8px 8px 0 0; display: flex; }
 /* аккордеон лежит поверх левого верхнего угла области, пока он у края («Растянуть», «Слева»), — скругляем и его */
@@ -1332,7 +1336,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .acc-editor { width: 300px; }
 /* аккордеон во всю высоту (до низа сцены — высоту окна задаёт JS), по центру окна */
 .ae-card {
-  flex: 1 1 0; min-height: 0; width: calc(var(--acc-gap) - 1px);
+  flex: 1 1 0; min-height: 0; width: 220px;
   background: var(--acc-bg); color: var(--acc-text); font-weight: var(--acc-weight); -webkit-font-smoothing: antialiased;
 }
 /* виджет шапки — строка шапки аккордеона (птичка и saby), ховер как у виджета: рамка info 60%, скругление 2px, без подложки;
@@ -1518,7 +1522,71 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 }
 .tw-input::placeholder { color: rgba(137, 145, 169, .6); }
 .tw-access { display: flex; align-items: center; height: 24px; }
-.tw-access .mw-link { cursor: default; display: flex; align-items: center; }
+.tw-access .mw-link { display: flex; align-items: center; }
+
+.tab-roles-layer { position: absolute; inset: 0; z-index: 60; }
+.tab-roles {
+  position: absolute; inset: 0 0 0 auto; width: 550px; display: flex;
+  background: #f8f8f8; box-shadow: 0 0 9px rgba(0, 0, 0, .12);
+}
+.tab-roles__main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tab-roles__toolbar { display: flex; align-items: center; height: 46px; flex: none; }
+.tab-roles:focus { outline: none; }
+.tab-roles__all { display: grid; place-items: center; width: 20px; height: 24px; cursor: pointer; }
+.tab-roles__all input {
+  appearance: none; width: 100%; height: 100%; margin: 0; cursor: pointer;
+  background: url("assets/img/checkbox-off.svg") center / 13px 13px no-repeat;
+}
+.tab-roles__all input:checked { background-image: url("assets/img/checkbox-on.svg"); }
+.tab-roles__all input:indeterminate {
+  background: linear-gradient(var(--label), var(--label)) center / 7px 1px no-repeat,
+    url("assets/img/checkbox-off.svg") center / 13px 13px no-repeat;
+}
+.tab-roles__search {
+  width: 300px; height: 26px; padding: 0 12px; font: inherit; font-size: 14px;
+  letter-spacing: -.1974px; border: 1px solid #eaeaea; border-radius: 16px; background: #fff;
+}
+.tab-roles__search::placeholder { color: rgba(137, 145, 169, .6); }
+.tab-roles__list {
+  flex: 1; min-height: 0; overflow: auto; padding: 6px 0 10px; color: #000;
+  background: #fff; border-radius: 0 8px 0 0; box-shadow: 0 0 8px rgba(0, 0, 0, .06);
+}
+.tab-roles__row {
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 31px;
+  padding: 4px 8px 3px 20px; text-align: left; font-size: 17px; letter-spacing: -.2397px;
+  cursor: pointer;
+}
+.tab-roles__row[hidden] { display: none; }
+.tab-roles__row--child { padding-left: 40px; }
+.tab-roles__row .ico { flex: 0 0 20px; color: #313e78; }
+.tab-roles__row:is(:hover, :focus-visible, :has(:focus-visible)) { background: var(--menu-item-hover); }
+.tab-roles__select {
+  appearance: none; position: absolute; top: 4px; left: 0; width: 20px; height: 24px;
+  margin: 0; cursor: pointer; opacity: 0;
+  background: url("assets/img/roles-checkbox.svg") center / 12px 12px no-repeat;
+}
+.tab-roles__select:checked { background-image: url("assets/img/checkbox-on.svg"); }
+.tab-roles__row:hover .tab-roles__select,
+.tab-roles__select:is(:checked, :focus-visible) { opacity: 1; }
+.tab-roles__row > .tab-roles__plus {
+  flex: 0 0 24px; height: 24px; display: grid; place-items: center; margin-left: auto;
+  border-radius: 50%; background: rgba(51, 51, 51, .05); color: #656c87; visibility: hidden;
+}
+.tab-roles__row:is(:hover, :has(:focus-visible)) .tab-roles__plus { visibility: visible; }
+.tab-roles__rail {
+  width: 52px; flex: none; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; padding: 6px 10px;
+}
+.tab-roles__close { display: flex; border-radius: 50%; }
+.tab-roles__actions { position: relative; }
+.tab-roles__actions .sw-done { position: absolute; right: calc(100% + 10px); top: 2px; }
+.tab-roles__actions .sw-done[hidden] { display: none; }
+.tab-roles__informers { display: flex; flex-direction: column; gap: 16px; }
+.tab-roles__informers > span {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  background: rgba(51, 51, 51, .05); border-radius: 50%; color: #333;
+}
+.tab-roles__informers > .tab-roles__help { background: #eeebff; border: 1px solid #d4ccff; }
 
 /* ---------- Меню «+» и «⋯» виджета вкладок ---------- */
 .tab-add { width: 280px; }
