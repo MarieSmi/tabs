@@ -123,7 +123,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .ch-seg { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 100px; }
 .ch-seg.is-active { background: #fff; cursor: default; }
 .ch-seg__ico { width: 14px; height: 14px; padding-bottom: 1px; display: flex; align-items: center; justify-content: center; font-family: "cbuc-icons"; font-size: 14px; line-height: 1; color: #656c87; transition: color .12s; } /* text/label_contrast_text-color */
-.ch-seg.is-active .ch-seg__ico, .ch-seg:hover .ch-seg__ico { color: #000; }
+.ch-seg.is-active .ch-seg__ico, .ch-seg:not(:disabled):hover .ch-seg__ico { color: #000; }
+.ch-seg:disabled { cursor: default; }
 .ch-right { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 10px 0 24px; }
 .ch-cmds { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 /* команды: кнопки ghost из кита, иконка secondary; глиф 20 из cbuc-icons в рамке 24 */

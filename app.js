@@ -727,7 +727,6 @@
     renderMobile();
   }
   $('#devDesktop').addEventListener('click', () => setMobile(false));
-  $('#devMobile').addEventListener('click', () => setMobile(true));
   for (const n of document.querySelectorAll('.mob-acc__saby, .mob-logo__saby')) n.innerHTML = $('#goHome').innerHTML;
   $('#nnpMenu').addEventListener('click', () => setMobAcc($('#mobAcc').hidden));
   $('#mobVeil').addEventListener('click', () => setMobAcc(false));
