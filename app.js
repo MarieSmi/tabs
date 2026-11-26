@@ -139,7 +139,7 @@
   // Рамка демо — модуль demo-frame (github.com/MarieSmi/ui-kit): шапка, сцена 1600×900 и вспомогательная панель
   // справа масштабируются как одно целое. Выбранный сценарий — в data-scenario у сцены, подсценарий вилки — в data-variant.
   let scale = 1;
-  const frame = DemoFrame.mount({
+  const frame = window.DemoFrame?.mount({
     stage,
     head: {
       title: 'Вкладки', version: '27.1100',
@@ -152,7 +152,7 @@
     device: 'monitor',
     // disabled — сценарий пока не сделан
     scenarios: [
-      { id: 'demo', title: 'Общее демо' },
+      { id: 'demo', title: 'Общее демо — аккаунт' },
       { group: 'Точка захода в редактор', items: [
         { id: 'editor-inside', title: 'Админка (Inside)' },
         { id: 'editor-account', title: 'Аккаунт' },
@@ -162,42 +162,43 @@
     // сценарии «Аккордеон» и «Подменю» — в отдельном прототипе github.com/MarieSmi/accordion-setup;
     // сценарии «Добавление вкладки» (tab-toolbar, tab-dash-head) убраны с панели, код остался
     links: [
-      { title: 'Макет', href: 'https://www.figma.com/proto/xMQ3ZEN4AUINgwjVoxR8hS/%D0%9D%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81%D0%B0-%D0%B2-%D0%BA%D0%BE%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D0%B5?node-id=16219-76404&p=f&t=RLyxreNsun3BEvZg-0&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=16219%3A76404&page-id=15961%3A68013&hide-ui=1' },
       { title: 'Настройка аккордеона', href: 'https://mariesmi.github.io/accordion-setup/' },
     ],
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
-        { title: 'Описание', href: 'https://project.sbis.ru/shared/disk/b5420018-3bcf-4a21-943d-7e19e3e7273a' },
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
       ] },
-      { label: 'Develop' },
+      { label: 'Develop', name: 'Зотов Андрей', links: [
+        { title: 'Проект', href: 'https://project.sbis.ru/uuid/01a1af84-1677-7d36-b0d2-ba473fcc6a61/page/project-main' },
+      ] },
     ],
     value: { scenario: stage.dataset.scenario },
     onScale: (s) => { scale = s; },
-    onChange: ({ scenario, variant }) => {
-      setMobile(false); // каждый сценарий начинается с десктопа
-      stage.dataset.scenario = scenario;
-      if (variant) stage.dataset.variant = variant;
-      else delete stage.dataset.variant;
-      // смена сценария закрывает все окна и меню на сцене
-      closeOtherWindows();
-      closePopups();
-      closePlusMenu();
-      closeIconPick();
-      closeRpMore();
-      closeAccMore();
-      if (ae) closeAe();
-      closeSubmenu();
-      // каждый сценарий начинается с исходных вкладок; в «Добавлении вкладки» — одна «Главный», виджета вкладок нет
-      closeTabsWin();
-      selectTabs(false);
-      resetTabs(scenario.startsWith('tab-'));
-      removeAddedSections(); // пункты, добавленные в «Настройке аккордеона», живут только в этом сценарии
-      resetHistory(); // смена сценария — не правка: история начинается заново
-      setInside(variant ? `${scenario}:${variant}` : scenario);
-      setEditorOnly();
-    },
+    onChange: changeScenario,
   });
+
+  function changeScenario({ scenario, variant }) {
+    setMobile(false); // каждый сценарий начинается с десктопа
+    stage.dataset.scenario = scenario;
+    if (variant) stage.dataset.variant = variant;
+    else delete stage.dataset.variant;
+    // смена сценария закрывает все окна и меню на сцене
+    closeOtherWindows();
+    closePopups();
+    closePlusMenu();
+    closeIconPick();
+    closeAccMore();
+    if (ae) closeAe();
+    closeSubmenu();
+    // Загружаем сохранённые вкладки текущего уровня.
+    closeTabsWin();
+    selectTabs(false);
+    resetTabs(scenario.startsWith('tab-'));
+    removeAddedSections(); // пункты, добавленные в «Настройке аккордеона», живут только в этом сценарии
+    resetHistory(); // смена сценария — не правка: история начинается заново
+    setInside(variant ? `${scenario}:${variant}` : scenario);
+    setEditorOnly();
+  }
 
   // Прямоугольник элемента в координатах сцены.
   function stageRect(node) {
@@ -735,10 +736,9 @@
     if (item) navigate(item.dataset.id || null, null);
   });
 
-  // На «Главную» ведёт клик по строке шапки, кроме птички (открывает окно «Логотип») и «+».
-  // В узком аккордеоне (любой вид) птичка не кнопка: клик по ней, как и по всей шапке, ведёт на «Главную».
+  // Клик по шапке аккордеона, включая логотип, ведёт на «Главную».
   $('.acc-header__row').addEventListener('click', (e) => {
-    if (e.target.closest(isNarrow() ? '.acc-plus' : '.acc-plus, .acc-bird')) return;
+    if (e.target.closest('.acc-plus')) return;
     navigate(null, null);
   });
 
@@ -755,11 +755,12 @@
   const windows = {}; // имя → { win, btn, onOpen, onClose }
   let openWin = null;
 
-  // Одновременно открыто одно окно на сцене: «Меню», «Логотип», окна правой панели, «Вкладки», меню «Язык».
+  // Одновременно открыто одно окно или меню конструктора: «Меню», «Логотип», окна правой панели, «Вкладки», «Язык» или «⋮» правого тулбара.
   // Каждое окно перед открытием закрывает остальные (своё закрывать не нужно — его закрывающая функция ничего не сломает).
   function closeOtherWindows() {
     setWindow(null);
     closeRp();
+    closeRpMore();
     if (tw) closeTabsWin();
     closeLangMenu();
     closeItemWin();
@@ -958,8 +959,6 @@
   registerWindow('logo', { win: logoWin, btn: $('#logoBtn'), onOpen: renderLogo, onClose: closeIconMenu });
   // Птичка в шапке аккордеона открывает то же окно, что кнопка «Логотип» в шапке конструктора.
   // «Пользователь» логотип не настраивает: окна нет ни из шапки конструктора, ни из аккордеона, ни из его редактора.
-  const logoOn = () => stage.dataset.scenario !== 'editor-user';
-  $('.acc-bird').addEventListener('click', (e) => isNarrow() || !logoOn() || setWindow(openWin === 'logo' && openFrom ? null : 'logo', e.currentTarget));
   logoReset.addEventListener('click', () => setLogo(null));
   $('#lwBird').addEventListener('click', (e) => openIconMenu(e.currentTarget));
   $('#iconMenuClose').addEventListener('click', closeIconMenu);
@@ -1081,23 +1080,134 @@
   }
   $('#rpMenuClose').addEventListener('click', closeRpMenu);
 
-  // «⋮»: меню действий (статика с ховером), крестик меню — ровно поверх «⋮» (крестик: right −14, top 8, 28×28).
+  // «⋮»: меню действий и общий выбор страницы или вкладки.
   const rpMore = $('#rpMore');
   const rpMoreMenu = $('#rpMoreMenu');
+  const rpCopyNotice = $('#rpCopyNotice');
+  const rpPublish = $('#rpPublish');
+  const rpUploadComputer = $('#rpUploadComputer');
+  const rpUploadComputerPanel = $('#rpUploadComputerPanel');
+  const rpPublishNotice = $('#rpPublishNotice');
+  const rpPublishNoticeButton = rpPublishNotice.querySelector('button');
+  const rpUploadNotice = $('#rpUploadNotice');
+  function openRpUploadNotice() {
+    rpUploadNotice.hidden = false;
+    rpUploadNotice.querySelector('button').focus();
+  }
+  let rpScopeTrigger = null;
+  function setRpScopeTrigger(trigger) {
+    if (rpScopeTrigger) {
+      rpScopeTrigger.setAttribute('aria-expanded', 'false');
+      document.getElementById(rpScopeTrigger.getAttribute('aria-controls')).hidden = true;
+    }
+    rpScopeTrigger = trigger;
+    if (trigger) {
+      const submenu = document.getElementById(trigger.getAttribute('aria-controls'));
+      submenu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      submenu.setAttribute('aria-labelledby', trigger.id);
+      const firstItem = submenu.querySelector('.mw-menu__item');
+      submenu.style.top = `${trigger.offsetTop - firstItem.offsetTop}px`;
+    }
+  }
   function openRpMore() {
+    closeOtherWindows();
+    closeTabMenus();
     rpMoreMenu.hidden = false;
     rpMore.classList.add('is-active');
     const r = stageRect(rpMore);
     rpMoreMenu.style.left = Math.round(r.left + r.width / 2 - rpMoreMenu.offsetWidth) + 'px';
     rpMoreMenu.style.top = Math.round(r.top + r.height / 2 - 8 - 14) + 'px';
   }
-  function closeRpMore() { rpMoreMenu.hidden = true; rpMore.classList.remove('is-active'); }
+  function closeRpMore() {
+    setRpScopeTrigger(null);
+    rpMoreMenu.hidden = true;
+    rpMore.classList.remove('is-active');
+  }
   rpMore.addEventListener('click', () => (rpMoreMenu.hidden ? openRpMore() : closeRpMore()));
+  $('#rpCopy').addEventListener('click', async () => {
+    closeRpMore();
+    rpMore.focus({ preventScroll: true });
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(snapshot());
+      copied = true;
+    } catch {
+      // Доступ к буферу может быть запрещён настройками браузера.
+    }
+    rpCopyNotice.classList.toggle('is-error', !copied);
+    $('.rp-copy-notice__check', rpCopyNotice).hidden = !copied;
+    rpCopyNotice.hidden = false;
+    $('.rp-copy-notice__message', rpCopyNotice).textContent = copied
+      ? 'Скопировано в буфер обмена'
+      : 'Не удалось скопировать';
+  });
+  $('.rp-copy-notice__close', rpCopyNotice).addEventListener('click', () => {
+    rpCopyNotice.hidden = true;
+    rpMore.focus({ preventScroll: true });
+  });
+  rpMoreMenu.addEventListener('click', (e) => {
+    const uploadItem = e.target.closest('#rpUploadMenu button');
+    if (uploadItem) {
+      closeRpMore();
+      if (uploadItem === rpUploadComputer) {
+        rpUploadComputerPanel.hidden = false;
+        rpUploadComputerPanel.querySelector('button').focus({ preventScroll: true });
+      } else {
+        openRpUploadNotice();
+      }
+      return;
+    }
+    const scopeItem = e.target.closest('#rpScopeMenu button');
+    if (scopeItem && rpScopeTrigger === rpPublish) {
+      closeRpMore();
+      rpPublishNotice.hidden = false;
+      rpPublishNoticeButton.focus();
+      return;
+    }
+    const trigger = e.target.closest('#rpDownload, #rpUpload, #rpPublish');
+    if (scopeItem) {
+      rpScopeTrigger?.focus({ preventScroll: true });
+    }
+    if (e.target.closest('#rpUploadMenu')) return;
+    setRpScopeTrigger(trigger === rpScopeTrigger ? null : trigger);
+  });
+  for (const notice of [rpPublishNotice, rpUploadNotice, rpUploadComputerPanel]) {
+    const buttons = notice.querySelectorAll('button');
+    const first = buttons[0];
+    const cancel = buttons[buttons.length - 1];
+    notice.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      notice.hidden = true;
+      const uploadMode = button.dataset.uploadMode;
+      if (uploadMode) applyDemoUpload(uploadMode);
+      if (notice === rpUploadComputerPanel && button === first) openRpUploadNotice();
+      else rpMore.focus({ preventScroll: true });
+    });
+    notice.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && document.activeElement === (e.shiftKey ? first : cancel)) {
+        e.preventDefault();
+        (e.shiftKey ? cancel : first).focus();
+      }
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        cancel.click();
+      }
+    });
+  }
   $('#rpMoreClose').addEventListener('click', closeRpMore);
-  stage.addEventListener('mousedown', (e) => {
+  document.addEventListener('mousedown', (e) => {
     if (!rpMoreMenu.hidden && !e.target.closest('#rpMoreMenu, #rpMore')) closeRpMore();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rpMoreMenu.hidden) closeRpMore(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || rpMoreMenu.hidden) return;
+    if (!rpScopeTrigger) closeRpMore();
+    else {
+      rpScopeTrigger.focus({ preventScroll: true });
+      setRpScopeTrigger(null);
+    }
+  });
 
   // ---------- Меню «⋮» пункта аккордеона (Figma xMQ3ZEN4AUINgwjVoxR8hS 19401:31603) ----------
   // Во всех сценариях конструктора. Крестик меню — ровно поверх «⋮» (крестик: right −14, top 8, 28×28).
@@ -1307,19 +1417,21 @@
   // Плавающий тулбар выделенного виджета (Figma rHabzni5OI5D4fxBLQdj2m 131:17364, состав 854:7145): ⚙, удалить, ⋯ (без ‹).
   // Удаление работает, ⚙ и ⋯ — пока только наведение.
   function toolbar() {
-    const tb = el('div', 'sme-tb');
+    const tb = el('div', 'sme-tb tb tb--style-info');
+    tb.setAttribute('role', 'toolbar');
+    tb.setAttribute('aria-label', 'Действия с элементом');
     const btn = (cls, ch, label) => {
-      const b = el('button', 'sme-tb__btn' + (cls ? ' ' + cls : ''), `<span class="ico24">${ch}</span>`);
+      const b = el('button', 'tb__btn' + (cls ? ' ' + cls : ''), `<span class="tb__icon" aria-hidden="true">${ch}</span>`);
       b.type = 'button';
       b.setAttribute('aria-label', label);
       tb.append(b);
       return b;
     };
     // ⚙ — окно настроек пункта (в «Настройке аккордеона» и «Подменю → Редактор»; в остальных сценариях — наведение)
-    const gear = btn('sme-tb__btn--gear' + (iw && iw.key === ed.selected ? ' is-active' : ''), '', 'Настройки');
+    const gear = btn('sme-tb__btn--gear' + (iw && iw.key === ed.selected ? ' is-selected' : ''), '', 'Настройки');
     // у выделенной пустой колонки («col:N») ⚙ — пока только наведение
     if (itemSettingsOn() && !ed.selected.startsWith('col:')) gear.addEventListener('click', () => (iw && iw.key === ed.selected ? closeItemWin() : openItemWin(ed.selected)));
-    btn('sme-tb__btn--del', '', 'Удалить').addEventListener('click', deleteSelected);
+    btn('tb__btn--delete', '', 'Удалить').addEventListener('click', deleteSelected);
     btn('', '', 'Ещё');
     return tb;
   }
@@ -1327,17 +1439,19 @@
   // Тулбар текста на время переименования виджета (Figma 44fX18O5Huk4hmoaANMNIC 10467:56588, без удаления):
   // Стиль, «Т» и цвет — пока только наведение (без ‹). Нажатие в тулбаре не уводит фокус из текста.
   function textToolbar() {
-    const tb = el('div', 'sme-tb sme-tb--text');
+    const tb = el('div', 'sme-tb sme-tb--text tb tb--style-info');
+    tb.setAttribute('role', 'toolbar');
+    tb.setAttribute('aria-label', 'Форматирование текста');
     tb.addEventListener('mousedown', (e) => e.preventDefault());
-    const btn = (cls, html, label) => {
-      const b = el('button', 'sme-tb__btn' + (cls ? ' ' + cls : ''), html);
+    const btn = (html, label) => {
+      const b = el('button', 'tb__btn', html);
       b.type = 'button';
       b.setAttribute('aria-label', label);
       tb.append(b);
       return b;
     };
-    btn('sme-tb__style', 'Заголовок 4<span class="ico">&#xE9AA;</span>', 'Стиль текста');
-    btn('', '<span class="ico24">&#xEAC9;</span>', 'Начертание');
+    btn('<span class="tb__caption">Заголовок 4</span><span class="tb__arrow" aria-hidden="true"></span>', 'Стиль текста');
+    btn('<span class="tb__icon" aria-hidden="true">&#xEAC9;</span>', 'Начертание');
     return tb;
   }
 
@@ -1645,38 +1759,155 @@
   // выделение. Второй клик по активной вкладке — переименование на месте; вкладки перетаскиваются мышью. pane — что показывает вкладка:
   // 'main' — дашборд Главной, 'managers' — «Для менеджеров», 'empty' — пустая ячейка (новые и дублированные вкладки).
   // После перезагрузки страницы всё возвращается к исходному.
-  let tabs = [{ id: 1, title: 'Главный', pane: 'main' }, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
+  const mainTab = { id: 1, title: 'Главный', pane: 'main' };
+  let insideTabs = [mainTab];
+  let accountTabs = [{ id: 2, title: 'Для менеджеров', pane: 'managers' }];
+  let accountOrder = [];
+  let accountTitles = new Map();
+  let tabs = loadScenarioTabs();
   let activeTab = 1;
   let nextTabId = 3;
 
   const tabsW = $('#tabsWidget');
   const tabsList = $('#tabsList');
+  const rpScopeTabs = $('#rpScopeTabs');
   const tabAddMenu = $('#tabAddMenu');
   const tabDotsMenu = $('#tabDotsMenu');
+  const tabDotsDownload = $('#tabDotsDownload');
+  const tabDotsScope = $('#rpScopeMenu').cloneNode(true);
+  tabDotsScope.id = 'tabDotsScope';
+  tabDotsScope.setAttribute('aria-labelledby', tabDotsDownload.id);
+  const tabDotsScopeTabs = $('.rp-scope-menu__tabs', tabDotsScope);
+  tabDotsScopeTabs.removeAttribute('id');
+  tabDotsMenu.append(tabDotsScope);
+  const dashResetHint = $('#dashResetHint');
   const findTab = (id) => tabs.find((t) => t.id === id);
+  const dashPin = $('#dashPin');
+  const dashCompanies = $('#dashCompanies');
+  let dashLayoutChanged = false;
+
+  function setDashResetOpen(open) {
+    const marker = $('.dash-tab-reset .pe__mark', tabsList);
+    if (marker) marker.setAttribute('aria-expanded', String(open));
+    dashResetHint.hidden = !open || !marker;
+    if (dashResetHint.hidden) return;
+    selectTabs(false);
+    const r = stageRect(marker);
+    dashResetHint.style.left = `${Math.max(0, Math.min(r.left - 16, stage.clientWidth - dashResetHint.offsetWidth))}px`;
+    // Указатель выступает примерно на 7px за корпус подсказки.
+    dashResetHint.style.top = `${r.top - dashResetHint.offsetHeight - 11}px`;
+  }
+
+  dashPin.addEventListener('click', () => {
+    dashLayoutChanged = true;
+    renderTabs();
+    $('.dash-tab-reset .pe__mark', tabsList)?.focus({ preventScroll: true });
+  });
+  tabsList.addEventListener('click', (e) => {
+    const marker = e.target.closest('.dash-tab-reset .pe__mark');
+    if (marker) {
+      setDashResetOpen(marker.getAttribute('aria-expanded') === 'false');
+    }
+  });
+  dashResetHint.addEventListener('click', () => {
+    const marker = $('.dash-tab-reset .pe__mark', tabsList);
+    if (!marker) return;
+    dashLayoutChanged = false;
+    activeTab = +marker.closest('.pg-tab').dataset.id;
+    renderTabs();
+    dashPin.focus({ preventScroll: true });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.dash-tab-reset, #dashResetHint')) setDashResetOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const marker = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
+    if (!marker) return;
+    e.stopImmediatePropagation();
+    setDashResetOpen(false);
+    marker.focus({ preventScroll: true });
+  });
+
+  function loadScenarioTabs() {
+    if (stage.dataset.scenario === 'editor-inside') return insideTabs.map((tab) => ({ ...tab }));
+    const user = stage.dataset.scenario === 'editor-user';
+    const inherited = insideTabs.map((tab) => ({
+      ...tab, title: accountTitles.get(tab.id) ?? tab.title, installation: true,
+    }));
+    const combined = inherited.concat(accountTabs.map((tab) => ({ ...tab, installation: user })));
+    const byId = new Map(combined.map((tab) => [tab.id, tab]));
+    const ordered = accountOrder.map((id) => byId.get(id)).filter(Boolean);
+    const orderedIds = new Set(ordered.map((tab) => tab.id));
+    return combined.map((tab) => orderedIds.has(tab.id) ? ordered.shift() : tab);
+  }
+
+  function saveScenarioTabs() {
+    const scenario = stage.dataset.scenario;
+    const owned = () => tabs.filter((tab) => !tab.installation).map((tab) => ({ ...tab }));
+    if (scenario === 'editor-inside') {
+      insideTabs = owned();
+    } else if (scenario === 'demo' || scenario === 'editor-account') {
+      accountTabs = owned();
+      accountTitles = new Map();
+      for (const upstream of insideTabs) {
+        const tab = findTab(upstream.id);
+        if (tab && tab.title !== upstream.title) accountTitles.set(tab.id, tab.title);
+      }
+      const defaultOrder = insideTabs.concat(accountTabs).map((tab) => tab.id);
+      const order = tabs.map((tab) => tab.id);
+      accountOrder = order.some((id, index) => id !== defaultOrder[index]) ? order : [];
+    }
+  }
+
+  function appendInstallationIcon(label, tab) {
+    if (!tab.installation) return;
+    const icon = el('span', 'tabs__icon', '&#xE66A;');
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', 'Инсталляционная вкладка');
+    label.append(icon);
+  }
 
   function renderTabs() {
+    setDashResetOpen(false);
+    if (!findTab(activeTab)) activeTab = tabs[0]?.id ?? null;
+    const canDemoDashReset = ['demo', 'editor-user'].includes(stage.dataset.scenario);
+    const showDashReset = canDemoDashReset && dashLayoutChanged;
     tabsList.innerHTML = '';
+    rpScopeTabs.replaceChildren(...tabs.map(({ title }) => {
+      const item = el('button', 'mw-menu__item');
+      item.type = 'button';
+      const label = el('span', 'mw-menu__text');
+      label.textContent = title;
+      item.append(label);
+      return item;
+    }));
+    tabDotsScopeTabs.replaceChildren(...Array.from(rpScopeTabs.children, (item) => item.cloneNode(true)));
     for (const t of tabs) {
       const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
       tab.dataset.id = t.id;
-      const text = el('span', 'pg-tab__text');
+      const text = el('span', 'pg-tab__text tabs__caption');
       text.textContent = t.title;
       text.dataset.text = t.title;
       tab.append(text);
+      appendInstallationIcon(tab, t);
+      if (showDashReset && t.pane === 'main') {
+        tab.append(el('span', 'dash-tab-reset', `
+          <button type="button" class="pe__mark" aria-label="Показать сброс раскладки" aria-expanded="false" aria-controls="dashResetHint"></button>`));
+      }
       tabsList.append(tab);
     }
-    const pane = findTab(activeTab).pane;
+    const pane = findTab(activeTab)?.pane ?? 'main';
     for (const p of pageMain.querySelectorAll('.dash')) p.hidden = p.dataset.pane !== pane;
+    dashPin.hidden = !canDemoDashReset || dashLayoutChanged || pane !== 'main';
+    dashCompanies.hidden = showDashReset;
   }
 
   // single — сценарии «Добавление вкладки»: только «Главный», виджет вкладок скрыт до добавления вкладки (.tabs-added).
   function resetTabs(single) {
-    tabs = [{ id: 1, title: 'Главный', pane: 'main' }];
-    if (!single) tabs.push({ id: 2, title: 'Для менеджеров', pane: 'managers' });
-    activeTab = 1;
-    nextTabId = 3;
-    stage.classList.toggle('tabs-added', !single);
+    tabs = single ? [{ ...mainTab }] : loadScenarioTabs();
+    activeTab = tabs[0]?.id ?? null;
+    stage.classList.toggle('tabs-added', tabs.length > 1);
     renderTabs();
   }
 
@@ -1690,6 +1921,18 @@
     stage.classList.add('tabs-added');
     renderTabs();
     selectTabs(true);
+  }
+
+  function applyDemoUpload(mode) {
+    const imported = [
+      { id: nextTabId++, title: 'Обзор продаж', pane: 'managers' },
+      { id: nextTabId++, title: 'Аналитика', pane: 'empty' },
+    ];
+    if (mode === 'replace') tabs = tabs.filter((tab) => tab.installation);
+    tabs.push(...imported);
+    if (!findTab(activeTab)) activeTab = imported[0].id;
+    stage.classList.add('tabs-added');
+    renderTabs();
   }
 
   function setActiveTab(id) {
@@ -1742,7 +1985,7 @@
   }
 
   tabsW.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.is-editing, .tabs-w__bar')) return;
+    if (e.target.closest('.is-editing, .tabs-w__bar, .dash-tab-reset')) return;
     // «Пользователь» (и в приложении, и в конструкторе): вкладки только переключаются
     if (stage.dataset.scenario === 'editor-user') {
       const tab = e.target.closest('.pg-tab');
@@ -1826,7 +2069,7 @@
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
     tabAddMenu.hidden = false;
-    trigger.classList.add('is-active');
+    trigger.classList.add(trigger.id === 'tabsPlus' ? 'is-selected' : 'is-active');
     // у ссылки «+вкладка» меню встаёт по её иконке, а не по центру всей ссылки
     const r = stageRect(trigger.querySelector(':scope > .ico') || trigger);
     tabAddMenu.style.left = Math.round(r.left + r.width / 2 - 20 - 12) + 'px';
@@ -1840,35 +2083,37 @@
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
     tabDotsMenu.hidden = false;
-    trigger.classList.add('is-active');
+    trigger.classList.add('is-selected');
     const r = stageRect(trigger);
     tabDotsMenu.style.left = Math.round(r.left + r.width / 2 - 8 - 12 - 12) + 'px';
     tabDotsMenu.style.top = Math.round(r.top + r.height + 4) + 'px';
   }
   function closeTabMenus() {
+    tabDotsScope.hidden = true;
+    tabDotsDownload.setAttribute('aria-expanded', 'false');
     tabAddMenu.hidden = true;
     tabDotsMenu.hidden = true;
-    for (const b of document.querySelectorAll('.tabs-w__btn.is-active:not(#tabsGear), .tw-plus.is-active, .inf-plus.is-active, .pg-link.is-active, .pg-chip.is-active')) b.classList.remove('is-active');
+    for (const b of document.querySelectorAll('#tabsBar .is-selected:not(#tabsGear)')) b.classList.remove('is-selected');
+    for (const b of document.querySelectorAll('.tw-plus.is-active, .inf-plus.is-active, .pg-link.is-active, .pg-chip.is-active')) b.classList.remove('is-active');
   }
   const tabMenuOpen = () => !tabAddMenu.hidden || !tabDotsMenu.hidden;
 
   $('#tabsPlus').addEventListener('click', (e) => (tabAddMenu.hidden ? openAddMenu(e.currentTarget) : closeTabMenus()));
   $('#tabsDots').addEventListener('click', (e) => (tabDotsMenu.hidden ? openDotsMenu(e.currentTarget) : closeTabMenus()));
   $('#tabsGear').addEventListener('click', () => { closeTabMenus(); openTabsWin('list'); });
-  // 🗑 в тулбаре: удаляет все пользовательские вкладки (кроме «Главного») — и виджет пропадает.
+  // 🗑 в тулбаре: удаляет все обычные вкладки — и виджет пропадает.
   // Одна нетронутая новая вкладка («Страница N» без переименования) — сразу; иначе — подтверждение «Да / Отмена».
   const tabsDelConfirm = $('#tabsDelConfirm');
   function deleteUserTabs() {
     if (tw) closeTabsWin();
-    tabs = tabs.filter((t) => t.id === 1);
-    activeTab = 1;
+    tabs = tabs.filter((t) => t.installation);
     selectTabs(false);
-    stage.classList.remove('tabs-added');
+    stage.classList.toggle('tabs-added', tabs.length > 1);
     renderTabs();
   }
   $('#tabsDel').addEventListener('click', () => {
     closeTabMenus();
-    const user = tabs.filter((t) => t.id !== 1);
+    const user = tabs.filter((t) => !t.installation);
     if (user.length === 1 && user[0].def && user[0].title === user[0].def) deleteUserTabs();
     else tabsDelConfirm.hidden = false;
   });
@@ -1913,9 +2158,27 @@
     else addBlankTab(); // иначе сразу «Страница N»
   });
   tabDotsMenu.addEventListener('click', (e) => {
+    const scopeItem = e.target.closest('#tabDotsScope button');
+    if (scopeItem) {
+      tabDotsScope.hidden = true;
+      tabDotsDownload.setAttribute('aria-expanded', 'false');
+      tabDotsDownload.focus();
+      return;
+    }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'add') openAddMenu($('#tabsPlus'));
     else if (act === 'settings') { closeTabMenus(); openTabsWin('list'); }
+    else if (act === 'delete') $('#tabsDel').click();
+    else if (act === 'download') {
+      tabDotsScope.hidden = !tabDotsScope.hidden;
+      tabDotsDownload.setAttribute('aria-expanded', String(!tabDotsScope.hidden));
+      if (!tabDotsScope.hidden) {
+        const menu = stageRect(tabDotsMenu);
+        const spaceOnRight = stage.clientWidth - (menu.left + menu.width);
+        tabDotsScope.classList.toggle('is-right', spaceOnRight >= tabDotsScope.offsetWidth);
+        tabDotsScope.style.top = `${tabDotsDownload.offsetTop - tabDotsScope.querySelector('button').offsetTop}px`;
+      }
+    }
   });
   stage.addEventListener('mousedown', (e) => {
     if (!tabMenuOpen() || e.target.closest('#tabAddMenu, #tabDotsMenu, #tabsPlus, #tabsDots, #twPlus, #infPlus, #infChipTab, #dashAddTab, #dashChipTab')) return;
@@ -1951,7 +2214,7 @@
       tabsWin.style.top = Math.round(Math.max(0, r.top)) + 'px';
     }
     selectTabs(true);
-    $('#tabsGear').classList.add('is-active'); // пока окно открыто, ⚙ подсвечена
+    $('#tabsGear').classList.add('is-selected'); // пока окно открыто, ⚙ подсвечена
     if (screen === 'new') showTabEdit(null);
     else showTabList();
   }
@@ -1960,9 +2223,9 @@
     closeTabMenus();
     smeConfirm.hidden = true;
     tabsWin.hidden = true;
-    $('#tabsGear').classList.remove('is-active');
+    $('#tabsGear').classList.remove('is-selected');
     tw = null;
-    // виджет не может состоять из одной вкладки: если осталась одна, после закрытия окна (✓ или ✕) он исчезает
+    // После закрытия окна (✓ или ✕) виджет скрывается, если осталось меньше двух вкладок.
     if (tabs.length < 2 && stage.classList.contains('tabs-added')) {
       selectTabs(false);
       stage.classList.remove('tabs-added');
@@ -1996,23 +2259,24 @@
     twReset.disabled = tabsSnapshot() === tw.start;
     if (edit) return;
     twList.innerHTML = '';
-    tabs.forEach((t, i) => {
+    tabs.forEach((t) => {
       const row = el('div', 'tw-row');
       row.dataset.id = t.id;
-      const text = el('span', 'tw-row__text');
+      const text = el('span', 'tw-row__text tabs__caption');
       text.textContent = t.title;
       const cmds = el('span', 'tw-row__cmds',
         `<button class="tw-row__cmd" type="button" data-cmd="edit" aria-label="Настроить"><span class="ico24">&#xEAA9;</span></button>
          <button class="tw-row__cmd" type="button" data-cmd="copy" aria-label="Дублировать"><span class="ico24">&#xE669;</span></button>` +
-        (i > 0 ? '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24">&#xEB72;</span></button>' : ''));
-      row.append(text, cmds);
+        (t.installation ? '' : '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24">&#xEB72;</span></button>'));
+      row.append(text);
+      appendInstallationIcon(row, t);
+      row.append(cmds);
       twList.append(row);
     });
   }
 
   // После любой правки — дашборд и окно перерисовываются.
   function tabsChanged() {
-    if (!findTab(activeTab)) activeTab = tabs[0].id;
     renderTabs();
     renderTabsWin();
   }
@@ -2029,7 +2293,7 @@
         const i = tabs.findIndex((t) => t.id === id);
         tabs.splice(i + 1, 0, { id: nextTabId++, title: tabs[i].title, pane: 'empty' });
         tabsChanged();
-      } else if (cmd === 'delete') {
+      } else if (cmd === 'delete' && !findTab(id).installation) {
         tabs = tabs.filter((t) => t.id !== id);
         tabsChanged();
       }
@@ -2390,9 +2654,11 @@
   // Тулбар выделенного пункта (Figma 18582:28278): «Закрепить снизу» / «Открепить» (18585:28344), ⚙ — окно настроек пункта
   // справа, удаление, ⋯ — наведение.
   function aeToolbar() {
-    const tb = el('div', 'sme-tb');
+    const tb = el('div', 'sme-tb tb tb--style-info');
+    tb.setAttribute('role', 'toolbar');
+    tb.setAttribute('aria-label', 'Действия с элементом');
     const btn = (cls, ch, label) => {
-      const b = el('button', 'sme-tb__btn' + (cls ? ' ' + cls : ''), `<span class="ico24">${ch}</span>`);
+      const b = el('button', 'tb__btn' + (cls ? ' ' + cls : ''), `<span class="tb__icon" aria-hidden="true">${ch}</span>`);
       b.type = 'button';
       b.setAttribute('aria-label', label);
       tb.append(b);
@@ -2402,12 +2668,12 @@
     const pin = btn('sme-tb__btn--pin', pinned ? '' : '', pinned ? 'Открепить' : 'Закрепить снизу');
     pin.dataset.tip = pinned ? 'Открепить' : 'Закрепить снизу';
     pin.addEventListener('click', () => aeSetPin(ae.selected, !pinned));
-    btn('sme-tb__btn--gear' + (iw?.ae && iw.key === ae.selected ? ' is-active' : ''), '', 'Настройки')
+    btn('sme-tb__btn--gear' + (iw?.ae && iw.key === ae.selected ? ' is-selected' : ''), '', 'Настройки')
       .addEventListener('click', () => (iw?.ae && iw.key === ae.selected ? closeItemWin() : openAeItemWin(ae.selected)));
-    btn('sme-tb__btn--del', '', 'Удалить').addEventListener('click', () => {
+    btn('tb__btn--delete', '', 'Удалить').addEventListener('click', () => {
       aeCommit(ae.draft.filter((it) => it.id !== ae.selected));
     });
-    const more = btn('sme-tb__btn--more' + (aeMoreOpen() ? ' is-active' : ''), '', 'Ещё');
+    const more = btn('sme-tb__btn--more' + (aeMoreOpen() ? ' is-selected' : ''), '', 'Ещё');
     more.addEventListener('click', () => (aeMoreOpen() ? closeAeMore() : openAeMore(more)));
     return tb;
   }
@@ -2421,9 +2687,9 @@
     $('#aeMorePinIco').textContent = pinned ? '' : '';
     $('#aeMorePinText').textContent = pinned ? 'Открепить' : 'Закрепить снизу';
     aeMore.hidden = false;
-    btnMore.classList.add('is-active');
+    btnMore.classList.add('is-selected');
     const tb = btnMore.closest('.sme-tb');
-    const t = stageRect(tb), moreIco = stageRect($('.ico24', btnMore));
+    const t = stageRect(tb), moreIco = stageRect($('.tb__icon', btnMore));
     aeMore.style.left = '0px';
     aeMore.style.top = Math.round(t.top + t.height + 8) + 'px';
     const shift = stageRect($('.ico24', aeMore)).left - stageRect(aeMore).left; // от края меню до первой иконки
@@ -2432,7 +2698,7 @@
   function closeAeMore() {
     if (aeMore.hidden) return;
     aeMore.hidden = true;
-    $('.sme-tb__btn--more.is-active', aeList)?.classList.remove('is-active');
+    $('.sme-tb__btn--more.is-selected', aeList)?.classList.remove('is-selected');
   }
   $('#aeMoreClose').addEventListener('click', closeAeMore);
   stage.addEventListener('mousedown', (e) => { if (aeMoreOpen() && !e.target.closest('#aeMore, .sme-tb__btn--more')) closeAeMore(); }, true);
@@ -2645,7 +2911,6 @@
   shield.addEventListener('mousedown', () => { if (!ae) return; stopAeEdit(true); aeSelect(null); });
   $('.sme-head', accEditor).addEventListener('mousedown', (e) => startDrag(e, accEditor));
   // виджет шапки: клик — окно «Логотип» (повторный — закрывает)
-  $('#aeBrand').addEventListener('click', (e) => logoOn() && setWindow(openWin === 'logo' && openFrom ? null : 'logo', e.currentTarget, { right: $('.ae-card', accEditor) }));
 
   // в узком аккордеоне (снизу только карандаш) сначала разворачиваем его, редактор — по окончании анимации
   accGear.addEventListener('click', () => {
@@ -2720,7 +2985,7 @@
     const r = stageRect($(`.sme-w[data-key="${key}"]`, editor));
     itemWin.style.left = Math.round(Math.min(r.left + r.width + 8, 1600 - itemWin.offsetWidth)) + 'px';
     itemWin.style.top = Math.round(Math.max(0, Math.min(r.top, 900 - itemWin.offsetHeight))) + 'px';
-    $('.sme-tb__btn--gear', editor)?.classList.add('is-active');
+    $('.sme-tb__btn--gear', editor)?.classList.add('is-selected');
   }
 
   // Пункт аккордеона в его редакторе: то же окно (Figma 18585:28421) — иконка у названия, «Наполнение пункта»
@@ -2737,7 +3002,7 @@
     renderItemWin();
     itemWin.hidden = false;
     placeAeItemWin(id);
-    $('.sme-tb__btn--gear', aeList)?.classList.add('is-active');
+    $('.sme-tb__btn--gear', aeList)?.classList.add('is-selected');
   }
   // окно — справа от пункта в 8, верх — по верху пункта
   function placeAeItemWin(id) {
@@ -2751,7 +3016,7 @@
     iw = null;
     closeIwMenu();
     itemWin.hidden = true;
-    for (const g of document.querySelectorAll('.sme-tb__btn--gear.is-active')) g.classList.remove('is-active');
+    for (const g of document.querySelectorAll('.sme-tb__btn--gear.is-selected')) g.classList.remove('is-selected');
   }
 
   function renderItemWin() {
@@ -3023,7 +3288,7 @@
   const snapshot = () => JSON.stringify({
     submenuTrigger: settings.submenuTrigger,
     logo, align: state.align, informers: state.informers,
-    tabs, tabsAdded: stage.classList.contains('tabs-added'),
+    tabs, tabsAdded: stage.classList.contains('tabs-added'), dashLayoutChanged,
     sections: SECTIONS.map((s) => ({ id: s.id, title: s.title, short: s.short, customIcon: s.customIcon ?? null, pinned: !!s.pinned,
       head: s.submenu.head ?? null, headRight: s.submenu.headRight ?? null, noHead: !!s.submenu.noHead, cols: s.submenu.cols })),
   });
@@ -3067,7 +3332,7 @@
     // вкладки
     // активная вкладка остаётся, если она есть в восстановленных
     tabs = s.tabs;
-    if (!findTab(activeTab)) activeTab = tabs[0].id;
+    dashLayoutChanged = s.dashLayoutChanged;
     stage.classList.toggle('tabs-added', s.tabsAdded);
     if (!s.tabsAdded) selectTabs(false);
     renderTabs();
@@ -3161,6 +3426,7 @@
     insideAsk = false;
     if (answer === 'cancel') return;
     if (answer === 'no') restore(insideSnap);
+    if (answer === 'yes') saveScenarioTabs();
     resetHistory();
     showInside();
   }
@@ -3174,8 +3440,14 @@
   }
   $('.ctor-header .done-btn').addEventListener('click', () => {
     // «Общее демо»: ✓ сохраняет настройки и уводит на сценарий захода из админки
-    if (stage.dataset.scenario === 'demo') { frame.select('editor-inside'); return; }
+    if (stage.dataset.scenario === 'demo') {
+      saveScenarioTabs();
+      if (frame) frame.select('editor-inside');
+      else changeScenario({ scenario: 'editor-inside' });
+      return;
+    }
     if (insideSnap === null) return;
+    saveScenarioTabs();
     record();
     resetHistory();
     showInside();

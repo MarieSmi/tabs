@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const port = Number(process.env.PORT) || Number(process.argv[2]) || 5173;
+const host = '127.0.0.1';
+const port = Number(process.argv[2]) || Number(process.env.PORT) || 8765;
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json',
@@ -19,4 +20,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(port, () => console.log(`http://localhost:${port}`));
+}).listen(port, host, () => console.log(`http://${host}:${port}/`));

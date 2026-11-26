@@ -36,7 +36,6 @@
   --acc-plus-hover-bg: rgba(255, 255, 255, .1);
   --acc-label: #8991a9;
   --acc-burger-hover: #314454;
-  --acc-bird-hover: #405468;
   --accent2: #cc3d00;           /* акцент 2: активная вкладка, красные заголовки на странице */
 
   /* подменю */
@@ -170,14 +169,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 .acc-header__row:hover .acc-bird { background: var(--acc-bg); }
 /* птичка — кнопка окна «Логотип»: своя подсветка поверх подсветки строки (Figma 16315:62242) */
 .acc-bird { transition: background-color .12s; }
-.accordion:not(.is-narrow) .acc-header__row .acc-bird:hover { background: var(--acc-bird-hover); }
 /* Надпись saby — контуры Maison Neue Extended Book (SVG): в браузере шрифт рисуется мягче, чем в Figma */
 .acc-logo { height: 32px; display: flex; align-items: flex-start; padding-top: 5.3px; color: var(--acc-text); }
 .acc-logo__svg { display: block; flex: none; }
 /* У логотипного шрифта одно начертание — утоньшаем светлые буквы обводкой цвета фона */
 .acc-logo, .lw-preview__text { -webkit-text-stroke: .5px var(--acc-bg); }
 .acc-header__row:hover .acc-logo { -webkit-text-stroke-color: var(--acc-item-hover); }
-.acc-plus { margin-left: auto; width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; transition: background-color .12s; }
+.acc-plus { display: none; }
 .acc-plus .ico { color: var(--acc-plus); }
 .acc-plus:hover, .acc-plus.is-active { background: var(--acc-plus-hover-bg); }
 .acc-plus:hover .ico, .acc-plus.is-active .ico { color: var(--acc-plus-hover); }
@@ -373,6 +371,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* вкладки на Главной переключаются, как в приложении: без рамки виджета, выделения, переименования и перетаскивания;
    у «Пользователя» так же и в конструкторе — вкладки он не добавляет и не настраивает */
 .stage.is-runtime .tabs-w .pg-tab { pointer-events: auto; }
+.stage.is-runtime .pg-tab .tabs__icon { display: none; }
 .stage:is(.is-runtime, [data-scenario="editor-user"]) .tabs-w:hover::after { border-color: transparent; }
 /* is-aligning — переключение позиционирования, is-resizing — сворачивание / разворачивание аккордеона */
 .stage.is-aligning,
@@ -499,11 +498,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* «Пользователь»: логотип не настраивается — пункта «Логотип» в шапке конструктора нет */
 .stage[data-scenario="editor-user"] #logoBtn { display: none; }
 /* …и птичка в шапке аккордеона и виджет шапки в его редакторе окно «Логотип» не открывают — без ховера */
-.stage[data-scenario="editor-user"] .accordion:not(.is-narrow) .acc-header__row .acc-bird:hover { background: none; }
 .stage[data-scenario="editor-user"] .ae-brand:hover { border-color: transparent; }
 /* «Пользователь» не добавляет страницы и не настраивает подменю: нет «+» в шапке аккордеона и команд пункта по ховеру */
 .stage[data-scenario="editor-user"] :is(.acc-plus, .acc-cmds, .float-btn--edit) { display: none; } /* и карандаша у подменю */
-/* в меню «⋮» правой панели у пользователя нет «Копировать», «Загрузить», «Опубликовать» */
+/* В меню «⋮» правой панели «Загрузить» и «Опубликовать» доступны администраторам. */
 .stage[data-scenario="editor-user"] .rp-more-item--admin { display: none; }
 
 /* ---------- Середина: общая шапка страницы ---------- */
@@ -542,7 +540,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-filter-btn .ico { color: #656c87; } /* icons/secondary_icon-color */
 #pageMain .pg-head { align-items: baseline; }
 .pg-tabs { flex: none; align-self: flex-end; display: flex; height: 32px; }
-.pg-tab { display: flex; flex-direction: column; justify-content: center; padding: 3px 12px 0; position: relative; font-size: 15px; letter-spacing: -.2115px; color: var(--c-name); white-space: nowrap; }
+.pg-tab { display: flex; align-items: center; justify-content: center; padding: 3px 12px 0; position: relative; font-size: 15px; letter-spacing: -.2115px; color: var(--c-name); white-space: nowrap; }
 .pg-tab.is-active { color: var(--accent2); font-weight: 600; }
 .pg-tab.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: var(--accent2); }
 .pg-tab:not(.is-active):hover::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: #e5e7eb; } /* extra/marker_hover_color (Figma xMQ3ZEN4AUINgwjVoxR8hS 16016:204167) */
@@ -553,30 +551,32 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
 /* наведение — рамка info 60%, выделение — сплошная рамка и тулбар «+ ⚙ ⋯» над виджетом (40px вверх) */
 /* сценарии «Добавление вкладки»: вкладок нет, контент поднимается на их высоту */
-/* виджет не бывает из одной вкладки: без .tabs-added (одна вкладка) его нет */
-.stage:not(.tabs-added) .tabs-w { display: none; }
+/* При одной вкладке строка нужна, пока на ней доступен сброс раскладки. */
+.stage:not(.tabs-added) .tabs-w:not(:has(.dash-tab-reset)) { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
-.tabs-w:hover::after { border-color: var(--info-border-soft); }
+.tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
 .tabs-w .pg-tab { cursor: pointer; }
 .tabs-w .pg-tab.is-dragging { opacity: .6; }
 /* тулбар — всегда по левому краю виджета */
 .tabs-w__toolbar { position: absolute; left: 0; right: 0; top: -40px; display: none; pointer-events: none; }
 .tabs-w.is-selected .tabs-w__toolbar { display: flex; }
-.tabs-w__bar {
-  display: flex; flex: none; align-items: flex-start; direction: ltr; pointer-events: auto;
-  background: var(--pill-bg); border: 1px solid rgba(123, 98, 248, .2); border-radius: 6px; box-shadow: 0 0 8px rgba(0, 0, 0, .06);
-}
-.tabs-w__btn { display: flex; align-items: center; padding: 4px 6px; transition: background-color .12s; }
-.tabs-w__btn .ico24 { padding-bottom: 1px; }
-.tabs-w__btn--del .ico24 { color: #c2140a; } /* icon/danger_icon-color — как удаление в списке окна «Вкладки» */
-.tabs-w__btn:hover, .tabs-w__btn.is-active { background: var(--pill-hover); } /* наведения в макете нет — как у кнопок шапки */
+.tabs-w__bar { flex: none; direction: ltr; pointer-events: auto; }
 /* правка названия по второму клику на активную вкладку — без подчёркивания, только каретка (всегда чёрная) */
 .pg-tab__text.is-editing { outline: none; cursor: text; user-select: text; caret-color: #000; }
 
+.dash-tab-reset { position: absolute; top: 3px; right: 0; }
+.dash-tab-reset .pe__mark { display: block; margin: 0; }
+#dashResetHint { position: absolute; bottom: auto; z-index: 100; display: flex; padding-inline: 12px; white-space: nowrap; }
+#dashResetHint[hidden] { display: none; }
+#dashResetHint .pe__hint-text { display: flex; align-items: center; gap: 4px; color: var(--c-label); }
+#dashResetHint .pe__hint-icon { color: inherit; }
+#dashResetHint .pe__hint-text:hover { text-decoration: none; }
+#dashResetHint .pe__hint-text:hover .dash-reset-label { text-decoration: underline; }
+
 /* ---------- Вкладка «Для менеджеров» (Figma 18771:29704) ---------- */
-.dash[hidden] { display: none; }
+.dash[hidden], #dashCompanies[hidden] { display: none; }
 .m-label { font-size: 10.959px; letter-spacing: -.1545px; color: #8991a9; white-space: nowrap; }
 .m-num { font-size: 13.488px; font-weight: 500; letter-spacing: -.1902px; color: var(--c-text); white-space: nowrap; }
 .m-num--muted { font-weight: 400; color: #999; }
@@ -726,6 +726,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 .click-pin { display: none; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none; }
 .click-pin::before { content: ""; position: absolute; inset: 0; border-radius: 32px; background: #6cc; opacity: .5; }
 .click-pin img { position: absolute; left: 26px; top: 26px; }
+.dash[data-pane="main"] { position: relative; }
+.stage[data-scenario="demo"] .dash[data-pane="main"] { flex-grow: 1; }
+.dash-pin { position: absolute; inset: 0; z-index: 1; }
+#dashCompanies { position: relative; }
+.dash:has(> .dash-pin:not([hidden])) #dashCompanies .click-pin {
+  display: block; z-index: 1; width: 50px; height: 50px; margin: -25px 0 0 -25px;
+}
+#dashCompanies .click-pin img { left: 60%; top: calc(50% + 18px); transform: translateY(-50%); }
 .stage[data-scenario^="tab-"]:not(.tabs-added) .rp-btn[data-rp="shop"]:not(.is-active) .click-pin { display: block; }
 /* «Настройка аккордеона»: пин на «+» шапки аккордеона — пока пункт не добавлен и меню «+» не открыто */
 .acc-plus { position: relative; }
@@ -734,6 +742,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .acc-setup { position: relative; }
 .stage[data-scenario="acc-setup"] .acc-setup:not(.is-active) .click-pin { display: block; }
 .acc-setup .click-pin { left: 100%; } /* центр пина — в конце слова */
+.stage:has(:is(.confirm-layer, .set-win, .rp-win, .sm-editor, .mw-menu, .icon-menu, .tab-dots):not([hidden]))
+  :is(.click-pin, .dash-pin) { visibility: hidden; }
 /* Точка-подсказка (Figma 18348:17461, clickDot 6×6) у элементов добавления вкладки в сценариях «Добавление вкладки»:
    плюс в колонке информеров и ссылка «+вкладка» — справа вверху. Пока вкладка не добавлена и меню не открыто. */
 #infPlus, #dashAddTab { position: relative; }
@@ -742,22 +752,48 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 #infPlus::after { right: 0; top: 0; }
 #dashAddTab::after { right: -8px; top: 0; }
-/* «Данные» и «Слои»: в cbuc-icons24 глифов нет — контуры из макета (Figma xMQ3ZEN4AUINgwjVoxR8hS 16041:45391, 16041:45392), цвет как у иконок */
-.rp-svg { width: 24px; height: 24px; background: var(--icon); -webkit-mask: var(--m) center / 24px no-repeat; mask: var(--m) center / 24px no-repeat; }
-.rp-svg--data { --m: url("assets/img/rp-data.svg"); }
-.rp-svg--layers { --m: url("assets/img/rp-layers.svg"); }
 .rp-more { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background-color .12s; }
 /* «⋮» — кнопка Ghost: при наведении фон pale_color rgba(51,51,51,.05), иконка #575757 (Figma 17890:9932) */
 .rp-more:hover { background: rgba(51, 51, 51, .05); }
 .rp-more .ico { transition: color .12s; }
 .rp-more:hover .ico { color: #575757; }
 .rp-more.is-active { background: rgba(51, 51, 51, .05); }
-/* меню «⋮» (Figma vUgZuefpqUuaG2j0DDnEZf 16550:155703): ширина 250, пункт — отступы 12/16, иконка 24 + 8, у «Опубликовать» стрелка-кнопка 32 */
+/* меню «⋮» (Figma vUgZuefpqUuaG2j0DDnEZf 16550:155703): ширина 250, пункт — отступы 12/16, иконка 24 + 8, стрелка 32 */
 .mw-menu.rp-more-menu { width: 250px; }
 .mw-menu__item.rp-more-item { padding: 0 16px 0 12px; cursor: default; } /* пункт: 12 слева, 8 + 8 (_closeButtonOffset) справа */
+button.mw-menu__item.rp-more-item { cursor: pointer; }
+.rp-more-item[aria-expanded="true"] { background: var(--menu-item-hover); }
 .rp-more-item .ico24 { flex: none; height: 32px; margin-right: 8px; color: #656c87; } /* icon/secondary_icon-color */
 .rp-more-item__arrow { flex: none; width: 32px; height: 32px; margin: 0 -16px 0 6px; display: flex; align-items: center; justify-content: center; }
 .rp-more-item__arrow .ico { color: #656c87; padding-bottom: 1px; }
+.mw-menu.rp-scope-menu { right: 100%; width: 200px; }
+.mw-menu.rp-upload-menu { right: 100%; width: 240px; }
+.rp-upload-menu__clipboard, .rp-upload-menu__arrow { flex: none; display: grid; place-items: center; height: 32px; color: #656c87; }
+.rp-upload-menu__clipboard { width: 24px; margin-right: 8px; }
+.rp-upload-menu__arrow { margin-left: 6px; }
+.rp-upload-menu__clipboard .ico, .rp-upload-menu__arrow .ico { color: inherit; }
+.rp-scope-menu .mw-menu__list { gap: 0; }
+.rp-scope-menu .mw-menu__item { padding-inline: 12px 16px; }
+.rp-scope-menu__caption {
+  display: flex; align-items: center; gap: 4px; min-height: 28px;
+  padding: 6px 16px 2px 12px; color: var(--text-label_text-color, #8991a9); font-size: 12px; letter-spacing: -.1692px;
+}
+.rp-scope-menu__caption::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .04); }
+.rp-scope-menu__tabs { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+.rp-scope-menu__tabs > .mw-menu__item { flex: none; }
+.rp-copy-notice {
+  position: absolute; z-index: 140; right: 12px; bottom: 12px;
+  display: flex; align-items: center; gap: 8px; width: 320px;
+  padding: 10px 8px 10px 12px; border-radius: 6px 6px 0 6px;
+  background: linear-gradient(90deg, rgba(18, 161, 44, .08), transparent 70%), #fff;
+  box-shadow: 0 0 12px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .16);
+}
+.rp-copy-notice[hidden], .rp-copy-notice__check[hidden] { display: none; }
+.rp-copy-notice__check { color: #298e3c; flex: none; }
+.rp-copy-notice__message { flex: 1; font-size: 16px; line-height: 1.4; letter-spacing: -.2256px; color: #000; }
+.rp-copy-notice__close { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; }
+.rp-copy-notice__close:hover { background: rgba(51, 51, 51, .05); border-radius: 50%; }
+.rp-copy-notice.is-error { background: #fff; }
 .right-panel__spacer { flex: 1; }
 .rp-help { width: 32px; height: 32px; border-radius: 16px; background: #eeebff; border: 1px solid #d4ccff; display: flex; align-items: center; justify-content: center; transition: background-color .12s; }
 .rp-help:hover { background: #e1dbff; }
@@ -1327,20 +1363,8 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .ae-list.is-dragging :is(.sme-tb, .sme-mk) { display: none !important; }
 .stage.is-ae-open :is(.set-win, .icon-menu) { z-index: 27; } /* окно «Логотип» из шапки редактора — поверх редактора */
 
-/* плавающий тулбар выделенного виджета (Figma rHabzni5OI5D4fxBLQdj2m 131:17364): над виджетом по левому краю.
-   Кнопки — Bricks/button info (854:7089), удаление — Bricks/deleteButton info (870:26168): при наведении фон info_hover */
-.sme-tb {
-  position: absolute; left: -1px; top: -41px; z-index: 3; display: flex; overflow: hidden;
-  background: var(--pill-bg); border: 1px solid rgba(123, 98, 248, .2); border-radius: 8px; box-shadow: 0 0 8px rgba(0, 0, 0, .06);
-}
-.sme-tb__btn { display: flex; align-items: center; padding: 4px 6px; transition: background-color .12s; }
-.sme-tb__btn:hover { background: var(--pill-hover); }
-.sme-tb__btn .ico24 { padding-bottom: 1px; }
-.sme-tb__btn--del .ico24 { color: #c2140a; } /* icon/danger_icon-color */
-/* тулбар текста (Figma 44fX18O5Huk4hmoaANMNIC 10467:56588): ‹, стиль ⌄, «Т», цвет 20px */
-.sme-tb--text { border-radius: 6px; }
-.sme-tb__style { min-height: 32px; gap: 2px; padding: 0 6px; font-size: 15px; color: #000; }
-.sme-tb__style .ico { color: #ccc; } /* icon/unaccented_icon-color */
+/* Позиция плавающего тулбара относительно выделенного виджета. */
+.sme-tb { position: absolute; left: -1px; top: -41px; z-index: 3; }
 .sme-w__text { min-width: 1px; outline: none; white-space: pre; }
 .sme-w__text[contenteditable="plaintext-only"] { cursor: text; }
 
@@ -1374,6 +1398,30 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 /* подтверждение «Сохранить изменения?» (Figma nuC4KFMiS36uDWDUp9wKGl 4064:21938) */
 .confirm-layer { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; }
 .confirm-layer[hidden] { display: none; }
+.upload-computer-layer { justify-content: flex-end; }
+.upload-computer-panel {
+  position: relative;
+  box-shadow:
+    var(--components-stack-box-shadow_stack_offset_first) 0 var(--components-stack-box-shadow_stack_blur_first) var(--components-stack-box-shadow_stack_color_first),
+    var(--components-stack-box-shadow_stack_offset_second) 0 var(--components-stack-box-shadow_stack_blur_second) var(--components-stack-box-shadow_stack_color_second);
+}
+.upload-computer-panel__choose, .upload-computer-panel__choose img { display: block; }
+/* Край скриншота захватывает 28px дашборда за панелью. */
+.upload-computer-panel__choose { width: 1254px; overflow: hidden; }
+.upload-computer-panel__choose img { margin-left: -28px; }
+.upload-computer-panel__close {
+  position: absolute; top: 0; right: 0; width: 52px; height: 60px;
+  display: flex; justify-content: center; align-items: flex-start; padding-top: 9px;
+  background: #f8f8f8;
+}
+.upload-computer-panel__close img { border-radius: 50%; background: #eee; }
+.upload-computer-panel__close:hover img { background: #e4e4e4; }
+.upload-computer-panel button:focus-visible { outline: 2px solid #529edc; outline-offset: -2px; }
+:is(#rpPublishNotice, #rpUploadNotice) { background: rgba(0, 0, 0, .2); }
+:is(#rpPublishNotice, #rpUploadNotice) .confirm__footer { gap: 8px; padding-inline: 24px; }
+#rpPublishNotice .confirm__btn--cancel { width: 69px; padding-inline: 0; background: transparent; border: 0; color: #999; }
+#rpUploadNotice .confirm { width: 430px; }
+#rpUploadNotice .confirm__btn { width: auto; white-space: nowrap; }
 .confirm {
   width: 350px; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 8px; box-shadow: var(--win-shadow);
   background: url("data:image/svg+xml;utf8,<svg viewBox='0 0 350 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%25' width='100%25' fill='url(%23grad)' opacity='0.08'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30.15 40.234 44.907 -27.324 87.5 -24.78)'><stop stop-color='rgba(12,148,255,0)' offset='0'/><stop stop-color='rgba(12,148,255,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100%, #fff;
@@ -1452,7 +1500,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-plus:hover, .tw-plus.is-active { background: rgba(51, 51, 51, .1); } /* наведения в макете нет — подобрано */
 .tabs-win.is-edit .tw-plus, .tabs-win.is-edit .tw-list, .tabs-win:not(.is-edit) .tw-edit { display: none; }
 
-.tw-list { display: flex; flex-direction: column; padding: 12px 0 8px; background: #fff; border-radius: 8px; }
+.tw-list { display: flex; flex-direction: column; padding: 8px 0; background: #fff; border-radius: 8px; }
 .tw-row { position: relative; display: flex; align-items: center; height: 31px; padding: 3px 12px 4px; background: #fff; cursor: pointer; transition: background-color .12s; }
 .tw-row__text { font-size: 14px; letter-spacing: -.1974px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tw-row__cmds { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }
@@ -1489,6 +1537,10 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots[hidden] { display: none; }
 .tab-dots__list { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; border-radius: 8px; box-shadow: var(--win-shadow); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
+.tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
+#tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
+#tabDotsDownload .rp-more-item__arrow { margin-left: auto; }
+#tabDotsScope.is-right { left: 100%; right: auto; }
 
 /* ---------- Тултип ---------- */
 .tooltip {
@@ -1688,7 +1740,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .iw-prop__x:hover .ico { color: #999; }
 
 /* ⚙ тулбара виджета, пока открыто окно настроек */
-.sme-tb__btn.is-active { background: var(--pill-active); }
 /* элемент справа у виджетов редактора («Настройка аккордеона», «Подменю → Редактор») — как в подменю, на светлой карточке */
 .sme-w .sm-right { padding-left: 12px; }
 /* у пунктов редактора аккордеона отступ слева — как в аккордеоне, иначе «+» в круге съезжает вправо */

@@ -8,6 +8,9 @@
   <!-- токены и рамка демо (шапка и вспомогательная панель) — github.com/MarieSmi/ui-kit -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/tokens.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/components/demo-frame/demo-frame.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/property-editor/property-editor.css">
+  <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -56,7 +59,7 @@
       <nav class="accordion" id="accordion" aria-label="Навигация приложения">
         <div class="acc-header">
           <div class="acc-header__row" data-tip="На главную">
-            <button class="acc-bird" type="button" aria-label="Логотип" data-tip=""><span class="ico24">&#xE9E2;</span></button>
+            <span class="acc-bird" aria-hidden="true" data-tip=""><span class="ico24">&#xE9E2;</span></span>
             <button class="acc-logo" type="button" id="goHome" aria-label="saby"><svg class="acc-logo__svg" width="48.2" height="23.82" viewBox="0 0 48.2 23.82" aria-hidden="true"><path fill="currentColor" d="M0.720 14.200C1.040 16.580 3.260 18.120 6.360 18.120C9.300 18.120 11.220 16.880 11.220 15C11.220 13.120 9.900 12.260 6.160 11.700C3.460 11.300 2.700 10.920 2.700 9.960C2.700 8.980 3.880 8.320 5.620 8.320C7.440 8.320 8.800 9.220 9.200 10.660L10.720 10.360C10.360 8.400 8.160 6.920 5.620 6.920C2.920 6.920 1.120 8.180 1.120 10.020C1.120 11.780 2.360 12.600 6.120 13.120C8.680 13.460 9.620 13.980 9.620 15.020C9.620 16.080 8.380 16.720 6.360 16.720C3.980 16.720 2.580 15.720 2.240 13.860L0.720 14.200ZM12.860 14.980C12.860 16.920 14.320 18.120 16.780 18.120C18.460 18.120 20 17.460 20.720 16.480L20.760 16.480L20.760 17.820L22.340 17.820L22.340 10.380C22.340 8.280 20.620 6.920 17.920 6.920C16.580 6.920 15.460 7.260 14.560 7.920C13.660 8.580 13.120 9.460 12.920 10.560L14.500 10.900C14.820 9.300 16.080 8.360 17.920 8.360C19.540 8.360 20.580 9.020 20.580 10.040C20.580 10.860 19.800 11.280 17.540 11.660C14.160 12.200 12.860 13.120 12.860 14.980ZM20.700 14.120C20.700 15.460 19 16.660 17.120 16.660C15.360 16.660 14.520 16.120 14.520 14.980C14.520 13.940 15.460 13.380 17.840 12.980C19.600 12.680 20.360 12.380 20.660 11.840L20.700 11.840ZM26.480 16.500C27.340 17.520 28.800 18.120 30.460 18.120C33.760 18.120 36.140 15.800 36.140 12.520C36.140 9.340 33.740 6.920 30.560 6.920C28.900 6.920 27.420 7.520 26.540 8.560L26.500 8.560L26.500 3.220L24.860 3.220L24.860 17.820L26.440 17.820L26.440 16.500ZM34.500 12.520C34.500 15.060 32.900 16.680 30.360 16.680C28.200 16.680 26.500 15.180 26.500 13.320L26.500 11.720C26.500 9.860 28.220 8.360 30.460 8.360C32.880 8.360 34.500 10 34.500 12.520ZM38.600 22.320L40.460 22.320L48.000 7.220L46.120 7.220L42.260 15.180L42.220 15.180L38.340 7.220L36.460 7.220L41.320 16.900Z"/></svg></button>
             <button class="acc-plus" type="button" aria-label="Добавить раздел" data-tip=""><span class="ico">&#xEB25;</span><span class="click-pin" aria-hidden="true"><img src="assets/img/click-cursor.svg" width="16" height="16" alt=""></span></button>
           </div>
@@ -95,15 +98,16 @@
             <div class="tabs-w" id="tabsWidget">
               <div class="pg-tabs" id="tabsList"></div>
               <div class="tabs-w__toolbar">
-                <div class="tabs-w__bar" id="tabsBar">
-                  <button class="tabs-w__btn" type="button" id="tabsPlus" aria-label="Добавить вкладку"><span class="ico24">&#xE95D;</span></button>
-                  <button class="tabs-w__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="ico24">&#xE75D;</span></button>
-                  <button class="tabs-w__btn tabs-w__btn--del" type="button" id="tabsDel" aria-label="Удалить вкладки"><span class="ico24">&#xEB72;</span></button>
-                  <button class="tabs-w__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="ico24">&#xEAB4;</span></button>
+                <div class="tabs-w__bar tb tb--style-info" id="tabsBar" role="toolbar" aria-label="Вкладки">
+                  <button class="tb__btn" type="button" id="tabsPlus" aria-label="Добавить вкладку"><span class="tb__icon" aria-hidden="true">&#xE95D;</span></button>
+                  <button class="tb__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="tb__icon" aria-hidden="true">&#xE75D;</span></button>
+                  <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки"><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
+                  <button class="tb__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="tb__icon" aria-hidden="true">&#xEAB4;</span></button>
                 </div>
               </div>
             </div>
             <div class="dash" data-pane="main">
+              <button type="button" class="dash-pin" id="dashPin" aria-label="Изменить раскладку дашборда" hidden></button>
               <div class="dash-row">
                 <div class="dash-counter"><span class="dash-counter__label">Новые клиенты</span><span class="dash-counter__value"><img src="assets/img/dash-new-clients.png" width="20" height="18" alt="">2561</span></div>
                 <div class="dash-counter"><span class="dash-counter__label">Просроченные лиды</span><span class="dash-counter__value"><img src="assets/img/dash-overdue-leads.png" width="20" height="18" alt="">2561</span></div>
@@ -130,7 +134,8 @@
                   </div>
                 </div>
 
-                <div class="widget">
+                <div class="widget" id="dashCompanies">
+                  <span class="click-pin" aria-hidden="true"><img src="assets/img/dashboard-pin-cursor.svg" width="20" height="20" alt=""></span>
                   <div class="widget__head"><img class="widget__marker" src="assets/img/dash-marker.svg" width="3.3719" height="17.7025" alt="">Компании</div>
                   <div class="widget__body w-list w-companies">
                     <div class="w-company"><span class="w-company__name">РЖД, ПАО</span><span class="w-company__city">Ярославль</span><span class="w-company__inn">78421847848</span></div>
@@ -446,8 +451,8 @@
       <aside class="right-panel">
         <div class="right-panel__cmds">
           <button class="rp-btn rp-btn--accent" type="button" aria-label="Магазин" data-rp="shop"><span class="ico24">&#xEADD;</span><span class="click-pin" aria-hidden="true"><img src="assets/img/click-cursor.svg" width="16" height="16" alt=""></span></button>
-          <button class="rp-btn" type="button" aria-label="Данные" data-rp="data"><span class="rp-svg rp-svg--data"></span></button>
-          <button class="rp-btn" type="button" aria-label="Слои" data-rp="layers"><span class="rp-svg rp-svg--layers"></span></button>
+          <button class="rp-btn" type="button" aria-label="Данные" data-rp="data"><img src="assets/img/rp-data.svg" width="24" height="24" alt=""></button>
+          <button class="rp-btn" type="button" aria-label="Слои" data-rp="layers"><img src="assets/img/rp-layers.svg" width="24" height="24" alt=""></button>
           <button class="rp-btn" type="button" aria-label="Фильтр" data-rp="filter"><span class="ico24">&#xE94C;</span></button>
           <!-- лупа в макете (Figma 16041:45395) — с толстой ручкой, как в cbuc-icons: в нашем cbuc-icons24 она другая и крупнее -->
           <button class="rp-btn" type="button" aria-label="Поиск" data-rp="search"><span class="ico ico--20">&#xEAA7;</span></button>
@@ -561,15 +566,30 @@
       </section>
 
       <!-- Выпадающий список «На странице / В окне» (окно «Настройки») -->
-      <!-- Меню «⋮» правой панели (Figma vUgZuefpqUuaG2j0DDnEZf 16550:155703): пункты только с ховером, без действий; крестик — поверх «⋮» -->
+      <!-- Меню «⋮» правой панели и подменю выбора страницы или вкладки (Figma 16550:155703, 16779:52760) -->
       <div class="mw-menu rp-more-menu" id="rpMoreMenu" hidden>
         <div class="mw-menu__list">
           <div class="mw-menu__item rp-more-item"><span class="ico24">&#xE9DD;</span><span class="mw-menu__text">Сохранить на диск</span></div>
-          <div class="mw-menu__item rp-more-item rp-more-item--admin"><span class="ico24">&#xE669;</span><span class="mw-menu__text">Копировать</span></div>
-          <div class="mw-menu__item rp-more-item"><span class="ico24">&#xE628;</span><span class="mw-menu__text">Скачать</span></div>
-          <div class="mw-menu__item rp-more-item rp-more-item--admin"><span class="ico24">&#xEA30;</span><span class="mw-menu__text">Загрузить</span></div>
-          <div class="mw-menu__item rp-more-item rp-more-item--admin"><span class="ico24">&#xE631;</span><span class="mw-menu__text">Опубликовать</span><span class="rp-more-item__arrow"><span class="ico">&#xE9AB;</span></span></div>
+          <button class="mw-menu__item rp-more-item rp-more-item--admin" id="rpCopy" type="button"><span class="ico24" aria-hidden="true">&#xE669;</span><span class="mw-menu__text">Копировать</span></button>
+          <button class="mw-menu__item rp-more-item" type="button" id="rpDownload" aria-expanded="false" aria-controls="rpScopeMenu"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="mw-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="mw-menu__item rp-more-item rp-more-item--admin" type="button" id="rpUpload" aria-expanded="false" aria-controls="rpUploadMenu"><span class="ico24" aria-hidden="true">&#xEA30;</span><span class="mw-menu__text">Загрузить</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="mw-menu__item rp-more-item rp-more-item--admin" type="button" id="rpPublish" aria-expanded="false" aria-controls="rpScopeMenu"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="mw-menu__text">Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <div class="mw-menu__item rp-more-item"><span class="ico24">&#xE67D;</span><span class="mw-menu__text">История изменений</span></div>
+        </div>
+        <div class="mw-menu rp-scope-menu" id="rpScopeMenu" role="group" hidden>
+          <div class="mw-menu__list">
+            <button class="mw-menu__item" type="button"><span class="mw-menu__text">Всю страницу</span></button>
+            <div class="rp-scope-menu__caption">Вкладку</div>
+            <div class="rp-scope-menu__tabs" id="rpScopeTabs"></div>
+          </div>
+        </div>
+        <div class="mw-menu rp-upload-menu" id="rpUploadMenu" role="group" aria-labelledby="rpUpload" hidden>
+          <div class="mw-menu__list">
+            <button class="mw-menu__item rp-more-item" type="button" id="rpUploadComputer"><span class="ico24" aria-hidden="true">&#xE730;</span><span class="mw-menu__text">С компьютера</span></button>
+            <button class="mw-menu__item rp-more-item" type="button"><span class="rp-upload-menu__clipboard" aria-hidden="true"><span class="ico">&#xE6FD;</span></span><span class="mw-menu__text">Из буфера обмена</span><span class="rp-upload-menu__arrow" aria-hidden="true"><span class="ico">&#xE6A2;</span></span></button>
+            <button class="mw-menu__item rp-more-item" type="button"><span class="ico24" aria-hidden="true">&#xE607;</span><span class="mw-menu__text">Из документов</span></button>
+            <button class="mw-menu__item rp-more-item" type="button"><span class="ico24" aria-hidden="true">&#xEB59;</span><span class="mw-menu__text">Нашей компании</span></button>
+          </div>
         </div>
         <button class="mw-menu__close" type="button" id="rpMoreClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
       </div>
@@ -855,11 +875,17 @@
         </div>
       </div>
 
-      <!-- Меню «⋯» виджета вкладок (как Figma 18715:98626, только «Добавить» и «Настроить») -->
+      <span class="pe__hint" id="dashResetHint" hidden>
+        <button type="button" class="pe__hint-text"><span class="pe__hint-icon" aria-hidden="true">&#xE629;</span><span class="dash-reset-label">Сбросить изменения</span></button>
+      </span>
+
+      <!-- Меню «⋯» виджета вкладок -->
       <div class="tab-dots" id="tabDotsMenu" hidden>
         <div class="tab-dots__list">
           <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
           <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
+          <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="icon-menu__item" type="button" data-act="delete"><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
       </div>
@@ -904,6 +930,54 @@
             <button class="confirm__btn confirm__btn--primary" type="button" data-answer="yes">Да</button>
             <button class="confirm__btn" type="button" data-answer="no">Нет</button>
             <button class="confirm__btn" type="button" data-answer="cancel">Отмена</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-copy-notice" id="rpCopyNotice" hidden>
+        <span class="ico24 rp-copy-notice__check" aria-hidden="true">&#xE75E;</span>
+        <span class="rp-copy-notice__message" role="status"></span>
+        <button class="rp-copy-notice__close" type="button" aria-label="Закрыть уведомление">
+          <img src="assets/img/close-popup.svg" width="28" height="28" alt="">
+        </button>
+      </div>
+
+      <div class="confirm-layer" id="rpPublishNotice" hidden>
+        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="rpPublishNoticeMsg" aria-describedby="rpPublishNoticeDetails">
+          <div class="confirm__head"><span class="confirm__marker"></span></div>
+          <div class="confirm__content">
+            <p class="confirm__message" id="rpPublishNoticeMsg">Опубликовать дашборд?</p>
+            <p class="confirm__details" id="rpPublishNoticeDetails">Изменения будут опубликованы после сохранения редактора. Они применятся ко всем пользователям, но не затронут их индивидуальные настройки</p>
+          </div>
+          <div class="confirm__footer">
+            <button class="confirm__btn confirm__btn--primary" type="button">Да</button>
+            <button class="confirm__btn confirm__btn--cancel" type="button">Отмена</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm-layer upload-computer-layer" id="rpUploadComputerPanel" hidden>
+        <div class="upload-computer-panel" role="dialog" aria-modal="true" aria-label="Выбор файла">
+          <button class="upload-computer-panel__choose" type="button" aria-label="Выбрать файл «Для менеджеров.dashboard»">
+            <img src="assets/img/upload-computer-panel.png" width="1282" height="900" alt="">
+          </button>
+          <button class="upload-computer-panel__close" type="button" aria-label="Закрыть панель выбора файла">
+            <img src="assets/img/close-popup.svg" width="28" height="28" alt="">
+          </button>
+        </div>
+      </div>
+
+      <div class="confirm-layer" id="rpUploadNotice" hidden>
+        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="rpUploadNoticeMsg" aria-describedby="rpUploadNoticeDetails">
+          <div class="confirm__head"><span class="confirm__marker"></span></div>
+          <div class="confirm__content">
+            <p class="confirm__message" id="rpUploadNoticeMsg">Как загрузить дашборд?</p>
+            <p class="confirm__details" id="rpUploadNoticeDetails">Полностью заменить пользовательские страницы или добавить вкладки загружаемого дашборда</p>
+          </div>
+          <div class="confirm__footer">
+            <button class="confirm__btn confirm__btn--primary" type="button" data-upload-mode="replace">Заменить страницы</button>
+            <button class="confirm__btn" type="button" data-upload-mode="append">Добавить вкладки</button>
+            <button class="confirm__btn" type="button">Отмена</button>
           </div>
         </div>
       </div>
