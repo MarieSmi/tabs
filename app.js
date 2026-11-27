@@ -1107,8 +1107,11 @@
   let pendingPublishTabs = [];
   const rpUploadNotice = $('#rpUploadNotice');
   function openRpUploadNotice() {
+    for (const button of rpUploadNotice.querySelectorAll('[data-upload-mode]')) {
+      button.hidden = !canUploadTabs(button.dataset.uploadMode);
+    }
     rpUploadNotice.hidden = false;
-    rpUploadNotice.querySelector('button').focus();
+    rpUploadNotice.querySelector('button:not([hidden]):not(:disabled)').focus();
   }
   let rpScopeTrigger = null;
   function setRpScopeTrigger(trigger) {
@@ -1264,9 +1267,10 @@
       } else rpMore.focus({ preventScroll: true });
     });
     notice.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab' && document.activeElement === (e.shiftKey ? first : cancel)) {
+      const firstEnabled = notice.querySelector('button:not([hidden]):not(:disabled)');
+      if (e.key === 'Tab' && document.activeElement === (e.shiftKey ? firstEnabled : cancel)) {
         e.preventDefault();
-        (e.shiftKey ? cancel : first).focus();
+        (e.shiftKey ? cancel : firstEnabled).focus();
       }
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -1844,6 +1848,11 @@
   // 'main' — дашборд Главной, 'managers' — «Для менеджеров», 'empty' — пустая ячейка (новые и дублированные вкладки).
   // После перезагрузки страницы всё возвращается к исходному.
   const mainTab = { id: 1, title: 'Главный', pane: 'main' };
+  const maxTabs = 7;
+  const demoUploadTabs = [
+    { title: 'Обзор продаж', pane: 'managers' },
+    { title: 'Аналитика', pane: 'empty' },
+  ];
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
@@ -2017,6 +2026,7 @@
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
+    stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
     const publishCount = unpublishedTabs().length;
     headerPublish.disabled = publishCount === 0;
     for (const item of [rpPublish, $('#tabDotsPublish')]) {
@@ -2077,6 +2087,7 @@
   }
 
   function addBlankTab() {
+    if (tabs.length >= maxTabs) return;
     const id = nextTabId++;
     const title = nextTabTitle();
     const tab = makeTab(id, title);
@@ -2087,11 +2098,14 @@
     selectTabs(true);
   }
 
+  function canUploadTabs(mode) {
+    const retained = mode === 'replace' ? tabs.filter((tab) => !canDeleteTab(tab)) : tabs;
+    return retained.length + demoUploadTabs.length <= maxTabs;
+  }
+
   function applyDemoUpload(mode) {
-    const imported = [
-      makeTab(nextTabId++, 'Обзор продаж', 'managers'),
-      makeTab(nextTabId++, 'Аналитика'),
-    ];
+    if (!canUploadTabs(mode)) return;
+    const imported = demoUploadTabs.map(({ title, pane }) => makeTab(nextTabId++, title, pane));
     if (mode === 'replace') tabs = tabs.filter((tab) => !canDeleteTab(tab));
     tabs.push(...imported);
     if (!findTab(activeTab)) activeTab = imported[0].id;
@@ -2225,6 +2239,7 @@
   // Из окна «Вкладки» — «+» меню ровно поверх «+» окна (как меню «Иконка» в окне «Логотип»).
   // 20 — отступ заголовка слева, 12 — половина иконки; 8 — верхний отступ меню, 14 — половина строки заголовка.
   function openAddMenu(trigger, over = false) {
+    if (tabs.length >= maxTabs) return;
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
     tabAddMenu.hidden = false;
@@ -2721,6 +2736,7 @@
         return;
       }
       if (id == null) {
+        if (tabs.length >= maxTabs) return;
         const newTab = makeTab(nextTabId++, title);
         tabs.push(newTab);
         activeTab = newTab.id;
@@ -2771,6 +2787,7 @@
     button.setAttribute('aria-expanded', 'true');
     $('[data-act="settings"]', tabRowMenu).hidden = !canEditTabRoles(tab);
     $('[data-act="publish"]', tabRowMenu).hidden = !unpublishedTabs().includes(tab);
+    $('[data-act="copy"]', tabRowMenu).hidden = tabs.length >= maxTabs;
     $('[data-act="delete"]', tabRowMenu).hidden = !canDeleteTab(tab);
     tabRowMenu.hidden = false;
     const r = stageRect(button);
@@ -2798,7 +2815,7 @@
     if (action === 'settings') editTabRow(tab.id);
     if (action === 'rename') editTabRow(tab.id, true);
     if (action === 'delete') deleteTabRow(tab);
-    if (action === 'copy') {
+    if (action === 'copy' && tabs.length < maxTabs) {
       const copy = makeTab(nextTabId++, tab.title);
       tabs.splice(tabs.indexOf(tab) + 1, 0, copy);
       activeTab = copy.id;
@@ -2812,6 +2829,7 @@
       if (value) {
         renameTab(tw.newTab, value);
         if (tw.editId == null) {
+          if (tabs.length >= maxTabs) return;
           tw.newTab.id ??= nextTabId++;
           tw.editId = tw.newTab.id;
           tabs.push(tw.newTab);
@@ -3812,6 +3830,7 @@
   const INPUT_PAUSE = 500;
   let hist = [], histAt = 0, inputTimer = null;
   let adminSettings = null, personalSettings = null, personalBase = null;
+  let overflowPersonalTabs = [];
 
   // Снимок хранит настройки. Активная вкладка, выделение и открытые окна в него не входят.
   const snapshot = () => JSON.stringify({
@@ -3824,7 +3843,11 @@
 
   function switchScenarioSettings(previous, next) {
     if (previous === 'editor-admin') adminSettings = snapshot();
-    if (previous === 'editor-user') personalSettings = snapshot();
+    if (previous === 'editor-user') {
+      const personal = JSON.parse(snapshot());
+      personal.tabs.push(...overflowPersonalTabs);
+      personalSettings = JSON.stringify(personal);
+    }
     if (next === 'editor-admin') return adminSettings;
     if (next !== 'editor-user' || !adminSettings) return null;
 
@@ -3838,6 +3861,10 @@
       ? inheritSettings(admin, JSON.parse(personalBase), JSON.parse(personalSettings))
       : admin;
     personalBase = JSON.stringify(admin);
+    const personalSlots = maxTabs - admin.tabs.length;
+    overflowPersonalTabs = user.tabs.filter(({ inheritedTitle }) => inheritedTitle === undefined).slice(personalSlots);
+    const overflowIds = new Set(overflowPersonalTabs.map(({ id }) => id));
+    user.tabs = user.tabs.filter(({ id }) => !overflowIds.has(id));
     return JSON.stringify(user);
   }
 
