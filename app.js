@@ -913,9 +913,9 @@
     langBtn.classList.add('is-active');
     const btn = stageRect(langBtn);
     const close = stageRect($('.ctor-header .close-btn'));
-    // правый край меню — по центру ✕ шапки (✕ меню: right −14, 28px); 8 — верхний отступ списка, 16 — половина строки
+    // правый край меню — по центру ✕ шапки (✕ меню: right −14, 28px); 12 — верхний отступ списка, 16 — половина строки
     langMenu.style.left = Math.round(close.left + close.width / 2 - langMenu.offsetWidth) + 'px';
-    langMenu.style.top = Math.round(btn.top + btn.height / 2 - 8 - 16) + 'px';
+    langMenu.style.top = Math.round(btn.top + btn.height / 2 - 12 - 16) + 'px';
   }
   function closeLangMenu() { langMenu.hidden = true; langBtn.classList.remove('is-active'); }
 
@@ -1765,6 +1765,7 @@
   let accountTitles = new Map();
   let userTabs = [];
   let userOrder = [];
+  let userTitles = new Map();
   let tabs = loadScenarioTabs();
   let activeTab = 1;
   let nextTabId = 3;
@@ -1788,12 +1789,19 @@
   const findTab = (id) => tabs.find((t) => t.id === id);
   const dashPin = $('#dashPin');
   const dashCompanies = $('#dashCompanies');
+  let accountDashLayoutChanged = false;
+  let userDashLayoutOverride = null;
   let dashLayoutChanged = false;
 
-  function setDashResetOpen(open) {
-    const marker = $('.dash-tab-reset .pe__mark', tabsList);
-    if (marker) marker.setAttribute('aria-expanded', String(open));
-    dashResetHint.hidden = !open || !marker;
+  function inheritedDashLayout() {
+    return stage.dataset.scenario === 'editor-user' && accountDashLayoutChanged;
+  }
+
+  function setDashResetOpen(marker = null) {
+    const previous = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
+    previous?.setAttribute('aria-expanded', 'false');
+    marker?.setAttribute('aria-expanded', 'true');
+    dashResetHint.hidden = !marker;
     if (dashResetHint.hidden) return;
     selectTabs(false);
     const r = stageRect(marker);
@@ -1805,43 +1813,50 @@
   dashPin.addEventListener('click', () => {
     dashLayoutChanged = true;
     renderTabs();
-    $('.dash-tab-reset .pe__mark', tabsList)?.focus({ preventScroll: true });
+    $('[data-pane="main"] .pe__mark', tabsList)?.focus({ preventScroll: true });
   });
   tabsList.addEventListener('click', (e) => {
     const marker = e.target.closest('.dash-tab-reset .pe__mark');
     if (marker) {
-      setDashResetOpen(marker.getAttribute('aria-expanded') === 'false');
+      setDashResetOpen(marker.getAttribute('aria-expanded') === 'false' ? marker : null);
     }
   });
   dashResetHint.addEventListener('click', () => {
-    const marker = $('.dash-tab-reset .pe__mark', tabsList);
+    const marker = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
     if (!marker) return;
-    dashLayoutChanged = false;
     activeTab = +marker.closest('.pg-tab').dataset.id;
+    const tab = findTab(activeTab);
+    if (tab.pane === 'main') dashLayoutChanged = inheritedDashLayout();
+    if (tab.inheritedTitle !== undefined) tab.title = tab.inheritedTitle;
     renderTabs();
-    dashPin.focus({ preventScroll: true });
+    renderTabsWin();
+    if (!dashPin.hidden) dashPin.focus({ preventScroll: true });
   });
   document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.dash-tab-reset, #dashResetHint')) setDashResetOpen(false);
+    if (!e.target.closest('.dash-tab-reset, #dashResetHint')) setDashResetOpen();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const marker = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
     if (!marker) return;
     e.stopImmediatePropagation();
-    setDashResetOpen(false);
+    setDashResetOpen();
     marker.focus({ preventScroll: true });
   });
 
-  function loadScenarioTabs() {
+  function loadScenarioTabs(userTabOrder = userOrder) {
     if (stage.dataset.scenario === 'editor-inside') return insideTabs.map((tab) => ({ ...tab }));
     const user = stage.dataset.scenario === 'editor-user';
     const inherited = insideTabs.map((tab) => ({
-      ...tab, title: accountTitles.get(tab.id) ?? tab.title, installation: true,
+      ...tab, title: accountTitles.get(tab.id) ?? tab.title, inheritedTitle: tab.title, installation: true,
     }));
     const combined = inherited.concat(accountTabs.map((tab) => ({ ...tab, installation: user })));
     const account = orderScenarioTabs(combined, accountOrder);
-    return user ? orderScenarioTabs(account.concat(userTabs.map((tab) => ({ ...tab }))), userOrder) : account;
+    if (!user) return account;
+    const inheritedByUser = account.map((tab) => ({
+      ...tab, inheritedTitle: tab.title, title: userTitles.get(tab.id) ?? tab.title,
+    }));
+    return orderScenarioTabs(inheritedByUser.concat(userTabs.map((tab) => ({ ...tab }))), userTabOrder);
   }
 
   function orderScenarioTabs(tabs, order) {
@@ -1858,8 +1873,12 @@
       insideTabs = owned();
     } else if (scenario === 'editor-user') {
       userTabs = owned();
-      userOrder = tabs.map((tab) => tab.id);
+      const defaultOrder = loadScenarioTabs([]);
+      userOrder = tabs.some((tab, index) => tab.id !== defaultOrder[index]?.id) ? tabs.map((tab) => tab.id) : [];
+      userTitles = new Map(tabs.filter(hasInheritedTitleChange).map((tab) => [tab.id, tab.title]));
+      userDashLayoutOverride = dashLayoutChanged === inheritedDashLayout() ? null : dashLayoutChanged;
     } else if (scenario === 'demo' || scenario === 'editor-account') {
+      accountDashLayoutChanged = dashLayoutChanged;
       accountTabs = owned();
       accountTitles = new Map();
       for (const upstream of insideTabs) {
@@ -1884,12 +1903,20 @@
     return stage.dataset.scenario !== 'editor-user' || !tab.installation;
   }
 
+  function canEditTabRoles(tab) {
+    return Boolean(tab && !tab.installation && stage.dataset.scenario !== 'editor-user');
+  }
+
+  function hasInheritedTitleChange(tab) {
+    return tab.inheritedTitle !== undefined && tab.title !== tab.inheritedTitle;
+  }
+
   function renderTabs() {
-    setDashResetOpen(false);
+    setDashResetOpen();
     if (!findTab(activeTab)) activeTab = tabs[0]?.id ?? null;
-    const canDemoDashReset = ['demo', 'editor-user'].includes(stage.dataset.scenario);
+    const canDemoDashReset = ['demo', 'editor-account', 'editor-user'].includes(stage.dataset.scenario);
     const canEditDash = canDemoDashReset && !stage.classList.contains('is-runtime');
-    const showDashReset = canEditDash && dashLayoutChanged;
+    const showDashReset = canEditDash && dashLayoutChanged !== inheritedDashLayout();
     tabsList.innerHTML = '';
     rpScopeTabs.replaceChildren(...tabs.map(({ title }) => {
       const item = el('button', 'mw-menu__item');
@@ -1903,14 +1930,16 @@
     for (const t of tabs) {
       const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
       tab.dataset.id = t.id;
+      tab.dataset.pane = t.pane;
       const text = el('span', 'pg-tab__text tabs__caption');
       text.textContent = t.title;
       text.dataset.text = t.title;
       tab.append(text);
       appendInstallationIcon(tab, t);
-      if (showDashReset && t.pane === 'main') {
+      const titleChanged = !stage.classList.contains('is-runtime') && hasInheritedTitleChange(t);
+      if (titleChanged || (showDashReset && t.pane === 'main')) {
         tab.append(el('span', 'dash-tab-reset', `
-          <button type="button" class="pe__mark" aria-label="Показать сброс раскладки" aria-expanded="false" aria-controls="dashResetHint"></button>`));
+          <button type="button" class="pe__mark" aria-label="${titleChanged ? 'Показать сброс изменений вкладки' : 'Показать сброс раскладки'}" aria-expanded="false" aria-controls="dashResetHint"></button>`));
       }
       tabsList.append(tab);
     }
@@ -1923,6 +1952,10 @@
   // single — сценарии «Добавление вкладки»: только «Главный», виджет вкладок скрыт до добавления вкладки (.tabs-added).
   function resetTabs(single) {
     tabs = single ? [{ ...mainTab }] : loadScenarioTabs();
+    const scenario = stage.dataset.scenario;
+    dashLayoutChanged = scenario === 'editor-user'
+      ? userDashLayoutOverride ?? inheritedDashLayout()
+      : ['demo', 'editor-account'].includes(scenario) && accountDashLayoutChanged;
     activeTab = tabs[0]?.id ?? null;
     stage.classList.toggle('tabs-added', tabs.length > 1);
     renderTabs();
@@ -2014,7 +2047,7 @@
     const tab = e.target.closest('.pg-tab');
     if (!tab) return;
     const id = +tab.dataset.id;
-    const rename = wasSelected && id === activeTab && canEditTab(findTab(id));
+    const rename = wasSelected && id === activeTab;
     startReorder(e, tab, 'x', (moved) => {
       if (moved) { renderTabs(); renderTabsWin(); } else if (rename) startTabRename(tab, e.clientX, e.clientY); else setActiveTab(id);
     });
@@ -2282,8 +2315,8 @@
   }
 
   function openTabRoles(event) {
-    const tab = findTab(tw.editId);
-    if (!tab) return;
+    const tab = findTab(tw?.editId);
+    if (!canEditTabRoles(tab)) return;
     closeTabMenus();
     selectedRoles = new Set(tab.roleGroups);
     rolesSearch.value = '';
@@ -2298,7 +2331,9 @@
   twRoleCount.addEventListener('click', openTabRoles);
   twRoleMore.addEventListener('click', openTabRoles);
   $('#twRoleClear').addEventListener('click', () => {
-    delete findTab(tw.editId).roleGroups;
+    const tab = findTab(tw?.editId);
+    if (!canEditTabRoles(tab)) return;
+    delete tab.roleGroups;
     renderTabsWin();
     twAccess.focus();
   });
@@ -2312,7 +2347,11 @@
     updateRoleSelection();
   });
   function applyTabRoles() {
-    const tab = findTab(tw.editId);
+    const tab = findTab(tw?.editId);
+    if (!canEditTabRoles(tab)) {
+      closeTabRoles();
+      return;
+    }
     if (selectedRoles.size === 0 || selectedRoles.size === roleRows.length) delete tab.roleGroups;
     else tab.roleGroups = [...selectedRoles].sort((a, b) => a - b);
     renderTabsWin();
@@ -2408,9 +2447,10 @@
     twReset.disabled = tabsSnapshot() === tw.start;
     if (edit) {
       const tab = findTab(tw.editId);
-      twAccess.closest('.tw-access').hidden = stage.dataset.scenario === 'editor-user';
-      const roles = tab?.roleGroups ?? [];
-      twAccess.disabled = !tab;
+      const showRoles = canEditTabRoles(tab);
+      twAccess.closest('.tw-access').hidden = !showRoles;
+      const roles = showRoles ? tab.roleGroups ?? [] : [];
+      twAccess.disabled = !showRoles;
       twAccess.hidden = roles.length > 0;
       twRoleSelection.hidden = roles.length === 0;
       twRoleCount.textContent = `(${roles.length})`;
@@ -2422,6 +2462,7 @@
         remove.type = 'button';
         remove.setAttribute('aria-label', `Убрать роль «${name}»`);
         remove.addEventListener('click', () => {
+          if (!canEditTabRoles(tab)) return;
           tab.roleGroups = roles.filter((role) => role !== index);
           if (!tab.roleGroups.length) delete tab.roleGroups;
           renderTabsWin();
@@ -2443,7 +2484,7 @@
         '<button class="tw-row__cmd" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
       row.append(text);
       appendInstallationIcon(row, t);
-      const names = t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
+      const names = canEditTabRoles(t) && t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
       if (names) {
         const roles = el('span', 'tw-row__roles');
         roles.textContent = names;
@@ -2461,11 +2502,46 @@
     renderTabsWin();
   }
 
+  function editTabRow(id, renameOnly = false) {
+    const tab = findTab(id);
+    if (!renameOnly && canEditTabRoles(tab)) {
+      showTabEdit(id);
+      return;
+    }
+    renderTabsWin();
+    const row = $(`.tw-row[data-id="${id}"]`, twList);
+    const form = el('form', 'tw-row__rename', `
+      <input type="text" class="tw-row__input" aria-label="Название вкладки" autocomplete="off" spellcheck="false">
+      <button class="tw-row__cmd tw-row__cmd--save" type="submit" aria-label="Сохранить название"><span class="ico" aria-hidden="true">&#xE75E;</span></button>
+      <button class="tw-row__cmd" type="button" aria-label="Отменить переименование"><span class="ico ico--20" aria-hidden="true">&#xE66C;</span></button>`);
+    const input = $('input', form);
+    input.value = tab.title;
+    row.replaceChildren(form);
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = input.value.replace(/\s+/g, ' ').trim();
+      if (!title) {
+        input.focus();
+        return;
+      }
+      tab.title = title;
+      tabsChanged();
+    });
+    $('button[type="button"]', form).addEventListener('click', renderTabsWin);
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      renderTabsWin();
+    });
+  }
+
   twList.addEventListener('mousedown', (e) => {
     const row = e.target.closest('.tw-row');
-    if (!row || e.target.closest('[data-cmd]')) return;
+    if (!row || e.target.closest('[data-cmd]') || $('.tw-row__rename', row)) return;
     const id = +row.dataset.id;
-    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : showTabEdit(id)));
+    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : editTabRow(id)));
   });
 
   function closeTabRowMenu() {
@@ -2494,7 +2570,7 @@
     if (wasOpen) return;
     tabRowTrigger = button;
     button.setAttribute('aria-expanded', 'true');
-    $('[data-act="settings"]', tabRowMenu).hidden = !canEditTab(tab);
+    $('[data-act="settings"]', tabRowMenu).hidden = !canEditTabRoles(tab);
     $('[data-act="delete"]', tabRowMenu).hidden = tab.installation;
     tabRowMenu.hidden = false;
     const r = stageRect(button);
@@ -2518,7 +2594,8 @@
     }
     const tab = findTab(+trigger.closest('.tw-row').dataset.id);
     trigger.focus();
-    if (action === 'settings') showTabEdit(tab.id);
+    if (action === 'settings') editTabRow(tab.id);
+    if (action === 'rename') editTabRow(tab.id, true);
     if (action === 'delete') deleteTabRow(tab);
     if (action === 'copy') {
       tabs.splice(tabs.indexOf(tab) + 1, 0, { id: nextTabId++, title: tab.title, pane: 'empty' });

@@ -926,7 +926,6 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .mw-menu.acc-more { width: 232px; }
 .mw-menu.ae-more { width: auto; } /* по ширине пунктов (крестик — поверх правого края) */
 .ae-more .mw-menu__item.acc-more__item { padding-right: 16px; }
-.acc-more .mw-menu__list { padding: 8px; }
 .mw-menu__item.acc-more__item { position: relative; padding: 0 8px 0 12px; cursor: default; }
 .mw-menu__item.acc-more__item[data-act] { cursor: pointer; } /* кликабельные пункты; «Переместить» и его подменю — только ховер */
 .acc-more__item .ico24 { flex: none; height: 32px; margin-right: 8px; color: #656c87; } /* icon/secondary_icon-color */
@@ -961,6 +960,7 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
   background: var(--submenu-bg); border-radius: 8px; box-shadow: var(--submenu-shadow);
   min-width: 210px;
 }
+.submenu__panel:where(:not(:has(> .submenu__head))) { padding-block: 12px; }
 .submenu__head { padding: 5px 6px 2px 4px; }
 .submenu__cols { display: flex; align-items: flex-start; gap: 12px; padding: 0 6px 0 36px; }
 .submenu__col { display: flex; flex-direction: column; gap: 2px; flex: 1 0 0; min-width: 0; }
@@ -1007,7 +1007,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .submenu--narrow .submenu__head { padding: 5px 6px 2px; }
 .submenu--narrow .sm-head__title { padding: 0 10px; font-size: 20px; font-weight: 600; letter-spacing: -.282px; }
 .submenu--narrow .submenu__cols, .submenu--panel .submenu__cols { padding: 0 6px; }
-.submenu--panel .submenu__cols { padding-top: 6px; }
 .submenu--narrow .sm-item, .submenu--panel .submenu__cols .sm-item { padding: 0 10px; }
 .submenu--narrow .sm-item--sub, .submenu--panel .sm-item--sub { padding-left: 20px; }
 
@@ -1163,9 +1162,9 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .mw-menu__close:hover { background: rgba(170, 170, 170, .85); }
 .mw-menu__close img { display: block; }
 
-/* меню «Язык» (Figma 16065:176561): 180px, отступы 8, между строками 2; код языка 24px — Inter Semibold 15 #8991a9 */
+/* меню «Язык» (Figma 16065:176561): 180px, между строками 2; код языка 24px — Inter Semibold 15 #8991a9 */
 .mw-menu.lang-menu { width: 180px; }
-.lang-menu .mw-menu__list { gap: 2px; padding: 8px; align-items: stretch; }
+.lang-menu .mw-menu__list { gap: 2px; align-items: stretch; }
 .lang-menu .mw-menu__item { align-items: center; height: 32px; cursor: default; }
 .lang-menu__code { flex: none; width: 24px; margin-right: 4px; font-size: 15px; font-weight: 600; letter-spacing: -.2115px; color: #8991a9; font-variant-numeric: lining-nums tabular-nums; }
 .lang-menu .mw-menu__text { padding-top: 0; }
@@ -1514,9 +1513,20 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row__cmd:is(:hover, [aria-expanded="true"]) :is(.ico, .ico24) { color: var(--text); }
 .tw-row__cmd--del .ico24, .tw-row__cmd--del:hover .ico24 { color: #c2140a; } /* icon/danger_icon-color */
 .tw-row:hover { background: #f3f4f8; } /* background/hover_background-color (Figma 18715:97018) */
-.tw-row:is(:hover, :focus-within, :has([aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
+.tw-row:is(:hover, :has(:focus-visible, [aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
 .tw-row.is-dragging { z-index: 1; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .12); cursor: grabbing; }
 .tw-row.is-dragging .tw-row__cmds { opacity: 0; }
+.tw-row:has(.tw-row__rename) { background: #f3f4f8; cursor: default; padding-right: 6px; }
+.tw-row__rename { display: flex; align-items: center; gap: 6px; width: 100%; }
+.tw-row__rename button { flex: none; }
+.tw-row__rename .tw-row__cmd { margin-left: 6px; }
+.tw-row__rename .tw-row__cmd--save { margin-left: 0; padding-bottom: 1px; background: rgba(51, 51, 51, .05); }
+.tw-row__rename .tw-row__cmd--save:hover { background: rgba(51, 51, 51, .1); }
+.tw-row__cmd--save .ico, .tw-row__cmd--save:hover .ico { color: #298e3c; }
+.tw-row__input {
+  min-width: 0; flex: 1; height: 24px; padding: 0; border: 0; outline: none;
+  background: #fff; font: inherit; font-size: 14px; letter-spacing: -.1974px; color: var(--text);
+}
 
 .tw-input {
   width: 100%; height: 24px; padding: 2.5px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; outline: none; background: none;
@@ -1612,7 +1622,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 
 .tab-dots { position: absolute; z-index: 30; width: max-content; }
 .tab-dots[hidden] { display: none; }
-.tab-dots__list { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; border-radius: 8px; box-shadow: var(--win-shadow); }
+.tab-dots__list { display: flex; flex-direction: column; gap: 6px; padding: 12px 8px; background: #fff; border-radius: 8px; box-shadow: var(--win-shadow); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
 .tab-dots .icon-menu__item[hidden] { display: none; }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
