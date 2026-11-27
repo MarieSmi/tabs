@@ -103,7 +103,7 @@
                 <div class="tabs-w__bar tb tb--style-info" id="tabsBar" role="toolbar" aria-label="Вкладки">
                   <button class="tb__btn" type="button" id="tabsPlus" aria-label="Добавить вкладку"><span class="tb__icon" aria-hidden="true">&#xE95D;</span></button>
                   <button class="tb__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="tb__icon" aria-hidden="true">&#xE75D;</span></button>
-                  <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки"><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
+                  <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки" hidden><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
                   <button class="tb__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="tb__icon" aria-hidden="true">&#xEAB4;</span></button>
                 </div>
               </div>
@@ -572,9 +572,9 @@
       <div class="mw-menu rp-more-menu" id="rpMoreMenu" hidden>
         <div class="mw-menu__list">
           <div class="mw-menu__item rp-more-item"><span class="ico24">&#xE9DD;</span><span class="mw-menu__text">Сохранить на диск</span></div>
-          <button class="mw-menu__item rp-more-item rp-more-item--admin" id="rpCopy" type="button"><span class="ico24" aria-hidden="true">&#xE669;</span><span class="mw-menu__text">Копировать</span></button>
+          <button class="mw-menu__item rp-more-item" id="rpCopy" type="button"><span class="ico24" aria-hidden="true">&#xE669;</span><span class="mw-menu__text">Копировать</span></button>
           <button class="mw-menu__item rp-more-item" type="button" id="rpDownload" aria-expanded="false" aria-controls="rpScopeMenu"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="mw-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
-          <button class="mw-menu__item rp-more-item rp-more-item--admin" type="button" id="rpUpload" aria-expanded="false" aria-controls="rpUploadMenu"><span class="ico24" aria-hidden="true">&#xEA30;</span><span class="mw-menu__text">Загрузить</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="mw-menu__item rp-more-item" type="button" id="rpUpload" aria-expanded="false" aria-controls="rpUploadMenu"><span class="ico24" aria-hidden="true">&#xEA30;</span><span class="mw-menu__text">Загрузить</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <button class="mw-menu__item rp-more-item rp-more-item--admin" type="button" id="rpPublish" aria-expanded="false" aria-controls="rpScopeMenu"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="mw-menu__text">Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <div class="mw-menu__item rp-more-item"><span class="ico24">&#xE67D;</span><span class="mw-menu__text">История изменений</span></div>
         </div>
@@ -922,7 +922,7 @@
           <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
           <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
           <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
-          <button class="icon-menu__item" type="button" data-act="delete"><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
+          <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
       </div>
@@ -941,6 +941,16 @@
             <button class="confirm__btn" type="button" data-answer="cancel">Отмена</button>
           </div>
         </div>
+      </div>
+
+      <div class="tab-dots" id="tabRowMenu" role="group" aria-label="Действия вкладки" hidden>
+        <div class="tab-dots__list">
+          <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24" aria-hidden="true">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
+          <button class="icon-menu__item" type="button" data-act="copy"><span class="ico24" aria-hidden="true">&#xE669;</span><span class="icon-menu__text">Дублировать</span></button>
+          <button class="icon-menu__item" type="button" data-act="download"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span></button>
+          <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
+        </div>
+        <button class="mw-menu__close" type="button" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
       </div>
 
       <!-- Удаление виджета вкладок из его тулбара, когда пользовательские вкладки настроены — оформление как у «Сохранить изменения?» -->

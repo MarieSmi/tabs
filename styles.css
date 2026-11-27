@@ -372,8 +372,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage.is-runtime .dash-row--widgets > .w-empty { display: none; } /* пустая ячейка — только в конструкторе; «Входящие» на всю ширину */
 .stage.is-runtime * { pointer-events: none; }
 .stage.is-runtime #infApps, .stage.is-runtime #infApps * { pointer-events: auto; }
-/* вкладки на Главной переключаются, как в приложении: без рамки виджета, выделения, переименования и перетаскивания;
-   у «Пользователя» так же и в конструкторе — вкладки он не добавляет и не настраивает */
+/* В приложении на Главной вкладки переключаются без выделения виджета. */
 .stage.is-runtime .tabs-w .pg-tab { pointer-events: auto; }
 .stage.is-runtime .pg-tab .tabs__icon { display: none; }
 /* is-aligning — переключение позиционирования, is-resizing — сворачивание / разворачивание аккордеона */
@@ -413,10 +412,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .inf-plus .ico { color: #333; }
 .inf-plus:hover, .inf-plus.is-active { border-color: #d0d0d0; }
 /* после добавления вкладки «+» остаётся — по нему создаются новые вкладки (кроме «По чипсе») */
-.stage[data-scenario="tab-toolbar"]:not([data-variant="chip"]) .informers__btn, .stage[data-scenario="tab-toolbar"][data-variant="chip"]:not(.tabs-added) .informers__btn, .stage:not([data-scenario^="tab-"], [data-scenario="editor-user"]):not(.is-runtime) .informers__btn { display: none; }
-/* «Общее демо», «Админка» и «Аккаунт» — тоже с плюсом в тулбаре; у «Пользователя» — «4 квадратика»: в приложении («С главной» до входа) — вход
-   в конструктор, в конструкторе — неактивные (вкладки пользователь не добавляет) */
-.stage[data-scenario="tab-toolbar"][data-variant="plus"] .inf-plus, .stage:not([data-scenario^="tab-"], [data-scenario="editor-user"]):not(.is-runtime) .inf-plus { display: flex; }
+.stage[data-scenario="tab-toolbar"]:not([data-variant="chip"]) .informers__btn, .stage[data-scenario="tab-toolbar"][data-variant="chip"]:not(.tabs-added) .informers__btn, .stage:not([data-scenario^="tab-"], .is-runtime) .informers__btn { display: none; }
+.stage[data-scenario="tab-toolbar"][data-variant="plus"] .inf-plus, .stage:not([data-scenario^="tab-"], .is-runtime) .inf-plus { display: flex; }
 /* «+вкладка в тулбаре»: ссылка повёрнута — читается снизу вверх, «+» внизу; после добавления вкладки остаётся */
 .inf-link { writing-mode: vertical-rl; transform: rotate(180deg); } /* стоит на месте скрытой кнопки «4 квадратика» */
 .inf-link .ico { margin: 0 0 4px; }
@@ -505,7 +502,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage[data-scenario="editor-user"] .ae-brand:hover { border-color: transparent; }
 /* «Пользователь» не добавляет страницы и не настраивает подменю: нет «+» в шапке аккордеона и команд пункта по ховеру */
 .stage[data-scenario="editor-user"] :is(.acc-plus, .acc-cmds, .float-btn--edit) { display: none; } /* и карандаша у подменю */
-/* В меню «⋮» правой панели «Загрузить» и «Опубликовать» доступны администраторам. */
+/* В меню «⋮» правой панели публикация доступна администраторам. */
 .stage[data-scenario="editor-user"] .rp-more-item--admin { display: none; }
 
 /* ---------- Середина: общая шапка страницы ---------- */
@@ -559,7 +556,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage:not(.tabs-added) .tabs-w:not(:has(.dash-tab-reset)) { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
-.stage:where(:not(.is-runtime, [data-scenario="editor-user"])) .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
+.stage:where(:not(.is-runtime)) .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
 .tabs-w .pg-tab { cursor: pointer; }
 .tabs-w .pg-tab.is-dragging { opacity: .6; }
@@ -567,6 +564,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tabs-w__toolbar { position: absolute; left: 0; right: 0; top: -40px; display: none; pointer-events: none; }
 .tabs-w.is-selected .tabs-w__toolbar { display: flex; }
 .tabs-w__bar { flex: none; direction: ltr; pointer-events: auto; }
+#tabsDel[hidden], #tabDotsMenu [data-act="delete"][hidden] { display: none; }
 /* правка названия по второму клику на активную вкладку — без подчёркивания, только каретка (всегда чёрная) */
 .pg-tab__text.is-editing { outline: none; cursor: text; user-select: text; caret-color: #000; }
 
@@ -1512,11 +1510,11 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row__cmds { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }
 .tw-row:has(.tw-row__roles) .tw-row__cmds { background: #f3f4f8; box-shadow: 0 0 8px 6px #f3f4f8; }
 .tw-row__cmd { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.tw-row__cmd .ico24 { color: var(--label); transition: color .12s; }
-.tw-row__cmd:hover .ico24 { color: var(--text); }
+.tw-row__cmd :is(.ico, .ico24) { color: var(--label); transition: color .12s; }
+.tw-row__cmd:is(:hover, [aria-expanded="true"]) :is(.ico, .ico24) { color: var(--text); }
 .tw-row__cmd--del .ico24, .tw-row__cmd--del:hover .ico24 { color: #c2140a; } /* icon/danger_icon-color */
 .tw-row:hover { background: #f3f4f8; } /* background/hover_background-color (Figma 18715:97018) */
-.tw-row:hover .tw-row__cmds { opacity: 1; }
+.tw-row:is(:hover, :focus-within, :has([aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
 .tw-row.is-dragging { z-index: 1; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .12); cursor: grabbing; }
 .tw-row.is-dragging .tw-row__cmds { opacity: 0; }
 
@@ -1616,6 +1614,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots[hidden] { display: none; }
 .tab-dots__list { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; border-radius: 8px; box-shadow: var(--win-shadow); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
+.tab-dots .icon-menu__item[hidden] { display: none; }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
 #tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
 #tabDotsDownload .rp-more-item__arrow { margin-left: auto; }
