@@ -711,11 +711,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .dash { position: relative; }
 .stage[data-scenario="editor-admin"] .dash[data-pane="main"] { flex-grow: 1; }
 .dash-pin { position: absolute; inset: 0; z-index: 1; }
-#dashCompanies { position: relative; }
-.dash:has(> .dash-pin:not([hidden])) #dashCompanies .click-pin {
-  display: block; z-index: 1; width: 50px; height: 50px; margin: -25px 0 0 -25px;
-}
-#dashCompanies .click-pin img { left: 60%; top: calc(50% + 18px); transform: translateY(-50%); }
 .stage[data-scenario^="tab-"]:not(.tabs-added) .rp-btn[data-rp="shop"]:not(.is-active) .click-pin { display: block; }
 /* «Настройка аккордеона»: пин на «+» шапки аккордеона — пока пункт не добавлен и меню «+» не открыто */
 .acc-plus { position: relative; }
