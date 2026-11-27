@@ -655,6 +655,7 @@
     navPending = null;
     if (answer === 'cancel' || !to) return;
     if (answer === 'no') restore(hist[0]);
+    if (answer === 'yes') saveAdminTabs();
     resetHistory(); // сохранено или откачено — новая страница начинает с чистой истории
     goPage(to.section, to.item);
   });
@@ -1147,8 +1148,12 @@
   }
 
   function publishTabs(selected) {
-    for (const tab of selected) publishedTabs.set(tab.id, tabPublication(tab));
-    renderTabs();
+    for (const tab of selected) {
+      delete tab.audience;
+      delete tab.publicationWithdrawn;
+      publishedTabs.set(tab.id, tabPublication(tab));
+    }
+    tabsChanged();
   }
 
   function confirmSingleTab(trigger) {
@@ -1159,8 +1164,7 @@
     return true;
   }
 
-  function openPublishNotice(trigger, scopeItem) {
-    const id = Number(scopeItem?.dataset.tabId);
+  function openPublishNotice(trigger, id) {
     pendingPublishTabs = unpublishedTabs().filter((tab) => !id || tab.id === id);
     if (!pendingPublishTabs.length) return;
     closeRpMore();
@@ -1185,7 +1189,7 @@
   });
   headerPublishMenu.addEventListener('click', (e) => {
     const scopeItem = e.target.closest('.mw-menu__item');
-    if (scopeItem) openPublishNotice(headerPublish, scopeItem);
+    if (scopeItem) openPublishNotice(headerPublish, Number(scopeItem.dataset.tabId));
     else if (e.target.closest('.mw-menu__close')) {
       closeRpMore();
       headerPublish.focus();
@@ -1227,7 +1231,7 @@
     }
     const scopeItem = e.target.closest('#rpScopeMenu button');
     if (scopeItem && rpScopeTrigger === rpPublish) {
-      openPublishNotice(rpMore, scopeItem);
+      openPublishNotice(rpMore, Number(scopeItem.dataset.tabId));
       return;
     }
     const trigger = e.target.closest('#rpDownload, #rpUpload, #rpPublish');
@@ -1839,6 +1843,10 @@
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
+  let savedAdminTabs = structuredClone(tabs);
+  function saveAdminTabs() {
+    if (stage.dataset.scenario === 'editor-admin') savedAdminTabs = structuredClone(tabs);
+  }
   let activeTab = 1;
   let nextTabId = 3;
 
@@ -1870,6 +1878,7 @@
     marker?.setAttribute('aria-expanded', 'true');
     dashResetHint.hidden = !marker;
     if (dashResetHint.hidden) return;
+    $('#dashHintPublish').hidden = stage.dataset.scenario !== 'editor-admin';
     selectTabs(false);
     const r = stageRect(marker);
     dashResetHint.style.left = `${Math.max(0, Math.min(r.left - 16, stage.clientWidth - dashResetHint.offsetWidth))}px`;
@@ -1892,9 +1901,21 @@
       setDashResetOpen(marker.getAttribute('aria-expanded') === 'false' ? marker : null);
     }
   });
-  dashResetHint.addEventListener('click', () => {
+  dashResetHint.addEventListener('click', (event) => {
     const marker = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
-    if (!marker) return;
+    if (!marker || !event.target.closest('button')) return;
+    const id = Number(marker.closest('.pg-tab').dataset.id);
+    if (stage.dataset.scenario === 'editor-admin') {
+      setDashResetOpen();
+      if (event.target.closest('#dashHintPublish')) {
+        openPublishNotice(marker, id);
+      } else {
+        const saved = savedAdminTabs.find((tab) => tab.id === id) ?? publishedTabs.get(id).tab;
+        tabs[tabs.findIndex((tab) => tab.id === id)] = structuredClone(saved);
+        tabsChanged();
+      }
+      return;
+    }
     activeTab = +marker.closest('.pg-tab').dataset.id;
     const tab = findTab(activeTab);
     tab.layoutChanged = inheritedDashLayout(tab);
@@ -1924,7 +1945,7 @@
   }
 
   function makeTab(id, title, pane = 'empty') {
-    const tab = { id, title, pane };
+    const tab = { id, title, pane, audience: 'mine' };
     if (stage.dataset.scenario === 'editor-admin') tab.inheritedTitle = title;
     return tab;
   }
@@ -1958,9 +1979,14 @@
     return { tab: structuredClone(tab), layoutChanged: Boolean(tab.layoutChanged) };
   }
 
+  function isTabPrivate(tab) {
+    return tab.audience === 'mine' || !publishedTabs.has(tab.id) || Boolean(tab.publicationWithdrawn);
+  }
+
   function hasUnpublishedTabChanges(tab) {
+    if (isTabPrivate(tab)) return true;
     const published = publishedTabs.get(tab.id);
-    return !published || published.tab.title !== tab.title ||
+    return published.tab.title !== tab.title ||
       JSON.stringify(published.tab.roleGroups) !== JSON.stringify(tab.roleGroups) ||
       published.layoutChanged !== Boolean(tab.layoutChanged);
   }
@@ -1983,14 +2009,14 @@
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
-    const canPublish = unpublishedTabs().length > 0;
-    for (const trigger of [headerPublish, rpPublish, $('#tabDotsPublish')]) {
-      trigger.disabled = !canPublish;
+    const publishCount = unpublishedTabs().length;
+    headerPublish.disabled = publishCount === 0;
+    for (const item of [rpPublish, $('#tabDotsPublish')]) {
+      item.hidden = publishCount === 0;
+      $('.rp-more-item__arrow', item).hidden = publishCount <= 1;
     }
     for (const t of tabs) {
       const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
-      const isNew = scenario === 'editor-admin' && !publishedTabs.has(t.id);
-      tab.classList.toggle('is-unpublished', isNew);
       tab.dataset.id = t.id;
       tab.dataset.pane = t.pane;
       const text = el('span', 'pg-tab__text tabs__caption');
@@ -1998,18 +2024,20 @@
       text.dataset.text = t.title;
       tab.append(text);
       appendInstallationIcon(tab, t);
-      if (scenario === 'editor-admin' && hasUnpublishedTabChanges(t)) {
-        const icon = el('span', 'pg-tab__publish-icon ico24', '&#xE631;');
-        icon.title = isNew ? 'Страница видна только вам' : 'Есть неопубликованные изменения';
+      const adminTab = scenario === 'editor-admin';
+      const privateTab = adminTab && isTabPrivate(t);
+      if (privateTab) {
+        const icon = el('span', 'tabs__icon pg-tab__publish-icon', '&#xE631;');
+        icon.title = 'Страница видна только вам';
         icon.setAttribute('role', 'img');
         icon.setAttribute('aria-label', icon.title);
         tab.append(icon);
       }
       const titleChanged = hasInheritedTitleChange(t);
       const layoutChanged = scenario === 'editor-user' && Boolean(t.layoutChanged) !== inheritedDashLayout(t);
-      if (titleChanged || layoutChanged) {
+      if (titleChanged || layoutChanged || (adminTab && !privateTab && hasUnpublishedTabChanges(t))) {
         tab.append(el('span', 'dash-tab-reset', `
-          <button type="button" class="pe__mark" aria-label="${titleChanged ? 'Показать сброс изменений вкладки' : 'Показать сброс раскладки'}" aria-expanded="false" aria-controls="dashResetHint"></button>`));
+          <button type="button" class="pe__mark" aria-label="${adminTab ? 'Действия с изменениями вкладки' : titleChanged ? 'Показать сброс изменений вкладки' : 'Показать сброс раскладки'}" aria-expanded="false" aria-controls="dashResetHint"></button>`));
       }
       tabsList.append(tab);
     }
@@ -2113,7 +2141,7 @@
   }
 
   tabsW.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.is-editing, .tabs-w__bar, .dash-tab-reset')) return;
+    if (e.button !== 0 || e.target.closest('.is-editing, .tabs-w__bar, .dash-tab-reset')) return;
     // второй клик по активной вкладке (виджет уже выделен) — переименование на месте
     const wasSelected = tabsW.classList.contains('is-selected');
     selectTabs(true);
@@ -2201,10 +2229,18 @@
     tabAddMenu.trigger = trigger;
   }
   // «⋯»: под кнопкой на 4px, иконка первого пункта — под кнопкой (8 — отступ списка, 12 — отступ пункта).
-  function openDotsMenu(trigger) {
+  function openDotsMenu(trigger, contextEvent) {
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
     tabDotsMenu.hidden = false;
+    if (contextEvent) {
+      const bounds = stage.getBoundingClientRect();
+      const x = (contextEvent.clientX - bounds.left) / scale;
+      const y = (contextEvent.clientY - bounds.top) / scale;
+      tabDotsMenu.style.left = Math.round(Math.max(0, Math.min(x, stage.clientWidth - tabDotsMenu.offsetWidth))) + 'px';
+      tabDotsMenu.style.top = Math.round(Math.max(0, Math.min(y, stage.clientHeight - tabDotsMenu.offsetHeight))) + 'px';
+      return;
+    }
     trigger.classList.add('is-selected');
     const r = stageRect(trigger);
     tabDotsMenu.style.left = Math.round(r.left + r.width / 2 - 8 - 12 - 12) + 'px';
@@ -2228,6 +2264,11 @@
 
   $('#tabsPlus').addEventListener('click', (e) => (tabAddMenu.hidden ? openAddMenu(e.currentTarget) : closeTabMenus()));
   $('#tabsDots').addEventListener('click', (e) => (tabDotsMenu.hidden ? openDotsMenu(e.currentTarget) : closeTabMenus()));
+  tabsW.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.is-editing')) return;
+    e.preventDefault();
+    openDotsMenu($('#tabsDots'), e);
+  });
   $('#tabsGear').addEventListener('click', () => { closeTabMenus(); openTabsWin('list'); });
   // Команда удаляет собственные вкладки после подтверждения.
   const tabsDelConfirm = $('#tabsDelConfirm');
@@ -2288,7 +2329,7 @@
       const trigger = tabDotsScopeTrigger;
       if (trigger.dataset.act === 'publish') {
         closeTabMenus();
-        openPublishNotice($('#tabsDots'), scopeItem);
+        openPublishNotice($('#tabsDots'), Number(scopeItem.dataset.tabId));
       } else {
         closeTabDotsScope();
         trigger.focus();
@@ -2335,6 +2376,12 @@
   const twReset = $('#twReset');
   // tw: { start — снимок при открытии, screen: 'list' | 'edit', editId — открытая вкладка, newTab — черновик новой вкладки, prevActive }
   let tw = null;
+  const twAudience = $('#twAudience');
+  const twMine = $('input[value="mine"]', twAudience);
+  const twForRoles = $('input[value="roles"]', twAudience);
+  const tabAudienceConfirm = $('#tabAudienceConfirm');
+  const audienceContinue = $('[data-answer="yes"]', tabAudienceConfirm);
+  const audienceCancel = $('[data-answer="cancel"]', tabAudienceConfirm);
   const twAccess = $('#twAccess');
   const twRoleSelection = $('#twRoleSelection');
   const twRoleNames = $('#twRoleNames');
@@ -2410,7 +2457,7 @@
 
   function openTabRoles(event) {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab)) return;
+    if (!canEditTabRoles(tab) || tab.audience === 'mine') return;
     closeTabMenus();
     selectedRoles = new Set(tab.roleGroups);
     rolesSearch.value = '';
@@ -2424,6 +2471,45 @@
   twAccess.addEventListener('click', openTabRoles);
   twRoleCount.addEventListener('click', openTabRoles);
   twRoleMore.addEventListener('click', openTabRoles);
+  twAudience.addEventListener('change', (event) => {
+    const tab = tabForRoleEditing();
+    if (!canEditTabRoles(tab)) return;
+    if (event.target === twMine) {
+      twForRoles.checked = true;
+      tabAudienceConfirm.hidden = false;
+      tabsWin.inert = true;
+      audienceCancel.focus();
+      return;
+    }
+    delete tab.audience;
+    tabsChanged();
+  });
+  function closeAudienceConfirm() {
+    tabAudienceConfirm.hidden = true;
+    tabsWin.inert = false;
+  }
+  function answerAudienceConfirm(confirmed) {
+    closeAudienceConfirm();
+    if (confirmed) {
+      const tab = tabForRoleEditing();
+      tab.audience = 'mine';
+      if (publishedTabs.has(tab.id)) tab.publicationWithdrawn = true;
+      tabsChanged();
+    }
+    (confirmed ? twMine : twForRoles).focus();
+  }
+  audienceContinue.addEventListener('click', () => answerAudienceConfirm(true));
+  audienceCancel.addEventListener('click', () => answerAudienceConfirm(false));
+  tabAudienceConfirm.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      answerAudienceConfirm(false);
+    } else if (e.key === 'Tab' && document.activeElement === (e.shiftKey ? audienceContinue : audienceCancel)) {
+      e.preventDefault();
+      (e.shiftKey ? audienceCancel : audienceContinue).focus();
+    }
+  });
   $('#twRoleClear').addEventListener('click', () => {
     const tab = tabForRoleEditing();
     if (!canEditTabRoles(tab)) return;
@@ -2501,6 +2587,7 @@
   }
 
   function closeTabsWin() {
+    closeAudienceConfirm();
     closeTabRoles();
     closeTabMenus();
     smeConfirm.hidden = true;
@@ -2545,7 +2632,11 @@
     twReset.disabled = tabsSnapshot() === tw.start;
     if (edit) {
       const tab = tabForRoleEditing();
-      const showRoles = canEditTabRoles(tab);
+      const showAudience = canEditTabRoles(tab);
+      const audience = tab?.audience ?? 'roles';
+      twAudience.hidden = !showAudience;
+      for (const option of twAudience.querySelectorAll('input')) option.checked = option.value === audience;
+      const showRoles = showAudience && audience === 'roles';
       twAccess.closest('.tw-access').hidden = !showRoles;
       const roles = showRoles ? tab.roleGroups ?? [] : [];
       twAccess.disabled = !showRoles;
@@ -2582,7 +2673,8 @@
         '<button class="tw-row__cmd" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
       row.append(text);
       appendInstallationIcon(row, t);
-      const names = canEditTabRoles(t) && t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
+      const names = canEditTabRoles(t) && t.audience !== 'mine' &&
+        t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
       if (names) {
         const roles = el('span', 'tw-row__roles');
         roles.textContent = names;
@@ -3733,7 +3825,8 @@
     if (next !== 'editor-user' || !adminSettings) return null;
 
     const admin = JSON.parse(adminSettings);
-    admin.tabs = admin.tabs.flatMap(({ id }) => {
+    admin.tabs = admin.tabs.flatMap(({ id, audience, publicationWithdrawn }) => {
+      if (audience === 'mine' || publicationWithdrawn) return [];
       const published = publishedTabs.get(id);
       return published ? [published.tab] : [];
     });
@@ -3871,6 +3964,7 @@
   const editorClose = $('.ctor-header .close-btn');
 
   $('.ctor-header .done-btn').addEventListener('click', () => {
+    saveAdminTabs();
     resetHistory();
   });
   editorClose.addEventListener('click', () => {

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/components/demo-frame/demo-frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/property-editor/property-editor.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/button/button.css">
   <link rel="stylesheet" href="styles.css">
@@ -32,7 +33,7 @@
           <div class="ch-cmds">
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
-            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" aria-label="Сбросить" disabled><span class="btn__icon">&#xE629;</span></button>
+            <span class="btn btn--ghost btn--style-label btn--icon ch-cmd" role="img" aria-label="Сбросить"><span class="btn__icon" aria-hidden="true">&#xE629;</span></span>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
             <div class="ch-zoom">
               <span class="ch-zoom__sep"></span>
@@ -810,6 +811,19 @@
         <div class="tw-list" id="twList"></div>
         <div class="set-win__body tw-edit" id="twEdit">
           <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
+          <div class="tw-audience" id="twAudience" hidden>
+            <span id="twAudienceLabel">Для кого</span>
+            <div class="tumbler" role="radiogroup" aria-labelledby="twAudienceLabel">
+              <label class="tumbler__item">
+                <input class="tumbler__input" type="radio" name="tabAudience" value="mine">
+                <span class="tumbler__caption">Моя</span>
+              </label>
+              <label class="tumbler__item">
+                <input class="tumbler__input" type="radio" name="tabAudience" value="roles" checked>
+                <span class="tumbler__caption">Для ролей</span>
+              </label>
+            </div>
+          </div>
           <div class="tw-access">
             <button class="mw-link" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
             <div class="tw-access__selection" id="twRoleSelection" hidden>
@@ -918,6 +932,7 @@
 
       <span class="pe__hint" id="dashResetHint" hidden>
         <button type="button" class="pe__hint-text"><span class="pe__hint-icon" aria-hidden="true">&#xE629;</span><span class="dash-reset-label">Сбросить изменения</span></button>
+        <button type="button" class="pe__hint-text" id="dashHintPublish" hidden><span class="pe__hint-icon" aria-hidden="true">&#xE631;</span><span class="dash-reset-label">Опубликовать</span></button>
       </span>
 
       <!-- Меню «⋯» виджета вкладок -->
@@ -978,6 +993,18 @@
           <div class="confirm__head"><span class="confirm__marker"></span></div>
           <div class="confirm__content">
             <p class="confirm__message" id="tabsDelConfirmMsg">Вы собираетесь удалить все пользовательские вкладки. Продолжить?</p>
+          </div>
+          <div class="confirm__footer">
+            <button class="confirm__btn confirm__btn--primary" type="button" data-answer="yes">Да</button>
+            <button class="confirm__btn" type="button" data-answer="cancel">Отмена</button>
+          </div>
+        </div>
+      </div>
+      <div class="confirm-layer" id="tabAudienceConfirm" hidden>
+        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="tabAudienceConfirmMsg">
+          <div class="confirm__head"><span class="confirm__marker"></span></div>
+          <div class="confirm__content">
+            <p class="confirm__message" id="tabAudienceConfirmMsg">Вкладка снимется с публикации и будет доступна только вам. Продолжить?</p>
           </div>
           <div class="confirm__footer">
             <button class="confirm__btn confirm__btn--primary" type="button" data-answer="yes">Да</button>
