@@ -52,6 +52,7 @@
   --link-hover: #153f6f;       /* text/link_hover_text-color (Figma xMQ3ZEN4AUINgwjVoxR8hS 19307:42711) */
   --readonly: #ccc;            /* text/readonly_text-color */
   --switcher-text: #8991a9;    /* components/toggle/text-color_switcher */
+  --text-unaccented: #999;      /* text/unaccented_text-color */
   --border: #d2d6da;           /* border/unaccented_border-color */
   --accent: #f6733c;           /* background/contrast/primary_color */
   --accent-bg: #fff8f5;        /* background/primary_background-color */
@@ -130,6 +131,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* команды: кнопки ghost из кита, иконка secondary; глиф 20 из cbuc-icons в рамке 24 */
 .ch-cmd { --s-icon: var(--icon-secondary_icon-color); }
 .ch-cmd .btn__icon { font-family: "cbuc-icons"; font-size: 20px; }
+#headerPublish .btn__icon { font-family: "cbuc-icons24"; }
 .ch-zoom { display: flex; align-items: center; gap: 6px; padding-right: 2px; }
 .ch-zoom__sep { width: 13px; height: 24px; background: linear-gradient(rgba(0, 0, 0, .08), rgba(0, 0, 0, .08)) center / 1px 100% no-repeat; } /* extra/unaccented_separator_color */
 .ch-zoom__btn { --s-icon: var(--icon-secondary_icon-color); --btn-is: 24px; --btn-if: "cbuc-icons24"; }
@@ -357,29 +359,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage { --acc-gap: 0px; --mid-full: 1217px; --mid: 1217px; --center: 0; --align-shift: calc((var(--mid-full) - var(--mid)) / 2 * var(--center)); }
 .stage.is-aligned { --mid: 696px; }
 .stage.is-align-center { --center: 1; }
-/* «Пользователь → С главной» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18398:16347): та же сцена как приложение — без шапки и правой панели
-   конструктора, экран 1600×843 (аккордеон 220, середина 1058, информеры и ЦУ — до правого края), ниже полоса подложки.
-   Кликается только «4 квадратика» — вход в конструктор */
-.stage.is-runtime { --acc-gap: 221px; --mid-full: 1058px; --mid: 1058px; }
-.stage.is-runtime.is-narrow { --acc-gap: 57px; --mid-full: 1222px; --mid: 1222px; }
-.stage.is-runtime.is-aligned { --mid: 696px; }
-.stage.is-runtime.is-aligned.is-narrow { --mid: 860px; }
-.stage.is-runtime .ctor-header,
-.stage.is-runtime .right-panel { visibility: hidden; }
-.stage.is-runtime .content { left: -1px; top: 0; width: 1601px; height: 843px; border-radius: 0 8px 0 0; }
-.stage.is-runtime .accordion { left: var(--align-shift); top: 0; bottom: 57px; }
-.stage.is-runtime::after { content: ""; position: absolute; left: 0; right: 0; top: 843px; bottom: 0; z-index: 44; background: #fff; }
-.stage.is-runtime .dash-row--widgets > .w-empty { display: none; } /* пустая ячейка — только в конструкторе; «Входящие» на всю ширину */
-.stage.is-runtime * { pointer-events: none; }
-.stage.is-runtime #infApps, .stage.is-runtime #infApps * { pointer-events: auto; }
-/* В приложении на Главной вкладки переключаются без выделения виджета. */
-.stage.is-runtime .tabs-w .pg-tab { pointer-events: auto; }
-.stage.is-runtime .pg-tab .tabs__icon { display: none; }
 /* is-aligning — переключение позиционирования, is-resizing — сворачивание / разворачивание аккордеона */
 .stage.is-aligning,
 .stage.is-resizing { transition: --mid .3s cubic-bezier(.4, 0, .2, 1), --center .3s cubic-bezier(.4, 0, .2, 1), --acc-gap .3s cubic-bezier(.4, 0, .2, 1), --mid-full .3s cubic-bezier(.4, 0, .2, 1); }
 .stage.is-resizing .accordion { overflow: hidden; } /* пока ширина меняется, пункты обрезаются по краю */
-.stage:not(.is-runtime) #accordion { display: none; }
+#accordion { display: none; }
 .accordion { left: calc(9px + var(--align-shift)); z-index: 1; } /* поверх области контента */
 .content { position: absolute; left: 8px; top: 45px; width: 1539px; height: 855px; overflow: hidden; background: var(--content-bg); border-radius: 8px 8px 0 0; display: flex; }
 /* аккордеон лежит поверх левого верхнего угла области, пока он у края («Растянуть», «Слева»), — скругляем и его */
@@ -395,25 +379,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 .informers__top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .informers__fio { position: relative; width: 26.975px; height: 26.975px; display: flex; align-items: center; justify-content: center; padding-left: 2.53px; font-size: 11.802px; font-weight: 600; letter-spacing: -.1664px; color: #8991a9; opacity: .4; } /* «СС» с точкой приглушены */
 .informers__fio img { position: absolute; left: 3.372px; top: 16.016px; }
-.informers__btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
-.informers__btn .ico { font-size: 18.67px; width: 18.667px; height: 18.667px; color: #ccc; } /* неактивная: icon/unaccented_icon-color (Ghost readOnly, Figma nuC4KFMiS36uDWDUp9wKGl 17890:9860) */
-/* на дашборде («С главной») — активная Ghost secondary (17890:9894): иконка #656c87, ховер — подложка pale, иконка #1e5391 */
-.stage.is-runtime .informers__btn { cursor: pointer; }
-.stage.is-runtime .informers__btn .ico { color: #656c87; }
-.stage.is-runtime .informers__btn:hover { background: rgba(51, 51, 51, .05); }
-.stage.is-runtime .informers__btn:hover .ico { color: #1e5391; }
-/* пин-подсказка клика (Figma 18797:65764) на «4 квадратиках» — вход в конструктор */
-#infApps { position: relative; }
-.stage:not(.is-runtime) #infApps { pointer-events: none; }
-.stage.is-runtime #infApps .click-pin { display: block; pointer-events: none; margin: -14px 0 0 -14px; } /* на 6 ниже и правее центра кнопки */
 /* кнопка pale 24 (Figma nuC4KFMiS36uDWDUp9wKGl 17890:4318): фон background/contrast/pale_color, иконка s 16 icon/icon-color;
    ховер (17890:4334) — рамка border/hover_border-color, фон тот же; пока открыто меню «+ вкладка» — как ховер */
 .inf-plus { display: none; width: 24px; height: 24px; margin: 2px 0; align-items: center; justify-content: center; padding-bottom: 1px; border: 1px solid transparent; border-radius: 100px; background: rgba(51, 51, 51, .05); }
 .inf-plus .ico { color: #333; }
 .inf-plus:hover, .inf-plus.is-active { border-color: #d0d0d0; }
 /* после добавления вкладки «+» остаётся — по нему создаются новые вкладки (кроме «По чипсе») */
-.stage[data-scenario="tab-toolbar"]:not([data-variant="chip"]) .informers__btn, .stage[data-scenario="tab-toolbar"][data-variant="chip"]:not(.tabs-added) .informers__btn, .stage:not([data-scenario^="tab-"], .is-runtime) .informers__btn { display: none; }
-.stage[data-scenario="tab-toolbar"][data-variant="plus"] .inf-plus, .stage:not([data-scenario^="tab-"], .is-runtime) .inf-plus { display: flex; }
+.stage[data-scenario="tab-toolbar"][data-variant="plus"] .inf-plus, .stage:not([data-scenario^="tab-"]) .inf-plus { display: flex; }
 /* «+вкладка в тулбаре»: ссылка повёрнута — читается снизу вверх, «+» внизу; после добавления вкладки остаётся */
 .inf-link { writing-mode: vertical-rl; transform: rotate(180deg); } /* стоит на месте скрытой кнопки «4 квадратика» */
 .inf-link .ico { margin: 0 0 4px; }
@@ -494,8 +466,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .cu-events__act { display: flex; align-items: center; gap: 1.686px; }
 /* «Информеры» выключены в правой панели: кнопок телефона и чата нет, «?» остаётся на месте */
 .stage.no-informers .informers__shot { visibility: hidden; }
-/* «Аккаунт» и «Пользователь»: информеры отсюда не настраиваются — в «Настройках» правой панели переключателя нет */
-.stage:is([data-scenario="editor-account"], [data-scenario="editor-user"]) .rp-card--informers { display: none; }
+/* «Админ» и «Пользователь»: в «Настройках» правой панели переключателя информеров нет */
+.stage:is([data-scenario="editor-admin"], [data-scenario="editor-user"]) .rp-card--informers { display: none; }
 /* «Пользователь»: логотип не настраивается — пункта «Логотип» в шапке конструктора нет */
 .stage[data-scenario="editor-user"] #logoBtn { display: none; }
 /* …и птичка в шапке аккордеона и виджет шапки в его редакторе окно «Логотип» не открывают — без ховера */
@@ -503,7 +475,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* «Пользователь» не добавляет страницы и не настраивает подменю: нет «+» в шапке аккордеона и команд пункта по ховеру */
 .stage[data-scenario="editor-user"] :is(.acc-plus, .acc-cmds, .float-btn--edit) { display: none; } /* и карандаша у подменю */
 /* В меню «⋮» правой панели публикация доступна администраторам. */
-.stage[data-scenario="editor-user"] .rp-more-item--admin { display: none; }
+.stage[data-scenario="editor-user"] :is(.rp-more-item--admin, #headerPublish) { display: none; }
 
 /* ---------- Середина: общая шапка страницы ---------- */
 .page { display: flex; flex-direction: column; height: 100%; padding-left: 8px; box-sizing: border-box; font-family: "Inter", sans-serif; color: var(--c-text-strong); }
@@ -544,8 +516,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-tab { display: flex; align-items: center; justify-content: center; padding: 3px 12px 0; position: relative; font-size: 15px; letter-spacing: -.2115px; color: var(--c-name); white-space: nowrap; }
 .pg-tab.is-active { color: var(--accent2); font-weight: 600; }
 .pg-tab.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: var(--accent2); }
-.pg-tab:not(.is-active):hover::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: #e5e7eb; } /* extra/marker_hover_color (Figma xMQ3ZEN4AUINgwjVoxR8hS 16016:204167) */
+.pg-tab:not(.is-active, .is-unpublished):hover::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: #e5e7eb; } /* extra/marker_hover_color (Figma xMQ3ZEN4AUINgwjVoxR8hS 16016:204167) */
 /* ширина вкладки — по жирному начертанию, чтобы не прыгала при выборе */
+.pg-tab.is-unpublished { color: var(--text-unaccented); font-weight: 400; }
+.pg-tab.is-unpublished.is-active::after { background: var(--text-unaccented); }
+.pg-tab .pg-tab__publish-icon { flex: none; margin-left: 4px; width: 16px; height: 16px; font-size: 16px; font-weight: 400; color: var(--text-unaccented); }
 .pg-tab__text { display: inline-grid; }
 .pg-tab__text::after { content: attr(data-text); font-weight: 600; height: 0; visibility: hidden; }
 
@@ -556,7 +531,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage:not(.tabs-added) .tabs-w:not(:has(.dash-tab-reset)) { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
-.stage:where(:not(.is-runtime)) .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
+.stage .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
 .tabs-w .pg-tab { cursor: pointer; }
 .tabs-w .pg-tab.is-dragging { opacity: .6; }
@@ -578,7 +553,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 #dashResetHint .pe__hint-text:hover .dash-reset-label { text-decoration: underline; }
 
 /* ---------- Вкладка «Для менеджеров» (Figma 18771:29704) ---------- */
-.dash[hidden], #dashCompanies[hidden] { display: none; }
+.dash[hidden], .dash [data-layout][hidden] { display: none; }
 .m-label { font-size: 10.959px; letter-spacing: -.1545px; color: #8991a9; white-space: nowrap; }
 .m-num { font-size: 13.488px; font-weight: 500; letter-spacing: -.1902px; color: var(--c-text); white-space: nowrap; }
 .m-num--muted { font-weight: 400; color: #999; }
@@ -728,8 +703,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .click-pin { display: none; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none; }
 .click-pin::before { content: ""; position: absolute; inset: 0; border-radius: 32px; background: #6cc; opacity: .5; }
 .click-pin img { position: absolute; left: 26px; top: 26px; }
-.dash[data-pane="main"] { position: relative; }
-.stage[data-scenario="demo"] .dash[data-pane="main"] { flex-grow: 1; }
+.dash { position: relative; }
+.stage[data-scenario="editor-admin"] .dash[data-pane="main"] { flex-grow: 1; }
 .dash-pin { position: absolute; inset: 0; z-index: 1; }
 #dashCompanies { position: relative; }
 .dash:has(> .dash-pin:not([hidden])) #dashCompanies .click-pin {
@@ -769,6 +744,8 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-more-item__arrow { flex: none; width: 32px; height: 32px; margin: 0 -16px 0 6px; display: flex; align-items: center; justify-content: center; }
 .rp-more-item__arrow .ico { color: #656c87; padding-bottom: 1px; }
 .mw-menu.rp-scope-menu { right: 100%; width: 200px; }
+#headerPublishMenu { right: auto; }
+:is(#headerPublish, #rpPublish, #tabDotsPublish):disabled { opacity: .45; cursor: default; }
 .mw-menu.rp-upload-menu { right: 100%; width: 240px; }
 .rp-upload-menu__clipboard, .rp-upload-menu__arrow { flex: none; display: grid; place-items: center; height: 32px; color: #656c87; }
 .rp-upload-menu__clipboard { width: 24px; margin-right: 8px; }
@@ -1473,7 +1450,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .icon-pick__list { position: relative; flex: 1 0 0; min-width: 0; overflow-y: auto; padding: 0 8px; background: #fff; border-radius: 8px; scrollbar-width: none; }
 .icon-pick__list::-webkit-scrollbar { display: none; }
 .icon-pick__group { padding: 6px 0 4px; }
-.icon-pick__title { padding: 0 0 4px 2px; font-size: 14px; letter-spacing: -.1974px; color: #999; } /* text/unaccented_text-color */
+.icon-pick__title { padding: 0 0 4px 2px; font-size: 14px; letter-spacing: -.1974px; color: var(--text-unaccented); }
 .icon-pick__grid { display: flex; flex-wrap: wrap; }
 .icon-pick__btn { width: 32px; height: 32px; border-radius: 4px; display: flex; align-items: center; justify-content: center; padding-bottom: 1px; }
 .icon-pick__btn .ico24 { color: var(--label); }
@@ -1516,7 +1493,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row:is(:hover, :has(:focus-visible, [aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
 .tw-row.is-dragging { z-index: 1; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .12); cursor: grabbing; }
 .tw-row.is-dragging .tw-row__cmds { opacity: 0; }
-.tw-row:has(.tw-row__rename) { background: #f3f4f8; cursor: default; padding-right: 6px; }
+.tw-row:has(.tw-row__rename) { background: #f3f4f8; cursor: default; padding-right: 6px; padding-left: 8px; }
 .tw-row__rename { display: flex; align-items: center; gap: 6px; width: 100%; }
 .tw-row__rename button { flex: none; }
 .tw-row__rename .tw-row__cmd { margin-left: 6px; }
@@ -1524,7 +1501,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row__rename .tw-row__cmd--save:hover { background: rgba(51, 51, 51, .1); }
 .tw-row__cmd--save .ico, .tw-row__cmd--save:hover .ico { color: #298e3c; }
 .tw-row__input {
-  min-width: 0; flex: 1; height: 24px; padding: 0; border: 0; outline: none;
+  min-width: 0; flex: 1; height: 24px; padding: 0 4px; border: 0; outline: none;
   background: #fff; font: inherit; font-size: 14px; letter-spacing: -.1974px; color: var(--text);
 }
 
@@ -1532,7 +1509,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   width: 100%; height: 24px; padding: 2.5px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; outline: none; background: none;
   font: inherit; font-size: 16px; letter-spacing: -.2256px; color: var(--text);
 }
-.tw-input::placeholder { color: rgba(137, 145, 169, .6); }
+.tw-input::placeholder, .tw-row__input::placeholder { color: var(--components-input-placeholder-color_inputtext, #8991a999); opacity: 1; }
 .tw-access .mw-link { display: flex; align-items: center; }
 .tw-access :is(.mw-link, .tw-access__selection)[hidden] { display: none; }
 .tw-access__selection { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 14px; line-height: 20px; letter-spacing: -.1974px; }
@@ -1626,8 +1603,8 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
 .tab-dots .icon-menu__item[hidden] { display: none; }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
-#tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
-#tabDotsDownload .rp-more-item__arrow { margin-left: auto; }
+:is(#tabDotsDownload, #tabDotsPublish)[aria-expanded="true"] { background: var(--menu-item-hover); }
+:is(#tabDotsDownload, #tabDotsPublish) .rp-more-item__arrow { margin-left: auto; }
 #tabDotsScope { width: max-content; }
 #tabDotsScope .mw-menu__text { display: block; line-height: 31px; }
 #tabDotsScope.is-right { left: 100%; right: auto; }
@@ -1639,139 +1616,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   color: #fff; font-size: 13px; line-height: 18px; font-weight: 400; -webkit-font-smoothing: antialiased;
 }
 .tooltip[hidden] { display: none; }
-
-/* ---------- Сценарий «Админка (Inside)» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18428:12935) ----------
-   Экран 1600×843 поверх конструктора; ниже — полоса подложки. Экран — картинка, поверх свёрстана живая часть (у админки — панель «Online»). */
-.ins { position: absolute; inset: 0; z-index: 45; background: #fff; font-family: "Inter", sans-serif; line-height: normal; color: #000; }
-.ins[hidden] { display: none; }
-.ins p { margin: 0; }
-.ins__screen { position: relative; height: 843px; overflow: hidden; border: 1px solid #eaeaea; border-radius: 0 8px 0 0; }
-.ins__bg { position: absolute; left: -1px; top: -1px; display: block; }
-.ins-setup {
-  height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 1px; border-radius: 100px; background: #6757b7;
-  box-shadow: 0 0 3px rgba(0, 0, 0, .1); font: inherit; font-size: 16px; letter-spacing: -.2256px; color: #fff; transition: background-color .12s;
-}
-.ins-setup:hover { background: #5a49ab; }
-.ins-setup .ico { color: #fff; }
-
-/* Панель «Online» (Figma 19470:56425) поверх картинки экрана: от края списка «Все…» до колонки справа (она — с картинки).
-   Шапка 48, мастер-список 200 (только ховер), справа раздел «Оформление» — «Настроить ›» и превью 700×350 */
-.adm {
-  position: absolute; left: 408px; top: -1px; width: 1137px; height: 844px; display: grid; grid-template: 48px 1fr / 200px 1fr;
-  background: #f8f8f8; box-shadow: -6px 0 22px rgba(0, 0, 0, .11), -2px 0 8px rgba(0, 0, 0, .02);
-}
-.adm__head { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 5px 12px 1px 10px; font-size: 14px; letter-spacing: -.1974px; }
-.adm__logo { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0, 0, 0, .04); border-radius: 4px; background: #fff; }
-.adm__logo img { display: block; }
-.adm__title { flex: 1; min-width: 0; height: 36px; margin-bottom: 2px; padding: 6px 4px; background: #fff; font-size: 20px; font-weight: 600; }
-.adm__ver { position: relative; top: 1px; padding: 0 6px; color: #2562aa; }
-.adm__pub { position: relative; top: 1px; color: #2562aa; }
-.adm__save { position: relative; top: 1px; margin-left: 6px; height: 24px; padding: 2px 12px 0; border: 1px solid #f88f62; border-radius: 100px; background: #fff; }
-.adm-ml { margin: 0; padding: 8px 4px 0; list-style: none; }
-.adm-ml__item { position: relative; height: 31px; padding: 6px 0 0 16px; border-radius: 6px; font-size: 15px; line-height: 19px; letter-spacing: -.1974px; white-space: nowrap; }
-.adm-ml__item:hover { background: #ebf4ff; } /* ховер пункта мастер-списка (Figma nuC4KFMiS36uDWDUp9wKGl 25649:1425) — как фон выбранного */
-.adm-ml__item--sub { padding-left: 36px; }
-.adm-ml__item.is-sel { background: #ebf4ff; font-weight: 600; }
-.adm-ml__item.is-sel::before { content: ""; position: absolute; left: 0; top: 6.5px; width: 3px; height: 16px; border-radius: 6px; background: #cc3d00; }
-.adm-sw { position: absolute; left: 156px; top: 7.5px; width: 24px; height: 16px; display: flex; align-items: center; padding: 0 1px; border: 1px solid #dbdbdb; border-radius: 100px; background: #dbdbdb; }
-.adm-sw::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
-.adm-sw.is-on { justify-content: flex-end; border-color: #f6733c; background: #f6733c; }
-.adm__main { display: flex; flex-direction: column; align-items: flex-start; gap: 80px; padding: 40px 0 40px 40px; }
-.adm-intro { width: 700px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.adm-intro__title { font-size: 24px; letter-spacing: -.3384px; color: #aab0c1; }
-.adm-intro__tags { display: flex; gap: 16px; font-size: 16px; letter-spacing: -.2256px; color: #aab0c1; }
-.adm-intro__tags > span { display: flex; align-items: center; gap: 6px; }
-.adm-intro__tags > .adm-intro__g8 { gap: 8px; }
-.adm-intro__tags .ico { width: 24px; height: 24px; padding-bottom: 1px; font-style: normal; color: #5a49ab; }
-/* превью 700×350 (Figma 19470:56532, 19523:74887) — в админке и аккаунте, без масштаба: тянутся страница и аккордеон */
-.ipv.ipv--700 { width: 700px; height: 350px; border-radius: 8px; align-items: stretch; }
-.ipv--700 .ipv__acc { height: auto; }
-.ipv--700 .ipv__dash { max-width: none; height: auto; }
-
-/* Превью настроенного интерфейса 470×250 (Figma 18659:78067): цвета — токены темы со сцены (аккордеон, маркер, акценты, фон) */
-.ipv { --ipv-acc: 76.042px; --ipv-side: calc(var(--ipv-acc) + 92.573px); position: relative; isolation: isolate; flex: none; width: 470px; height: 250px; display: flex; align-items: flex-start; overflow: hidden; border: .661px solid #eaeaea; border-radius: 10.074px; background: var(--content-bg); }
-.ipv i { display: block; }
-.ipv__acc { flex: none; width: var(--ipv-acc); height: 269.105px; background: var(--acc-bg); }
-.ipv__head { display: flex; align-items: center; gap: 3.576px; padding: 4.47px 0 2.682px 7.153px; }
-.ipv__bird { position: relative; flex: none; width: 11.4px; height: 11.4px; }
-.ipv__bird > * { position: absolute; left: 0; top: 0; transform: scale(.475); transform-origin: 0 0; }
-.ipv__bird .ico24 { color: var(--acc-bird, var(--acc-marker)); background: var(--acc-bird-bg); border-radius: 50%; }
-.ipv__logo { display: flex; color: var(--acc-text); }
-.ipv__logo svg { width: 15.78px; height: 7.8px; }
-.ipv__item { display: flex; align-items: center; gap: 3.576px; padding: 3.576px 7.153px; }
-.ipv__item i { flex: none; width: 10.729px; height: 10.729px; border-radius: 50%; background: var(--acc-icon); }
-.ipv__item b { width: 44.704px; height: 2.682px; border-radius: 3px; background: var(--acc-text); opacity: .3; }
-.ipv__item.is-sel { background: var(--acc-item-selected); box-shadow: inset 2.682px 0 var(--acc-marker); }
-.ipv__item.is-sel i { background: var(--acc-text); }
-/* узкий аккордеон со сцены (окно «Меню» → «Состояние панели»): в масштабе превью 56 из 220 — только птичка и иконки;
-   «с названиями» — под иконкой короткая подпись; панель в свёрнутом виде — как «без названий» */
-.ipv.is-narrow { --ipv-acc: 19.355px; }
-.ipv.is-narrow .ipv__head { justify-content: center; padding-left: 0; }
-.ipv.is-narrow .ipv__logo { display: none; }
-.ipv.is-narrow .ipv__item { justify-content: center; padding: 3.3px 0; }
-.ipv.is-narrow .ipv__item b { display: none; }
-.ipv.is-narrow.is-labels .ipv__item { flex-direction: column; gap: 1.4px; padding: 2.7px 0 1.6px; }
-.ipv.is-narrow.is-labels .ipv__item b { display: block; width: 11px; height: 1.6px; }
-.ipv__dash { flex: 1 1 0; min-width: 0; max-width: 515.26px; height: 248.478px; display: flex; }
-.ipv__page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ipv__row1 { flex: none; height: 27.772px; display: flex; align-items: center; justify-content: space-between; padding: 0 7.935px 0 6.612px; }
-.ipv__a1 { width: 15.87px; height: 10.58px; border-radius: 24px; background: var(--acc-marker); }
-.ipv__search { width: 59.511px; height: 10.58px; border-radius: 13px; background: #fff; }
-.ipv__tabs { flex: none; height: 18.515px; display: flex; justify-content: flex-end; align-items: flex-start; gap: 5.29px; padding: 6.613px 7.935px 0 0; }
-.ipv__tab { display: flex; align-items: center; gap: 2.645px; }
-.ipv__tab i { width: 25.127px; height: 6.612px; border-radius: 10px; background: rgba(51, 51, 51, .07); }
-.ipv__tab .ipv__dot { width: 6.612px; border-radius: 4px; background: var(--accent2); }
-.ipv__tab--on { width: 35.707px; flex-direction: column; align-items: stretch; }
-.ipv__tab--on i { width: auto; }
-.ipv__tab .ipv__under { height: 2.645px; border-radius: 4px; background: var(--accent2); }
-.ipv__card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5.29px; padding-top: 5.29px; border-radius: 0 5.29px 0 0; background: #fff; box-shadow: 0 0 2.645px rgba(0, 0, 0, .06); }
-.ipv__line { display: flex; gap: 6.612px; padding-left: 9.257px; }
-.ipv__line > span, .ipv__line > span > span { display: flex; gap: 3.967px; }
-.ipv__line > span { flex-direction: column; }
-.ipv__line span i { height: 5.29px; border-radius: 10px; background: rgba(51, 51, 51, .07); }
-.ipv__sq { flex: none; width: 27.772px; height: 27.772px; border-radius: 6px; background: rgba(51, 51, 51, .07); }
-.ipv__sep { flex: none; height: .661px; background: rgba(51, 51, 51, .07); }
-.ipv__rp { flex: none; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8.596px 5.29px 7.935px; }
-.ipv__rp > span { display: flex; flex-direction: column; gap: 6.612px; }
-.ipv__rp i { width: 11.241px; height: 10.58px; border-radius: 10px; background: rgba(51, 51, 51, .07); }
-.ipv__rp .ipv__shop { height: 23.804px; border-radius: 13px; background: #f6733c; }
-.ipv__rp .ipv__lav { border-radius: 13px; background: #eeebff; }
-.ipv__cu { flex: none; align-self: stretch; width: 92.573px; display: flex; flex-direction: column; gap: 2.863px; padding: 5.29px; overflow: hidden; background: var(--cu-bg); } /* как на сцене: под ЦУ виден фон темы */
-/* позиционирование контента со сцены («По центру» / «Слева»): середина превью сужается, как на сцене (696 из 996), блок
-   «аккордеон + середина + ЦУ» — по центру (--center со сцены) или у левого края; по бокам — фон страницы.
-   --ipv-side — аккордеон (--ipv-acc) + ЦУ 92.573; .1506 — половина освободившейся доли (1 − .6988) / 2 */
-.stage.is-aligned .ipv__dash { flex: none; width: calc((100% - var(--ipv-side)) * .6988); }
-.stage.is-aligned .ipv__acc { margin-left: calc((100% - var(--ipv-side)) * .1506 * var(--center)); }
-.ipv__note { flex: none; display: flex; flex-direction: column; gap: 2.863px; padding: 4.294px; border-radius: 4.329px; background: #fff; }
-.ipv__note i { background: rgba(51, 51, 51, .07); }
-.ipv__cap { position: relative; width: 39.674px; height: 5.29px; border-radius: 54px; }
-.ipv__cap::before { content: ""; position: absolute; left: -4.294px; top: -.218px; width: 1.431px; height: 5.725px; border-radius: 0 1.431px 1.431px 0; background: rgba(51, 51, 51, .07); }
-.ipv__blk { height: 35.782px; border-radius: 6px; }
-.ipv__sqs { display: flex; gap: 2.863px; overflow: hidden; } /* три квадрата шире карточки — третий обрезается по её краю, как в макете */
-.ipv__sqs i { flex: none; width: 26.449px; height: 26.449px; border-radius: 6px; }
-.ipv__note--news { height: 44.303px; flex-direction: row; }
-.ipv__pic { flex: none; width: 35.782px; border-radius: 6px; }
-.ipv__note--news > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2.147px; }
-.ipv__note--news span i { height: 3.967px; border-radius: 54px; }
-.ipv__note--news .ipv__end { margin-top: auto; }
-
-/* Сценарий «Аккаунт» (Figma xMQ3ZEN4AUINgwjVoxR8hS 19523:72338): экран — картинка, поверх живая середина 1090 — колонка 700 по центру,
-   как в админке; «Сбросить настройки аккаунта» в макете скрыта — на картинке закрыта подложкой */
-.ins-main--acc {
-  position: absolute; left: 199px; top: 45px; width: 1090px; height: 797px; display: flex; flex-direction: column; align-items: center; gap: 80px;
-  padding: 40px 37px; background: #f8f8f8;
-}
-.ins-acc-reset { position: absolute; left: 1049px; top: 4px; width: 248px; height: 38px; background: #f8f8f8; }
-
-/* Сценарий «Пользователь → Из настроек» (Figma xMQ3ZEN4AUINgwjVoxR8hS 19523:73629): картинка 1602×845 — с рамкой 1px снаружи кадра;
-   поверх живая середина 1058 (x 220 кадра): мастер-список 300 (только ховер) и раздел «Интерфейс» — как в админке */
-.ins__bg--user { left: -2px; top: -2px; }
-.usr { position: absolute; left: 219px; top: -1px; width: 1058px; height: 844px; display: grid; grid-template-columns: 300px 1fr; padding-top: 46px; background: #f8f8f8; }
-.adm-ml--usr { padding: 5px 0 0 4px; }
-.adm-ml--usr .adm-ml__item { width: 292px; margin-bottom: 2px; line-height: 20px; }
-.adm-ml--usr .adm-ml__item.is-sel::before { background: #e44766; }
-.adm-ml--usr .adm-sw { left: 256px; }
-.usr__main { display: flex; flex-direction: column; align-items: flex-start; gap: 80px; padding: 36px 0 0 40px; }
 
 /* ---------- Окно настроек пункта подменю (Figma 9eLwMJLQCwT0xHKviN2j1P 18562:24378) ---------- */
 /* поверх редактора подменю (25) и его щита; выпадающие списки окна — выше (mw-menu, 30) */

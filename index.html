@@ -16,7 +16,7 @@
 </head>
 <body>
   <div class="viewport">
-    <div class="stage tabs-added" id="stage" data-scenario="demo">
+    <div class="stage tabs-added" id="stage" data-scenario="editor-admin">
 
       <!-- Шапка конструктора -->
       <header class="ctor-header ch">
@@ -33,6 +33,7 @@
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" aria-label="Сбросить" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
             <div class="ch-zoom">
               <span class="ch-zoom__sep"></span>
               <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Уменьшить"><span class="btn__icon">&#xE6EA;</span></button>
@@ -42,7 +43,7 @@
           </div>
           <div class="ch-save">
             <button class="btn btn--filled btn--style-success btn--icon ch-done done-btn" type="button" aria-label="Сохранить"><span class="btn__icon">&#xE75E;</span></button>
-            <button class="btn btn--filled btn--style-pale btn--icon close-btn" type="button" aria-label="Закрыть"><img src="assets/img/close-editor.svg" width="12" height="12" alt=""></button>
+            <button class="btn btn--filled btn--style-pale btn--icon close-btn" type="button" aria-label="Отменить несохранённые изменения"><img src="assets/img/close-editor.svg" width="12" height="12" alt=""></button>
           </div>
         </div>
         <div hidden>
@@ -136,7 +137,7 @@
                   </div>
                 </div>
 
-                <div class="widget" id="dashCompanies">
+                <div class="widget" id="dashCompanies" data-layout="original">
                   <span class="click-pin" aria-hidden="true"><img src="assets/img/dashboard-pin-cursor.svg" width="20" height="20" alt=""></span>
                   <div class="widget__head"><img class="widget__marker" src="assets/img/dash-marker.svg" width="3.3719" height="17.7025" alt="">Компании</div>
                   <div class="widget__body w-list w-companies">
@@ -210,6 +211,7 @@
 
             <!-- Вкладка «Для менеджеров» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18771:29704) -->
             <div class="dash" data-pane="managers" hidden>
+              <button type="button" class="dash-pin" aria-label="Изменить раскладку дашборда" hidden></button>
               <div class="dash-row">
                 <div class="widget m-discount">
                   <div class="m-discount__top">
@@ -256,7 +258,7 @@
               </div>
 
               <div class="dash-row">
-                <div class="widget">
+                <div class="widget" data-layout="original">
                   <div class="m-head"><img class="widget__marker" src="assets/img/dash-marker.svg" width="3.3719" height="17.7025" alt="">Компании</div>
                   <div class="widget__body m-companies">
                     <div class="m-company"><span class="m-company__name">РЖД, ПАО</span><span class="m-company__city">Ярославль</span><span class="m-company__inn">78421847848</span></div>
@@ -294,9 +296,12 @@
 
             <!-- Новая вкладка: пустая ячейка конструктора на всю ширину (Figma 18797:65819) -->
             <div class="dash" data-pane="empty" hidden>
-              <div class="w-empty w-empty--tab">
+              <div class="widget" data-layout="changed" hidden>
+                <div class="widget__head"><img class="widget__marker" src="assets/img/dash-marker.svg" width="17.7025" height="14" alt="">Виджет</div>
+              </div>
+              <div class="w-empty w-empty--tab" data-layout="original">
                 <div class="w-empty__action"><img src="assets/img/empty-cols.svg" width="24" height="24" alt="">Колонки</div>
-                <div class="w-empty__action w-empty__action--main"><span class="ico24">&#xE6D3;</span>Виджет</div>
+                <button type="button" class="w-empty__action w-empty__action--main dash-add-widget"><span class="ico24" aria-hidden="true">&#xE6D3;</span>Виджет</button>
                 <div class="w-empty__action"><img src="assets/img/empty-rows.svg" width="24" height="24" alt="">Строки</div>
               </div>
             </div>
@@ -325,8 +330,7 @@
           <div class="informers">
             <div class="informers__top">
               <span class="informers__fio">СС<img src="assets/img/cu/fio-dot.svg" width="5.058" height="5.058" alt=""></span>
-              <button class="informers__btn" type="button" id="infApps" aria-label="Настроить интерфейс"><span class="ico">&#xE747;</span><span class="click-pin" aria-hidden="true"><img src="assets/img/click-cursor.svg" width="16" height="16" alt=""></span></button>
-              <!-- Все сценарии конструктора и «Плюс в тулбаре»: плюс вместо кнопки выше (Figma 16065:104154; кнопка pale 24 — nuC4KFMiS36uDWDUp9wKGl 17890:4318), открывает меню «+ вкладка» -->
+              <!-- Все сценарии конструктора и «Плюс в тулбаре»: плюс вместо кнопки выше (Figma 16065:104154; кнопка pale 24 — nuC4KFMiS36uDWDUp9wKGl 17890:4318), сразу создаёт вкладку -->
               <button class="inf-plus" type="button" id="infPlus" aria-label="Добавить вкладку"><span class="ico">&#xEB25;</span></button>
               <!-- сценарий «+вкладка в тулбаре»: та же ссылка, что в шапке дашборда, вертикально под кнопкой; открывает меню «+ вкладка» -->
               <button class="pg-link inf-link" type="button" id="infAddTab"><span class="ico">&#xEB25;</span><span class="pg-link__text">вкладка</span></button>
@@ -580,7 +584,7 @@
         </div>
         <div class="mw-menu rp-scope-menu" id="rpScopeMenu" role="group" hidden>
           <div class="mw-menu__list">
-            <button class="mw-menu__item" type="button"><span class="mw-menu__text">Всю страницу</span></button>
+            <button class="mw-menu__item" type="button"><span class="mw-menu__text">Все</span></button>
             <div class="rp-scope-menu__caption">Вкладку</div>
             <div class="rp-scope-menu__tabs" id="rpScopeTabs"></div>
           </div>
@@ -805,7 +809,7 @@
         </div>
         <div class="tw-list" id="twList"></div>
         <div class="set-win__body tw-edit" id="twEdit">
-          <input class="tw-input" type="text" id="twInput" placeholder="Новая вкладка" spellcheck="false" autocomplete="off">
+          <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
           <div class="tw-access">
             <button class="mw-link" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
             <div class="tw-access__selection" id="twRoleSelection" hidden>
@@ -922,6 +926,7 @@
           <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
           <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
           <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text">Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
@@ -955,6 +960,19 @@
       </div>
 
       <!-- Удаление виджета вкладок из его тулбара, когда пользовательские вкладки настроены — оформление как у «Сохранить изменения?» -->
+      <div class="confirm-layer" id="editorDiscardConfirm" hidden>
+        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="editorDiscardMessage">
+          <div class="confirm__head"><span class="confirm__marker"></span></div>
+          <div class="confirm__content">
+            <p class="confirm__message" id="editorDiscardMessage">Отменить несохранённые изменения?</p>
+          </div>
+          <div class="confirm__footer">
+            <button class="confirm__btn confirm__btn--primary" type="button" data-answer="discard">Отменить изменения</button>
+            <button class="confirm__btn" type="button" data-answer="cancel">Продолжить редактирование</button>
+          </div>
+        </div>
+      </div>
+
       <div class="confirm-layer" id="tabsDelConfirm" hidden>
         <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="tabsDelConfirmMsg">
           <div class="confirm__head"><span class="confirm__marker"></span></div>
@@ -1020,11 +1038,11 @@
           <div class="confirm__head"><span class="confirm__marker"></span></div>
           <div class="confirm__content">
             <p class="confirm__message" id="rpUploadNoticeMsg">Как загрузить дашборд?</p>
-            <p class="confirm__details" id="rpUploadNoticeDetails">Полностью заменить пользовательские страницы или добавить вкладки загружаемого дашборда</p>
+            <p class="confirm__details" id="rpUploadNoticeDetails">Полностью заменить все вкладки или добавить из загружаемого дашборда</p>
           </div>
           <div class="confirm__footer">
-            <button class="confirm__btn confirm__btn--primary" type="button" data-upload-mode="replace">Заменить страницы</button>
-            <button class="confirm__btn" type="button" data-upload-mode="append">Добавить вкладки</button>
+            <button class="confirm__btn confirm__btn--primary" type="button" data-upload-mode="replace">Заменить</button>
+            <button class="confirm__btn" type="button" data-upload-mode="append">Добавить</button>
             <button class="confirm__btn" type="button">Отмена</button>
           </div>
         </div>
@@ -1043,199 +1061,6 @@
         </div>
       </div>
 
-      <!-- Сценарий «Админка (Inside)» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18428:12935): экран 1600×843 поверх конструктора.
-           Фон — картинка (меню saby inside, список, колонка справа); поверх свёрстана панель «Online» по Figma 19470:56425:
-           мастер-список (только ховер), раздел «Оформление» — «Настроить ›» открывает конструктор,
-           превью 700×350 — цвета и фон токенами темы со сцены. -->
-      <section class="ins" id="inside" hidden aria-label="Админка">
-        <div class="ins__screen">
-          <img class="ins__bg" src="assets/img/inside/screen.png" width="1600" height="843" alt="">
-          <div class="adm">
-            <div class="adm__head">
-              <span class="adm__logo"><img src="assets/img/inside/online-logo.svg" width="40" height="40" alt=""></span>
-              <span class="adm__title">Online</span>
-              <span class="adm__ver">26.4234</span>
-              <span class="adm__pub">Опубликовано для всех</span>
-              <span class="adm__save">Сохранить</span>
-            </div>
-            <ul class="adm-ml">
-              <li class="adm-ml__item">Настройка</li>
-              <li class="adm-ml__item is-sel">Оформление</li>
-              <li class="adm-ml__item adm-ml__item--sub">Приветствие<i class="adm-sw is-on"></i></li>
-              <li class="adm-ml__item">Авторизация</li>
-              <li class="adm-ml__item">Домены</li>
-              <li class="adm-ml__item">Компоненты</li>
-              <li class="adm-ml__item">Контекст данных</li>
-              <li class="adm-ml__item">Тарифы</li>
-              <li class="adm-ml__item">Роли</li>
-              <li class="adm-ml__item">Оповещения</li>
-              <li class="adm-ml__item">Компаньоны</li>
-              <li class="adm-ml__item">Активность</li>
-              <li class="adm-ml__item">Конфигурации</li>
-              <li class="adm-ml__item">Манифест<i class="adm-sw"></i></li>
-            </ul>
-            <div class="adm__main">
-              <div class="adm-intro">
-                <p class="adm-intro__title">Настройка интерфейса Saby</p>
-                <div class="adm-intro__tags">
-                  <span><i class="ico">&#xE9E2;</i>Логотип</span>
-                  <span><i class="ico">&#xEBBA;</i>Компоновка</span>
-                  <span class="adm-intro__g8"><i class="ico">&#xEBBE;</i>Меню</span>
-                  <span class="adm-intro__g8"><i class="ico">&#xEBA0;</i>Язык</span>
-                </div>
-                <button class="ins-setup" type="button">Настроить<span class="ico">&#xE9AB;</span></button>
-              </div>
-              <!-- Превью (Figma 19470:56532) — то же превью, что в «Аккаунте», 700×350 без масштаба -->
-              <div class="ipv ipv--700">
-                <div class="ipv__acc">
-                  <div class="ipv__head"><span class="ipv__bird"></span><span class="ipv__logo"></span></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item is-sel"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                </div>
-                <div class="ipv__dash">
-                  <div class="ipv__page">
-                    <div class="ipv__row1"><i class="ipv__a1"></i><i class="ipv__search"></i></div>
-                    <div class="ipv__tabs"><span class="ipv__tab"><i></i><i class="ipv__dot"></i></span><span class="ipv__tab"><i></i></span><span class="ipv__tab ipv__tab--on"><i></i><i class="ipv__under"></i></span></div>
-                    <div class="ipv__card">
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                      <i class="ipv__sep"></i>
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                      <i class="ipv__sep"></i>
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                    </div>
-                  </div>
-                  <div class="ipv__rp"><span><i></i><i></i></span><span><i class="ipv__shop"></i><i></i><i></i><i class="ipv__lav"></i></span></div>
-                </div>
-                <div class="ipv__cu">
-                  <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                  <div class="ipv__note"><i class="ipv__cap"></i><span class="ipv__sqs"><i></i><i></i><i></i></span></div>
-                  <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                  <div class="ipv__note ipv__note--news"><i class="ipv__pic"></i><span><i></i><i></i><i class="ipv__end"></i></span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Сценарий «Аккаунт» (Figma xMQ3ZEN4AUINgwjVoxR8hS 19523:72338): экран 1600×843 — картинка; середина живая —
-           как в админке: «Настройка интерфейса Saby», строка разделов, «Настроить ›» (открывает конструктор) и превью 700×350 -->
-      <section class="ins" id="account" hidden aria-label="Аккаунт">
-        <div class="ins__screen">
-          <img class="ins__bg ins__bg--acc" src="assets/img/account/bg.png" width="1600" height="843" alt="">
-          <i class="ins-acc-reset"></i><!-- «Сбросить настройки аккаунта» в макете скрыта — закрыта подложкой -->
-          <div class="ins-main ins-main--acc">
-            <div class="adm-intro">
-              <p class="adm-intro__title">Настройка интерфейса Saby</p>
-              <div class="adm-intro__tags">
-                <span><i class="ico">&#xE9E2;</i>Логотип</span>
-                <span><i class="ico">&#xEBBA;</i>Компоновка</span>
-                <span class="adm-intro__g8"><i class="ico">&#xEBBE;</i>Меню</span>
-                <span class="adm-intro__g8"><i class="ico">&#xEBA0;</i>Язык</span>
-              </div>
-              <button class="ins-setup" type="button">Настроить<span class="ico">&#xE9AB;</span></button>
-            </div>
-            <div class="ipv ipv--700">
-              <div class="ipv__acc">
-                <div class="ipv__head"><span class="ipv__bird"></span><span class="ipv__logo"></span></div>
-                <div class="ipv__item"><i></i><b></b></div>
-                <div class="ipv__item is-sel"><i></i><b></b></div>
-                <div class="ipv__item"><i></i><b></b></div>
-                <div class="ipv__item"><i></i><b></b></div>
-                <div class="ipv__item"><i></i><b></b></div>
-              </div>
-              <div class="ipv__dash">
-                <div class="ipv__page">
-                  <div class="ipv__row1"><i class="ipv__a1"></i><i class="ipv__search"></i></div>
-                  <div class="ipv__tabs"><span class="ipv__tab"><i></i><i class="ipv__dot"></i></span><span class="ipv__tab"><i></i></span><span class="ipv__tab ipv__tab--on"><i></i><i class="ipv__under"></i></span></div>
-                  <div class="ipv__card">
-                    <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                    <i class="ipv__sep"></i>
-                    <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                    <i class="ipv__sep"></i>
-                    <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                  </div>
-                </div>
-                <div class="ipv__rp"><span><i></i><i></i></span><span><i class="ipv__shop"></i><i></i><i></i><i class="ipv__lav"></i></span></div>
-              </div>
-              <div class="ipv__cu">
-                <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                <div class="ipv__note"><i class="ipv__cap"></i><span class="ipv__sqs"><i></i><i></i><i></i></span></div>
-                <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                <div class="ipv__note ipv__note--news"><i class="ipv__pic"></i><span><i></i><i></i><i class="ipv__end"></i></span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Сценарий «Пользователь → Из настроек» (Figma xMQ3ZEN4AUINgwjVoxR8hS 19523:73629): экран 1600×843 — картинка (аккордеон,
-           информеры, ЦУ); середина живая: мастер-список настроек (только ховер), «Интерфейс» — как в админке, кликается только «Настроить ›» -->
-      <section class="ins" id="userSettings" hidden aria-label="Пользователь — настройки">
-        <div class="ins__screen">
-          <img class="ins__bg ins__bg--user" src="assets/img/user/settings.png" width="1602" height="845" alt="">
-          <div class="usr">
-            <ul class="adm-ml adm-ml--usr">
-              <li class="adm-ml__item">Доступ и роли</li>
-              <li class="adm-ml__item is-sel">Интерфейс</li>
-              <li class="adm-ml__item">Уведомления</li>
-              <li class="adm-ml__item">Рабочее место</li>
-              <li class="adm-ml__item">Устройства</li>
-              <li class="adm-ml__item">Действия</li>
-              <li class="adm-ml__item">Бизнес-процессы</li>
-              <li class="adm-ml__item">Проходная</li>
-              <li class="adm-ml__item">Подписи</li>
-              <li class="adm-ml__item">Десктопные приложения</li>
-              <li class="adm-ml__item">Приветствие<i class="adm-sw"></i></li>
-            </ul>
-            <div class="usr__main">
-              <div class="adm-intro">
-                <p class="adm-intro__title">Настройка интерфейса Saby</p>
-                <div class="adm-intro__tags">
-                  <span><i class="ico">&#xE9E2;</i>Логотип</span>
-                  <span><i class="ico">&#xEBBA;</i>Компоновка</span>
-                  <span class="adm-intro__g8"><i class="ico">&#xEBBE;</i>Меню</span>
-                  <span class="adm-intro__g8"><i class="ico">&#xEBA0;</i>Язык</span>
-                </div>
-                <button class="ins-setup" type="button">Настроить<span class="ico">&#xE9AB;</span></button>
-              </div>
-              <div class="ipv ipv--700">
-                <div class="ipv__acc">
-                  <div class="ipv__head"><span class="ipv__bird"></span><span class="ipv__logo"></span></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item is-sel"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                  <div class="ipv__item"><i></i><b></b></div>
-                </div>
-                <div class="ipv__dash">
-                  <div class="ipv__page">
-                    <div class="ipv__row1"><i class="ipv__a1"></i><i class="ipv__search"></i></div>
-                    <div class="ipv__tabs"><span class="ipv__tab"><i></i><i class="ipv__dot"></i></span><span class="ipv__tab"><i></i></span><span class="ipv__tab ipv__tab--on"><i></i><i class="ipv__under"></i></span></div>
-                    <div class="ipv__card">
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                      <i class="ipv__sep"></i>
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                      <i class="ipv__sep"></i>
-                      <div class="ipv__line"><i class="ipv__sq"></i><span><span><i style="width:24.466px"></i><i style="width:17.192px"></i></span><i style="width:95.218px"></i><i style="width:57.528px"></i></span></div>
-                    </div>
-                  </div>
-                  <div class="ipv__rp"><span><i></i><i></i></span><span><i class="ipv__shop"></i><i></i><i></i><i class="ipv__lav"></i></span></div>
-                </div>
-                <div class="ipv__cu">
-                  <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                  <div class="ipv__note"><i class="ipv__cap"></i><span class="ipv__sqs"><i></i><i></i><i></i></span></div>
-                  <div class="ipv__note"><i class="ipv__cap"></i><i class="ipv__blk"></i></div>
-                  <div class="ipv__note ipv__note--news"><i class="ipv__pic"></i><span><i></i><i></i><i class="ipv__end"></i></span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
       <!-- Сценарий «Виды подменю и пунктов»: статичные подменю (Контакты, Бизнес, Календарь) и справа колонкой — отличающиеся пункты
            подменю (заголовки, уровни, элементы справа) на фоне конструктора, только ховеры; наполняет app.js -->
       <section class="kinds" id="submenuKinds" aria-label="Виды подменю и пунктов"></section>
