@@ -162,10 +162,10 @@
     ],
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
-        { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
+        { title: 'Описание', href: 'https://project.sbis.ru/shared/disk/a5c11b62-0565-4c5b-9707-a3e7814bd7f3' },
       ] },
       { label: 'Develop', name: 'Зотов Андрей', links: [
-        { title: 'Проект', href: 'https://project.sbis.ru/uuid/01a1af84-1677-7d36-b0d2-ba473fcc6a61/page/project-main' },
+        { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
       ] },
     ],
     value: { scenario: stage.dataset.scenario },
