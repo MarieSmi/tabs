@@ -1257,7 +1257,11 @@
       const uploadMode = button.dataset.uploadMode;
       if (uploadMode) applyDemoUpload(uploadMode);
       if (notice === rpUploadComputerPanel && button === first) openRpUploadNotice();
-      else (notice === rpPublishNotice ? publishReturnFocus : rpMore).focus({ preventScroll: true });
+      else if (notice === rpPublishNotice) {
+        const rowId = publishReturnFocus.closest('.tw-row')?.dataset.id;
+        const target = rowId ? $(`#twList [data-id="${rowId}"] [data-cmd="more"]`) : publishReturnFocus;
+        target?.focus({ preventScroll: true });
+      } else rpMore.focus({ preventScroll: true });
     });
     notice.addEventListener('keydown', (e) => {
       if (e.key === 'Tab' && document.activeElement === (e.shiftKey ? first : cancel)) {
@@ -1968,7 +1972,11 @@
   }
 
   function canEditTabRoles(tab) {
-    return Boolean(tab && stage.dataset.scenario !== 'editor-user');
+    return Boolean(tab && tab.id !== mainTab.id && stage.dataset.scenario !== 'editor-user');
+  }
+
+  function canDeleteTab(tab) {
+    return tabs.length > 1 && tab.id !== mainTab.id && !isInstallationTab(tab);
   }
 
   function hasInheritedTitleChange(tab) {
@@ -2054,7 +2062,7 @@
     }
   }
 
-  // single — сценарии «Добавление вкладки»: только «Главный», виджет вкладок скрыт до добавления вкладки (.tabs-added).
+  // single — сценарии «Добавление вкладки»: изначально доступна только вкладка «Главный».
   function resetTabs(single) {
     tabs = single ? [{ ...mainTab }] : initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
     activeTab = tabs[0]?.id ?? null;
@@ -2068,15 +2076,15 @@
     return `Страница ${tabs.length + 1}`;
   }
 
-  function addBlankTab({ selectWidget = true } = {}) {
+  function addBlankTab() {
     const id = nextTabId++;
     const title = nextTabTitle();
     const tab = makeTab(id, title);
     tabs.push(tab);
     activeTab = id;
     stage.classList.add('tabs-added');
-    renderTabs();
-    selectTabs(selectWidget);
+    tabsChanged();
+    selectTabs(true);
   }
 
   function applyDemoUpload(mode) {
@@ -2084,7 +2092,7 @@
       makeTab(nextTabId++, 'Обзор продаж', 'managers'),
       makeTab(nextTabId++, 'Аналитика'),
     ];
-    if (mode === 'replace') tabs = tabs.filter(isInstallationTab);
+    if (mode === 'replace') tabs = tabs.filter((tab) => !canDeleteTab(tab));
     tabs.push(...imported);
     if (!findTab(activeTab)) activeTab = imported[0].id;
     stage.classList.add('tabs-added');
@@ -2127,6 +2135,7 @@
       if (moved) {
         const order = [...box.children].filter((n) => n.dataset.id !== undefined).map((n) => +n.dataset.id);
         tabs = order.map(findTab);
+        activeTab = Number(item.dataset.id);
       }
       onEnd(moved);
     };
@@ -2269,12 +2278,12 @@
     e.preventDefault();
     openDotsMenu($('#tabsDots'), e);
   });
-  $('#tabsGear').addEventListener('click', () => { closeTabMenus(); openTabsWin('list'); });
+  $('#tabsGear').addEventListener('click', () => { closeTabMenus(); openTabsWin(); });
   // Команда удаляет собственные вкладки после подтверждения.
   const tabsDelConfirm = $('#tabsDelConfirm');
   function deleteUserTabs() {
     if (tw) closeTabsWin();
-    tabs = tabs.filter(isInstallationTab);
+    tabs = tabs.filter((tab) => !canDeleteTab(tab));
     selectTabs(false);
     stage.classList.toggle('tabs-added', tabs.length > 1);
     renderTabs();
@@ -2297,7 +2306,7 @@
   }, true);
   $('#tabAddClose').addEventListener('click', closeTabMenus);
   $('#tabDotsClose').addEventListener('click', closeTabMenus);
-  $('#infPlus').addEventListener('click', () => addBlankTab({ selectWidget: false }));
+  $('#infPlus').addEventListener('click', (e) => (tabAddMenu.hidden ? openAddMenu(e.currentTarget, true) : closeTabMenus()));
   // Сценарий «+вкладка в тулбаре»: вертикальная ссылка в колонке информеров, «+» меню ровно поверх её «+».
   $('#infAddTab').addEventListener('click', (e) => (tabAddMenu.hidden ? openAddMenu(e.currentTarget, true) : closeTabMenus()));
   // Сценарий «Из шапки дашборда»: ссылка «+вкладка» справа в шапке, «+» меню ровно поверх её «+».
@@ -2317,11 +2326,9 @@
     tabAddMenu.style.left = Math.round(text.left - 5 - 20) + 'px';
     tabAddMenu.style.top = Math.round(r.top + r.height / 2 - 12 - 10) + 'px';
   });
-  // В конструкторе «С чистого листа» открывает создание вкладки в окне «Вкладки».
   $('#tabAddBlank').addEventListener('click', () => {
     closeTabMenus();
-    if (tw || isLinkedScenario(stage.dataset.scenario)) openTabsWin('new');
-    else addBlankTab();
+    addBlankTab();
   });
   tabDotsMenu.addEventListener('click', (e) => {
     const scopeItem = e.target.closest('#tabDotsScope button');
@@ -2339,7 +2346,7 @@
     const trigger = e.target.closest('[data-act]');
     const act = trigger?.dataset.act;
     if (act === 'add') openAddMenu($('#tabsPlus'));
-    else if (act === 'settings') { closeTabMenus(); openTabsWin('list'); }
+    else if (act === 'settings') { closeTabMenus(); openTabsWin(); }
     else if (act === 'delete') tabsDel.click();
     else if (act === 'download' || act === 'publish') {
       const wasOpen = tabDotsScopeTrigger === trigger;
@@ -2369,7 +2376,6 @@
   // Встаёт справа от виджета (8px). Экраны: список вкладок и одна вкладка (название, доступ).
   // Изменения сразу видны на дашборде; ↺ возвращает всё как было при открытии окна, ✓ закрывает,
   // ✕ при изменениях спрашивает «Сохранить изменения?» («Нет» — вернуть как было).
-  // Новая вкладка («С чистого листа») появляется, как только у неё есть название.
   const tabsWin = $('#tabsWin');
   const twList = $('#twList');
   const twInput = $('#twInput');
@@ -2568,7 +2574,7 @@
     activeTab = s.activeTab;
   }
 
-  function openTabsWin(screen) {
+  function openTabsWin() {
     if (!tw) {
       closeOtherWindows();
       tw = { start: tabsSnapshot() };
@@ -2579,11 +2585,7 @@
     }
     selectTabs(true);
     $('#tabsGear').classList.add('is-selected'); // пока окно открыто, ⚙ подсвечена
-    if (screen !== 'new') showTabList();
-    else if (stage.dataset.scenario === 'editor-user') {
-      showTabList();
-      editTabRow(null);
-    } else showTabEdit(null);
+    showTabList();
   }
 
   function closeTabsWin() {
@@ -2594,8 +2596,8 @@
     tabsWin.hidden = true;
     $('#tabsGear').classList.remove('is-selected');
     tw = null;
-    // После закрытия окна (✓ или ✕) виджет скрывается, если осталось меньше двух вкладок.
-    if (tabs.length < 2 && stage.classList.contains('tabs-added')) {
+    // При возврате к одной вкладке снимаем выделение виджета.
+    if (tabs.length < 2) {
       selectTabs(false);
       stage.classList.remove('tabs-added');
     }
@@ -2669,7 +2671,7 @@
       const text = el('span', 'tw-row__text tabs__caption');
       text.textContent = t.title;
       const cmds = el('span', 'tw-row__cmds',
-        (stage.dataset.scenario === 'editor-user' ? '' : '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24" aria-hidden="true">&#xEB72;</span></button>') +
+        (stage.dataset.scenario !== 'editor-user' && canDeleteTab(t) ? '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
         '<button class="tw-row__cmd" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
       row.append(text);
       appendInstallationIcon(row, t);
@@ -2749,7 +2751,7 @@
   }
 
   function deleteTabRow(tab) {
-    if (isInstallationTab(tab)) return;
+    if (!canDeleteTab(tab)) return;
     tabs = tabs.filter((item) => item !== tab);
     tabsChanged();
   }
@@ -2768,7 +2770,8 @@
     tabRowTrigger = button;
     button.setAttribute('aria-expanded', 'true');
     $('[data-act="settings"]', tabRowMenu).hidden = !canEditTabRoles(tab);
-    $('[data-act="delete"]', tabRowMenu).hidden = isInstallationTab(tab);
+    $('[data-act="publish"]', tabRowMenu).hidden = !unpublishedTabs().includes(tab);
+    $('[data-act="delete"]', tabRowMenu).hidden = !canDeleteTab(tab);
     tabRowMenu.hidden = false;
     const r = stageRect(button);
     const close = $('.mw-menu__close', tabRowMenu);
@@ -2791,6 +2794,7 @@
     }
     const tab = findTab(+trigger.closest('.tw-row').dataset.id);
     trigger.focus();
+    if (action === 'publish') openPublishNotice(trigger, tab.id);
     if (action === 'settings') editTabRow(tab.id);
     if (action === 'rename') editTabRow(tab.id, true);
     if (action === 'delete') deleteTabRow(tab);

@@ -526,7 +526,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* наведение — рамка info 60%, выделение — сплошная рамка и тулбар «+ ⚙ ⋯» над виджетом (40px вверх) */
 /* сценарии «Добавление вкладки»: вкладок нет, контент поднимается на их высоту */
 /* При одной вкладке строка нужна, пока на ней доступен сброс раскладки. */
-.stage:not(.tabs-added) .tabs-w:not(:has(.dash-tab-reset)) { display: none; }
+.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w:not(:has(.pg-tab + .pg-tab)) { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
 .stage .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
