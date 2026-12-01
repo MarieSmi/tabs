@@ -528,10 +528,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
 /* наведение — рамка info 60%, выделение — сплошная рамка и тулбар «+ ⚙ ⋯» над виджетом (40px вверх) */
-/* сценарии «Добавление вкладки»: вкладок нет, контент поднимается на их высоту */
-.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w.has-single-tab { display: none; }
-.stage.tabs-at-limit :is(#tabsPlus, #twPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabDotsMenu [data-act="add"], #tabAddMenu .icon-menu__list > :not(#tabAddSettings)),
-.stage.tabs-at-limit:not(:has(.tabs-w.has-single-tab.has-hidden-tabs)) #infPlus { display: none !important; }
+.stage.tabs-at-limit :is(#tabsPlus, #twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabDotsMenu [data-act="add"], #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }

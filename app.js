@@ -2044,8 +2044,6 @@
       visible.push(ordered[0]);
     }
     if (!visible.some((tab) => tab.id === activeTab)) activeTab = visible[0]?.id ?? null;
-    tabsW.classList.toggle('has-single-tab', visible.length <= 1);
-    tabsW.classList.toggle('has-hidden-tabs', visible.length < tabs.length);
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
@@ -2270,12 +2268,10 @@
   // Из окна «Вкладки» — «+» меню ровно поверх «+» окна (как меню «Иконка» в окне «Логотип»).
   // 20 — отступ заголовка слева, 12 — половина иконки; 8 — верхний отступ меню, 14 — половина строки заголовка.
   function openAddMenu(trigger, over = false) {
-    const showSettings = trigger.id === 'infPlus' && tabsW.matches('.has-single-tab.has-hidden-tabs');
-    if (tabs.length >= maxTabs && !showSettings) return;
+    if (tabs.length >= maxTabs) return;
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
     tabAddMenu.hidden = false;
-    $('#tabAddSettings').hidden = !showSettings;
     trigger.classList.add(trigger.id === 'tabsPlus' ? 'is-selected' : 'is-active');
     // у ссылки «+вкладка» меню встаёт по её иконке, а не по центру всей ссылки
     const r = stageRect(trigger.querySelector(':scope > .ico') || trigger);
@@ -2380,7 +2376,6 @@
     if (fromTabsWindow) editTabRow(null);
     else addBlankTab();
   });
-  $('#tabAddSettings').addEventListener('click', () => { closeTabMenus(); openTabsWin(); });
   tabDotsMenu.addEventListener('click', (e) => {
     const scopeItem = e.target.closest('#tabDotsScope button');
     if (scopeItem && tabDotsScopeTrigger) {
