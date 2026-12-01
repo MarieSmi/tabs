@@ -512,22 +512,26 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-filter-btn { align-self: center; width: 32px; height: 32px; margin: -4px 0; padding-top: 1px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
 .pg-filter-btn .ico { color: #656c87; } /* icons/secondary_icon-color */
 #pageMain .pg-head { align-items: baseline; }
-.pg-tabs { flex: none; align-self: flex-end; display: flex; height: 32px; }
+.pg-tabs { flex: none; align-self: flex-end; display: flex; gap: 12px; height: 32px; }
+.pg-tabs__group { display: flex; align-items: stretch; }
+#tabsList { padding-inline-start: var(--offset-offset_2xs, 4px); }
+.pg-tabs__group-icon { align-self: center; flex: none; color: #ccc; }
 .pg-tab { display: flex; align-items: center; justify-content: center; padding: 3px 12px 0; position: relative; font-size: 15px; letter-spacing: -.2115px; color: var(--c-name); white-space: nowrap; }
 .pg-tab.is-active { color: var(--accent2); font-weight: 600; }
 .pg-tab.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: var(--accent2); }
 .pg-tab:not(.is-active):hover::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: #e5e7eb; } /* extra/marker_hover_color (Figma xMQ3ZEN4AUINgwjVoxR8hS 16016:204167) */
 /* ширина вкладки — по жирному начертанию, чтобы не прыгала при выборе */
-.pg-tab__publish-icon { position: relative; top: -1px; }
+.pg-tabs__group-icon + .pg-tab { padding-inline-start: 8px; }
+.pg-tabs__group .pg-tabs__group-icon + .pg-tab::after { inset-inline-start: 8px; }
 .pg-tab__text { display: inline-grid; }
 .pg-tab__text::after { content: attr(data-text); font-weight: 600; height: 0; visibility: hidden; }
 
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
 /* наведение — рамка info 60%, выделение — сплошная рамка и тулбар «+ ⚙ ⋯» над виджетом (40px вверх) */
 /* сценарии «Добавление вкладки»: вкладок нет, контент поднимается на их высоту */
-/* При одной вкладке строка нужна, пока на ней доступен сброс раскладки. */
-.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w:not(:has(.pg-tab + .pg-tab)) { display: none; }
-.stage.tabs-at-limit :is(#tabsPlus, #twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabAddMenu, #tabDotsMenu [data-act="add"]) { display: none !important; }
+.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w.has-single-tab { display: none; }
+.stage.tabs-at-limit :is(#tabsPlus, #twPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabDotsMenu [data-act="add"], #tabAddMenu .icon-menu__list > :not(#tabAddSettings)),
+.stage.tabs-at-limit:not(:has(.tabs-w.has-single-tab.has-hidden-tabs)) #infPlus { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
@@ -1483,8 +1487,14 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tabs-win.is-edit .tw-plus, .tabs-win.is-edit .tw-list, .tabs-win:not(.is-edit) .tw-edit { display: none; }
 
 .tw-list { display: flex; flex-direction: column; padding: 8px 0; background: #fff; border-radius: 8px; }
+.tw-list { gap: var(--offset-offset_s, 8px); }
+.tw-group .tw-group__heading { margin: 0; padding: 0 var(--offset-offset_m, 12px) var(--offset-offset_2xs, 4px); }
+.tw-group__heading .ml__group-header { cursor: default; }
+.tw-group__icon { flex: none; color: var(--icon-label_icon-color, #8991a9); }
+.tw-group__heading .ml__group-header:hover { color: var(--text-label_text-color, #8991a9); }
 .tw-row { position: relative; display: flex; align-items: center; height: 31px; padding: 3px 12px 4px; background: #fff; cursor: pointer; transition: background-color .12s; }
 .tw-row__text { font-size: 14px; letter-spacing: -.1974px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-row.is-off .tw-row__text { color: var(--text-unaccented_text-color, #999); }
 .tw-row:has(.tw-row__roles) .tw-row__text { flex: none; max-width: 50%; }
 .tw-row__roles { min-width: 0; margin-left: 6px; font-size: 14px; letter-spacing: -.1974px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tw-row__cmds { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }

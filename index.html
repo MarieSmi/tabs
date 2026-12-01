@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/tokens.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/components/demo-frame/demo-frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/property-editor/property-editor.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/master-list/master-list.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
@@ -921,6 +922,7 @@
         </div>
         <div class="icon-menu__list">
           <button class="icon-menu__item" type="button" id="tabAddBlank"><span class="ico24">&#xE735;</span><span class="icon-menu__text">С чистого листа</span></button>
+          <button class="icon-menu__item" type="button" id="tabAddSettings" hidden><span class="ico24" aria-hidden="true">&#xEAA9;</span><span class="icon-menu__text">Настроить вкладки</span></button>
           <div class="tab-add__sep"></div>
           <div class="icon-menu__item is-static"><span class="ico24">&#xE730;</span><span class="icon-menu__text">С компьютера</span></div>
           <div class="icon-menu__item is-static"><span class="tab-add__ico16"><span class="ico">&#xE6FD;</span></span><span class="icon-menu__text">Из буфера обмена</span><span class="ico tab-add__more">&#xE6A2;</span></div>
@@ -969,6 +971,7 @@
           <button class="icon-menu__item" type="button" data-act="copy"><span class="ico24" aria-hidden="true">&#xE669;</span><span class="icon-menu__text">Дублировать</span></button>
           <button class="icon-menu__item" type="button" data-act="publish" hidden><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text">Опубликовать</span></button>
           <button class="icon-menu__item" type="button" data-act="download"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span></button>
+          <button class="icon-menu__item" type="button" data-act="visibility" hidden><span class="ico24" aria-hidden="true">&#xE651;</span><span class="icon-menu__text">Скрыть</span></button>
           <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
