@@ -748,7 +748,19 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-more-item__arrow .ico { color: #656c87; padding-bottom: 1px; }
 .rp-more-item__arrow[hidden] { display: none; }
 .mw-menu.rp-scope-menu { right: 100%; width: 200px; }
-#headerPublishMenu { right: auto; width: max-content; min-width: 200px; max-width: 320px; }
+#headerPublishMenu { right: auto; }
+.mw-menu.rp-scope-menu:has(.rp-scope-menu__title:not([hidden])) {
+  width: max-content;
+  max-width: 320px;
+}
+.rp-scope-menu__title:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-height: var(--components-popup-menu-header_min-height_sticky, 28px);
+  padding-inline: var(--offset-offset_m, 12px);
+  font-size: var(--font-font-size-font-size_m, 14px);
+  color: var(--text-label_text-color, #8991a9);
+}
 #headerPublish:disabled { opacity: .45; cursor: default; }
 .mw-menu.rp-upload-menu { right: 100%; width: 240px; }
 .rp-upload-menu__clipboard, .rp-upload-menu__arrow { flex: none; display: grid; place-items: center; height: 32px; color: #656c87; }
@@ -1625,6 +1637,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 :is(#tabDotsDownload, #tabDotsPublish) .rp-more-item__arrow { margin-left: auto; }
 #tabDotsScope { width: max-content; }
 #tabDotsScope.is-right { left: 100%; right: auto; }
+.menu-baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
 /* ---------- Тултип ---------- */
 .tooltip {

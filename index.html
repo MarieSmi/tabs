@@ -35,7 +35,7 @@
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
             <span class="btn btn--ghost btn--style-label btn--icon ch-cmd" role="img" aria-label="Сбросить"><span class="btn__icon" aria-hidden="true">&#xE629;</span></span>
-            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" data-tip="Опубликовать" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" title="Опубликовать изменения" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
             <div class="ch-zoom">
               <span class="ch-zoom__sep"></span>
               <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Уменьшить"><span class="btn__icon">&#xE6EA;</span></button>
@@ -584,8 +584,9 @@
         </div>
         <div class="mw-menu rp-scope-menu" id="rpScopeMenu" role="group" hidden>
           <div class="mw-menu__list">
+            <div class="icon-menu__title rp-scope-menu__title" hidden><span><span class="menu-baseline" aria-hidden="true"></span>Опубликовать изменения</span></div>
             <button class="mw-menu__item" type="button"><span class="mw-menu__text">Все</span></button>
-            <button class="mw-menu__item rp-scope-menu__structure" type="button" data-structure="true" hidden><span class="mw-menu__text">Изменения структуры</span></button>
+            <button class="mw-menu__item rp-scope-menu__structure" type="button" data-structure="true" hidden><span class="mw-menu__text">Состав и порядок вкладок</span></button>
             <div class="rp-scope-menu__caption">Вкладку</div>
             <div class="rp-scope-menu__tabs" id="rpScopeTabs"></div>
           </div>
@@ -941,7 +942,7 @@
           <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
           <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
           <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
-          <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text">Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text"><span class="menu-baseline" aria-hidden="true"></span>Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>

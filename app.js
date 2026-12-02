@@ -1095,7 +1095,6 @@
   const headerPublish = $('#headerPublish');
   const headerPublishMenu = $('#rpScopeMenu').cloneNode(true);
   headerPublishMenu.id = headerPublish.getAttribute('aria-controls');
-  headerPublishMenu.setAttribute('aria-labelledby', headerPublish.id);
   const headerPublishTabs = $('.rp-scope-menu__tabs', headerPublishMenu);
   headerPublishTabs.removeAttribute('id');
   const headerPublishClose = $('#rpMoreClose').cloneNode(true);
@@ -1208,7 +1207,9 @@
     pendingPublish = plan;
     closeRpMore();
     publishReturnFocus = trigger;
-    publishTitle.textContent = plan.structure && !plan.selected.length
+    publishTitle.textContent = !plan.structure && plan.selected.length === 1
+      ? `Опубликовать «${plan.selected[0].title}»?`
+      : plan.structure && !plan.selected.length
       ? 'Опубликовать изменения структуры?'
       : 'Опубликовать дашборд?';
     publishDetails.textContent = !plan.availableToAll
@@ -2098,6 +2099,11 @@
   function renderPublishScope(container) {
     const items = unpublishedTabs();
     renderTabScope(container, items);
+    const menu = container.closest('.rp-scope-menu');
+    const title = $('.rp-scope-menu__title', menu);
+    title.id = `${menu.id}Title`;
+    title.hidden = false;
+    menu.setAttribute('aria-labelledby', title.id);
     const caption = container.previousElementSibling;
     caption.textContent = 'Вкладки';
     caption.hidden = items.length === 0;
@@ -2111,6 +2117,7 @@
   }
 
   function renderDownloadScope(container, items) {
+    $('.rp-scope-menu__title', container.parentElement).hidden = true;
     const caption = container.previousElementSibling;
     caption.textContent = 'Вкладку';
     caption.hidden = false;
@@ -2495,14 +2502,21 @@
       else renderDownloadScope(tabDotsScopeTabs, tabs);
       tabDotsScopeTrigger = trigger;
       trigger.setAttribute('aria-expanded', 'true');
-      tabDotsScope.setAttribute('aria-labelledby', trigger.id);
+      if (act === 'download') tabDotsScope.setAttribute('aria-labelledby', trigger.id);
       tabDotsScope.hidden = false;
       const menu = stageRect(tabDotsMenu);
       const spaceOnRight = stage.clientWidth - (menu.left + menu.width);
-      tabDotsScope.style.maxWidth = `${Math.floor(Math.max(menu.left, spaceOnRight))}px`;
+      const availableWidth = Math.floor(Math.max(menu.left, spaceOnRight));
+      tabDotsScope.style.maxWidth = `${act === 'publish' ? Math.min(320, availableWidth) : availableWidth}px`;
       tabDotsScope.classList.toggle('is-right', spaceOnRight >= tabDotsScope.offsetWidth);
       const firstItem = tabDotsScope.querySelector('button');
-      const top = trigger.offsetTop - firstItem.offsetTop;
+      let top = trigger.offsetTop - firstItem.offsetTop;
+      if (act === 'publish') {
+        const triggerBaseline = stageRect($('.menu-baseline', trigger)).top;
+        const titleBaseline = stageRect($('.menu-baseline', tabDotsScope)).top;
+        const titleOffset = titleBaseline - stageRect(tabDotsScope).top;
+        top = triggerBaseline - menu.top - titleOffset;
+      }
       tabDotsScope.style.top = `${Math.max(-menu.top, Math.min(top, stage.clientHeight - menu.top - tabDotsScope.offsetHeight))}px`;
       if (act === 'publish') firstItem.focus({ preventScroll: true });
     }
