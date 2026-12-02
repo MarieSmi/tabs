@@ -1097,10 +1097,34 @@
   headerPublishMenu.id = headerPublish.getAttribute('aria-controls');
   const headerPublishTabs = $('.rp-scope-menu__tabs', headerPublishMenu);
   headerPublishTabs.removeAttribute('id');
-  const headerPublishClose = $('#rpMoreClose').cloneNode(true);
-  headerPublishClose.removeAttribute('id');
-  headerPublishMenu.append(headerPublishClose);
+  const headerPublishClose = addHeaderMenuClose(headerPublishMenu);
   stage.append(headerPublishMenu);
+  const headerReset = $('#headerReset');
+  const headerResetMenu = el('div', 'mw-menu rp-scope-menu', `
+    <div class="mw-menu__list">
+      <div class="icon-menu__title rp-scope-menu__title" id="headerResetTitle">Сбросить изменения</div>
+      <button class="mw-menu__item" type="button" data-reset="all"><span class="mw-menu__text">Все</span></button>
+      <button class="mw-menu__item" type="button" data-reset="tab"><span class="mw-menu__text">Текущей вкладки</span></button>
+      <button class="mw-menu__item" type="button"><span class="mw-menu__text">Центр уведомлений</span></button>
+    </div>`);
+  headerResetMenu.id = 'headerResetMenu';
+  headerResetMenu.setAttribute('role', 'group');
+  headerResetMenu.setAttribute('aria-labelledby', 'headerResetTitle');
+  headerResetMenu.hidden = true;
+  const headerResetClose = addHeaderMenuClose(headerResetMenu);
+  stage.append(headerResetMenu);
+
+  function addHeaderMenuClose(menu) {
+    const title = $('.rp-scope-menu__title', menu);
+    const row = el('div', 'rp-scope-menu__head');
+    const close = el('button', 'icon-menu__close rp-scope-menu__close',
+      '<img src="assets/img/close-popup.svg" width="28" height="28" alt="">');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Закрыть');
+    title.before(row);
+    row.append(title, close);
+    return close;
+  }
   let publishReturnFocus = rpMore;
   let pendingPublish = null;
   const publishTitle = $('#rpPublishNoticeMsg');
@@ -1229,17 +1253,54 @@
     renderPublishScope(headerPublishTabs);
     headerPublishMenu.hidden = false;
     headerPublish.setAttribute('aria-expanded', 'true');
-    const r = stageRect(headerPublish);
-    const left = r.left + r.width / 2 - headerPublishClose.offsetLeft - headerPublishClose.offsetWidth / 2;
-    const top = r.top + r.height / 2 - headerPublishClose.offsetTop - headerPublishClose.offsetHeight / 2;
-    headerPublishMenu.style.left = `${Math.round(Math.max(0, Math.min(left, stage.clientWidth - headerPublishMenu.offsetWidth)))}px`;
-    headerPublishMenu.style.top = `${Math.round(Math.max(0, Math.min(top, stage.clientHeight - headerPublishMenu.offsetHeight)))}px`;
-    $('.mw-menu__item', headerPublishMenu).focus({ preventScroll: true });
+    positionHeaderMenu(headerPublish, headerPublishMenu, headerPublishClose);
+  });
+
+  function positionHeaderMenu(trigger, menu, close) {
+    const r = stageRect(trigger);
+    const menuRect = stageRect(menu);
+    const closeRect = stageRect(close);
+    const left = r.left + r.width / 2 - (closeRect.left - menuRect.left + closeRect.width / 2);
+    const top = r.top + r.height / 2 - (closeRect.top - menuRect.top + closeRect.height / 2);
+    menu.style.left = `${Math.round(Math.max(0, Math.min(left, stage.clientWidth - menu.offsetWidth)))}px`;
+    menu.style.top = `${Math.round(Math.max(0, Math.min(top, stage.clientHeight - menu.offsetHeight)))}px`;
+    $('.mw-menu__item:not(:disabled)', menu).focus({ preventScroll: true });
+  }
+
+  function closeHeaderReset() {
+    headerResetMenu.hidden = true;
+    headerReset.setAttribute('aria-expanded', 'false');
+  }
+
+  headerReset.addEventListener('click', () => {
+    const wasOpen = !headerResetMenu.hidden;
+    closeHeaderReset();
+    if (wasOpen) return;
+    closeRpMore();
+    closeTabMenus();
+    headerResetMenu.hidden = false;
+    headerReset.setAttribute('aria-expanded', 'true');
+    positionHeaderMenu(headerReset, headerResetMenu, headerResetClose);
+  });
+  headerResetMenu.addEventListener('click', (event) => {
+    const scope = event.target.closest('[data-reset]')?.dataset.reset;
+    if (!scope && !event.target.closest('.rp-scope-menu__close')) return;
+    closeHeaderReset();
+    if (scope) resetHeaderChanges(scope);
+    headerReset.focus();
+  });
+  stage.addEventListener('mousedown', (event) => {
+    if (!event.target.closest('#headerReset, #headerResetMenu')) closeHeaderReset();
+  });
+  stage.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || headerResetMenu.hidden) return;
+    closeHeaderReset();
+    headerReset.focus();
   });
   headerPublishMenu.addEventListener('click', (e) => {
     const scopeItem = e.target.closest('.mw-menu__item');
     if (scopeItem) openPublishNotice(headerPublish, publicationScopeId(scopeItem));
-    else if (e.target.closest('.mw-menu__close')) {
+    else if (e.target.closest('.rp-scope-menu__close')) {
       closeRpMore();
       headerPublish.focus();
     }
@@ -4171,6 +4232,21 @@
     histAt = at;
     restore(hist[at]);
     renderHistory();
+  }
+
+  function resetHeaderChanges(scope) {
+    record();
+    if (scope === 'all') {
+      restore(hist[0]);
+    } else {
+      const current = findTab(activeTab);
+      if (!current) return;
+      const original = JSON.parse(hist[0]).tabs.find((tab) => tab.id === current.id);
+      if (!original) return;
+      tabs = tabs.map((tab) => tab.id === current.id ? original : tab);
+      tabsChanged();
+    }
+    record();
   }
   undoBtn.addEventListener('click', () => goGlobal(-1));
   redoBtn.addEventListener('click', () => goGlobal(1));
