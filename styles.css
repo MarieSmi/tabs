@@ -750,7 +750,6 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .mw-menu.rp-scope-menu { right: 100%; width: 200px; }
 #headerPublishMenu { right: auto; }
 #headerPublish:disabled { opacity: .45; cursor: default; }
-#rpPublish[hidden] { display: none; }
 .mw-menu.rp-upload-menu { right: 100%; width: 240px; }
 .rp-upload-menu__clipboard, .rp-upload-menu__arrow { flex: none; display: grid; place-items: center; height: 32px; color: #656c87; }
 .rp-upload-menu__clipboard { width: 24px; margin-right: 8px; }
@@ -1524,8 +1523,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-input::placeholder, .tw-row__input::placeholder { color: var(--components-input-placeholder-color_inputtext, #8991a999); opacity: 1; }
 .tw-audience { display: flex; align-items: baseline; gap: var(--offset-offset_s, 8px); font-size: 14px; letter-spacing: -.1974px; color: var(--text-label_text-color, #8991a9); }
 .tw-audience[hidden] { display: none; }
-.tw-access .mw-link { display: flex; align-items: center; }
-.tw-access :is(.mw-link, .tw-access__selection)[hidden] { display: none; }
+.tw-access :is(.btn, .tw-access__selection)[hidden] { display: none; }
 .tw-access__selection { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-height: 24px; font-size: 14px; line-height: 20px; letter-spacing: -.1974px; }
 .tw-access__roles { display: contents; }
 .tw-access__role { display: inline-flex; align-items: center; padding-right: 4px; }

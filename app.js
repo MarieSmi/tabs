@@ -1088,7 +1088,6 @@
   const rpMore = $('#rpMore');
   const rpMoreMenu = $('#rpMoreMenu');
   const rpCopyNotice = $('#rpCopyNotice');
-  const rpPublish = $('#rpPublish');
   const rpUploadComputer = $('#rpUploadComputer');
   const rpUploadComputerPanel = $('#rpUploadComputerPanel');
   const rpPublishNotice = $('#rpPublishNotice');
@@ -1122,7 +1121,7 @@
     rpScopeTrigger = trigger;
     if (trigger) {
       const submenu = document.getElementById(trigger.getAttribute('aria-controls'));
-      if (submenu.id === 'rpScopeMenu') renderTabScope(rpScopeTabs, trigger === rpPublish ? unpublishedTabs() : tabs);
+      if (submenu.id === 'rpScopeMenu') renderTabScope(rpScopeTabs, tabs);
       submenu.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       submenu.setAttribute('aria-labelledby', trigger.id);
@@ -1235,16 +1234,11 @@
       return;
     }
     const scopeItem = e.target.closest('#rpScopeMenu button');
-    if (scopeItem && rpScopeTrigger === rpPublish) {
-      openPublishNotice(rpMore, Number(scopeItem.dataset.tabId));
-      return;
-    }
-    const trigger = e.target.closest('#rpDownload, #rpUpload, #rpPublish');
+    const trigger = e.target.closest('#rpDownload, #rpUpload');
     if (scopeItem) {
       rpScopeTrigger?.focus({ preventScroll: true });
     }
     if (e.target.closest('#rpUploadMenu')) return;
-    if (trigger === rpPublish && confirmSingleTab(rpMore)) return;
     setRpScopeTrigger(trigger === rpScopeTrigger ? null : trigger);
   });
   for (const notice of [rpPublishNotice, rpUploadNotice, rpUploadComputerPanel]) {
@@ -1975,12 +1969,28 @@
   }
 
   function canEditTabRoles(tab) {
-    return Boolean(tab && tab.id !== mainTab.id && stage.dataset.scenario !== 'editor-user');
+    return Boolean(tab && stage.dataset.scenario !== 'editor-user');
+  }
+
+  function hasOtherVisibleTab(tab) {
+    return tabs.some((item) => item !== tab && !isTabHidden(item));
+  }
+
+  function canLeaveSharedGroup(tab) {
+    return isTabPrivate(tab) || tabs.some((item) => item !== tab && !isTabPrivate(item));
   }
 
   function canDeleteTab(tab) {
-    return tabs.length > 1 && tab.id !== mainTab.id &&
+    return hasOtherVisibleTab(tab) && canLeaveSharedGroup(tab) &&
       (stage.dataset.scenario !== 'editor-user' || isTabPrivate(tab));
+  }
+
+  function tabsAfterBulkDeletion() {
+    const shared = tabs.find((tab) => !isTabPrivate(tab));
+    const retained = tabs.filter((tab) => tab === shared || !canDeleteTab(tab));
+    if (retained.some((tab) => !isTabHidden(tab))) return retained;
+    const firstVisible = orderedTabs().find((tab) => !isTabHidden(tab));
+    return firstVisible ? tabs.filter((tab) => tab === firstVisible || retained.includes(tab)) : retained;
   }
 
   function hasInheritedTitleChange(tab) {
@@ -2003,12 +2013,16 @@
     return [...tabs.filter((tab) => !isTabPrivate(tab)), ...tabs.filter(isTabPrivate)];
   }
 
+  function canToggleTabVisibility(tab) {
+    return stage.dataset.scenario === 'editor-user' && !isTabPrivate(tab) &&
+      (isTabHidden(tab) || hasOtherVisibleTab(tab));
+  }
+
   function toggleTabVisibility(tab) {
-    if (stage.dataset.scenario !== 'editor-user' || isTabPrivate(tab)) return;
+    if (!canToggleTabVisibility(tab)) return;
     if (isTabHidden(tab)) delete tab.hiddenForUser;
     else {
       const visible = orderedTabs().filter((item) => !isTabHidden(item));
-      if (visible.length <= 1) return;
       if (activeTab === tab.id) activeTab = (visible[visible.indexOf(tab) + 1] ?? visible[0]).id;
       tab.hiddenForUser = true;
     }
@@ -2035,7 +2049,20 @@
     }));
   }
 
+  function ensurePublicTab() {
+    if (stage.dataset.scenario !== 'editor-admin') return;
+    const shared = tabs.filter((tab) => !isTabPrivate(tab));
+    const first = shared[0];
+    if (!first) return;
+
+    if (!shared.some((tab) => !tab.roleGroups?.length)) delete first.roleGroups;
+    if (!shared.some((tab) => !publishedTabs.get(tab.id).tab.roleGroups?.length)) {
+      delete publishedTabs.get(first.id).tab.roleGroups;
+    }
+  }
+
   function renderTabs() {
+    ensurePublicTab();
     setDashResetOpen();
     const ordered = orderedTabs();
     const visible = ordered.filter((tab) => !isTabHidden(tab));
@@ -2050,10 +2077,9 @@
     stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
     const publishCount = unpublishedTabs().length;
     headerPublish.disabled = publishCount === 0;
-    for (const item of [rpPublish, $('#tabDotsPublish')]) {
-      item.hidden = publishCount === 0;
-      $('.rp-more-item__arrow', item).hidden = publishCount <= 1;
-    }
+    const tabDotsPublish = $('#tabDotsPublish');
+    tabDotsPublish.hidden = publishCount === 0;
+    $('.rp-more-item__arrow', tabDotsPublish).hidden = publishCount <= 1;
     for (const personal of [false, true]) {
       const items = visible.filter((tab) => isTabPrivate(tab) === personal);
       if (!items.length) continue;
@@ -2122,14 +2148,14 @@
   }
 
   function canUploadTabs(mode) {
-    const retained = mode === 'replace' ? tabs.filter((tab) => !canDeleteTab(tab)) : tabs;
+    const retained = mode === 'replace' ? tabsAfterBulkDeletion() : tabs;
     return retained.length + demoUploadTabs.length <= maxTabs;
   }
 
   function applyDemoUpload(mode) {
     if (!canUploadTabs(mode)) return;
     const imported = demoUploadTabs.map(({ title, pane }) => makeTab(nextTabId++, title, pane));
-    if (mode === 'replace') tabs = tabs.filter((tab) => !canDeleteTab(tab));
+    if (mode === 'replace') tabs = tabsAfterBulkDeletion();
     tabs.push(...imported);
     if (!findTab(activeTab)) activeTab = imported[0].id;
     stage.classList.add('tabs-added');
@@ -2327,7 +2353,7 @@
   const tabsDelConfirm = $('#tabsDelConfirm');
   function deleteUserTabs() {
     if (tw) closeTabsWin();
-    tabs = tabs.filter((tab) => !canDeleteTab(tab));
+    tabs = tabsAfterBulkDeletion();
     selectTabs(false);
     stage.classList.toggle('tabs-added', tabs.length > 1);
     renderTabs();
@@ -2509,7 +2535,7 @@
 
   function openTabRoles(event) {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab) || tab.audience === 'mine') return;
+    if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab) || tab.audience === 'mine') return;
     closeTabMenus();
     selectedRoles = new Set(tab.roleGroups);
     rolesSearch.value = '';
@@ -2525,9 +2551,10 @@
   twRoleMore.addEventListener('click', openTabRoles);
   twAudience.addEventListener('change', (event) => {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab)) return;
+    if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab)) return;
     if (event.target === twMine) {
       twForRoles.checked = true;
+      if (!canLeaveSharedGroup(tab)) return;
       tabAudienceConfirm.hidden = false;
       tabsWin.inert = true;
       audienceCancel.focus();
@@ -2542,8 +2569,8 @@
   }
   function answerAudienceConfirm(confirmed) {
     closeAudienceConfirm();
-    if (confirmed) {
-      const tab = tabForRoleEditing();
+    const tab = tabForRoleEditing();
+    if (confirmed && canEditTabRoles(tab) && canLeaveSharedGroup(tab)) {
       tab.audience = 'mine';
       if (publishedTabs.has(tab.id)) tab.publicationWithdrawn = true;
       tabsChanged();
@@ -2580,7 +2607,7 @@
   });
   function applyTabRoles() {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab)) {
+    if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab)) {
       closeTabRoles();
       return;
     }
@@ -2699,11 +2726,14 @@
       const showAudience = canEditTabRoles(tab);
       const audience = tab?.audience ?? 'roles';
       twAudience.hidden = !showAudience;
+      const publicOnly = showAudience && !canLeaveSharedGroup(tab);
+      $('.tumbler', twAudience).classList.toggle('is-readonly', publicOnly);
+      twMine.disabled = twForRoles.disabled = publicOnly;
       for (const option of twAudience.querySelectorAll('input')) option.checked = option.value === audience;
       const showRoles = showAudience && audience === 'roles';
       twAccess.closest('.tw-access').hidden = !showRoles;
       const roles = showRoles ? tab.roleGroups ?? [] : [];
-      twAccess.disabled = !showRoles;
+      twAccess.disabled = !showRoles || publicOnly;
       twAccess.hidden = roles.length > 0;
       twRoleSelection.hidden = roles.length === 0;
       twRoleCount.textContent = `(${roles.length})`;
@@ -2715,7 +2745,7 @@
         remove.type = 'button';
         remove.setAttribute('aria-label', `Убрать роль «${name}»`);
         remove.addEventListener('click', () => {
-          if (!canEditTabRoles(tab)) return;
+          if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab)) return;
           tab.roleGroups = roles.filter((role) => role !== index);
           if (!tab.roleGroups.length) delete tab.roleGroups;
           tabsChanged();
@@ -2737,7 +2767,12 @@
         row.classList.toggle('is-off', isTabHidden(t));
         const text = el('span', 'tw-row__text tabs__caption');
         text.textContent = t.title;
+        const hidden = isTabHidden(t);
+        const visibilityButton = canToggleTabVisibility(t)
+          ? `<button class="tw-row__cmd" type="button" data-cmd="visibility" aria-label="${hidden ? 'Показать' : 'Скрыть'}" title="${hidden ? 'Показать' : 'Скрыть'}"><span class="ico24" aria-hidden="true">${hidden ? '&#xE619;' : '&#xE651;'}</span></button>`
+          : '';
         const cmds = el('span', 'tw-row__cmds',
+          visibilityButton +
           (canDeleteTab(t) ? '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         row.append(text);
@@ -2832,6 +2867,14 @@
       deleteTabRow(tab);
       return;
     }
+    if (button.dataset.cmd === 'visibility') {
+      closeTabMenus();
+      toggleTabVisibility(tab);
+      if (e.detail === 0) {
+        $(`[data-id="${tab.id}"] [data-cmd="visibility"]`, twList)?.focus();
+      }
+      return;
+    }
     const wasOpen = tabRowTrigger === button;
     closeTabMenus();
     if (wasOpen) return;
@@ -2842,8 +2885,7 @@
     $('[data-act="copy"]', tabRowMenu).hidden = tabs.length >= maxTabs;
     const visibility = $('[data-act="visibility"]', tabRowMenu);
     const hidden = isTabHidden(tab);
-    visibility.hidden = stage.dataset.scenario !== 'editor-user' || isTabPrivate(tab) ||
-      (!hidden && tabs.filter((item) => !isTabHidden(item)).length <= 1);
+    visibility.hidden = !canToggleTabVisibility(tab);
     $('.ico24', visibility).textContent = hidden ? '\uE619' : '\uE651';
     $('.icon-menu__text', visibility).textContent = hidden ? 'Показать' : 'Скрыть';
     $('[data-act="delete"]', tabRowMenu).hidden = !canDeleteTab(tab);
