@@ -1103,7 +1103,10 @@
   headerPublishMenu.append(headerPublishClose);
   stage.append(headerPublishMenu);
   let publishReturnFocus = rpMore;
-  let pendingPublishTabs = [];
+  let pendingPublish = null;
+  const publishTitle = $('#rpPublishNoticeMsg');
+  const publishDetails = $('#rpPublishNoticeDetails');
+  const defaultPublishDetails = publishDetails.textContent;
   const rpUploadNotice = $('#rpUploadNotice');
   function openRpUploadNotice() {
     for (const button of rpUploadNotice.querySelectorAll('[data-upload-mode]')) {
@@ -1149,51 +1152,92 @@
     return stage.dataset.scenario === 'editor-admin' ? tabs.filter(hasUnpublishedTabChanges) : [];
   }
 
-  function publishTabs(selected) {
+  function draftSharedIds() {
+    return tabs.filter((tab) => !isTabPrivate(tab)).map((tab) => tab.id);
+  }
+
+  function hasStructureChanges() {
+    return stage.dataset.scenario === 'editor-admin' &&
+      JSON.stringify(draftSharedIds()) !== JSON.stringify(publishedSharedIds);
+  }
+
+  function planPublication(id) {
+    const structure = (!id || id === 'structure') && hasStructureChanges();
+    const selected = id === 'structure' ? [] : unpublishedTabs().filter((tab) => !id || tab.id === id);
     const promoted = selected.filter(isTabPrivate);
+    const promotedIds = promoted.map((tab) => tab.id);
+    const retainedIds = (structure ? draftSharedIds() : publishedSharedIds)
+      .filter((tabId) => !promotedIds.includes(tabId));
+    const ids = [...retainedIds, ...promotedIds];
+    const availableToAll = ids.some((tabId) => {
+      const tab = selected.find((item) => item.id === tabId) ?? publishedTabs.get(tabId)?.tab;
+      return tab && !tab.roleGroups?.length;
+    });
+    return { selected, promoted, ids, structure, availableToAll };
+  }
+
+  function publishTabs({ selected, promoted, ids }) {
     for (const tab of selected) {
       delete tab.audience;
       delete tab.publicationWithdrawn;
       publishedTabs.set(tab.id, tabPublication(tab));
     }
+    for (const id of publishedSharedIds) {
+      if (!ids.includes(id) && !tabs.some((tab) => tab.id === id)) publishedDeletedTabIds.add(id);
+    }
+    for (const id of ids) publishedDeletedTabIds.delete(id);
+    publishedSharedIds = ids;
     tabs = [...tabs.filter((tab) => !promoted.includes(tab)), ...promoted];
     tabsChanged();
   }
 
-  function confirmSingleTab(trigger) {
-    const selected = unpublishedTabs();
-    if (selected.length !== 1) return false;
+  function publicationScopeCount() {
+    return unpublishedTabs().length + Number(hasStructureChanges());
+  }
+
+  function confirmSinglePublication(trigger) {
+    if (publicationScopeCount() !== 1) return false;
     closeTabMenus();
     openPublishNotice(trigger);
     return true;
   }
 
   function openPublishNotice(trigger, id) {
-    pendingPublishTabs = unpublishedTabs().filter((tab) => !id || tab.id === id);
-    if (!pendingPublishTabs.length) return;
+    const plan = planPublication(id);
+    if (!plan.selected.length && !plan.structure) return;
+    pendingPublish = plan;
     closeRpMore();
     publishReturnFocus = trigger;
+    publishTitle.textContent = plan.structure && !plan.selected.length
+      ? 'Опубликовать изменения структуры?'
+      : 'Опубликовать дашборд?';
+    publishDetails.textContent = !plan.availableToAll
+      ? 'В аккаунте должна остаться вкладка, доступная всем. Сначала опубликуйте настройки доступа такой вкладки.'
+      : plan.structure
+        ? 'Новый состав и порядок общих вкладок будут применены ко всем пользователям. Личные вкладки останутся без изменений.'
+        : defaultPublishDetails;
+    rpPublishNoticeButton.disabled = !plan.availableToAll;
     rpPublishNotice.hidden = false;
-    rpPublishNoticeButton.focus();
+    $('button:not(:disabled)', rpPublishNotice).focus();
   }
   headerPublish.addEventListener('click', () => {
     const wasOpen = !headerPublishMenu.hidden;
     closeOtherWindows();
     closeTabMenus();
-    if (wasOpen || confirmSingleTab(headerPublish)) return;
-    renderTabScope(headerPublishTabs, unpublishedTabs());
+    if (wasOpen || confirmSinglePublication(headerPublish)) return;
+    renderPublishScope(headerPublishTabs);
     headerPublishMenu.hidden = false;
     headerPublish.setAttribute('aria-expanded', 'true');
     const r = stageRect(headerPublish);
     const left = r.left + r.width / 2 - headerPublishClose.offsetLeft - headerPublishClose.offsetWidth / 2;
     const top = r.top + r.height / 2 - headerPublishClose.offsetTop - headerPublishClose.offsetHeight / 2;
-    headerPublishMenu.style.left = `${Math.round(left)}px`;
-    headerPublishMenu.style.top = `${Math.round(top)}px`;
+    headerPublishMenu.style.left = `${Math.round(Math.max(0, Math.min(left, stage.clientWidth - headerPublishMenu.offsetWidth)))}px`;
+    headerPublishMenu.style.top = `${Math.round(Math.max(0, Math.min(top, stage.clientHeight - headerPublishMenu.offsetHeight)))}px`;
     $('.mw-menu__item', headerPublishMenu).focus({ preventScroll: true });
   });
   headerPublishMenu.addEventListener('click', (e) => {
     const scopeItem = e.target.closest('.mw-menu__item');
-    if (scopeItem) openPublishNotice(headerPublish, Number(scopeItem.dataset.tabId));
+    if (scopeItem) openPublishNotice(headerPublish, publicationScopeId(scopeItem));
     else if (e.target.closest('.mw-menu__close')) {
       closeRpMore();
       headerPublish.focus();
@@ -1250,8 +1294,8 @@
       if (!button) return;
       notice.hidden = true;
       if (notice === rpPublishNotice) {
-        if (button === first && pendingPublishTabs.length) publishTabs(pendingPublishTabs);
-        pendingPublishTabs = [];
+        if (button === first && pendingPublish?.availableToAll) publishTabs(pendingPublish);
+        pendingPublish = null;
       }
       const uploadMode = button.dataset.uploadMode;
       if (uploadMode) applyDemoUpload(uploadMode);
@@ -1852,6 +1896,8 @@
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
+  let publishedSharedIds = tabs.map((tab) => tab.id);
+  const publishedDeletedTabIds = new Set();
   let savedAdminTabs = structuredClone(tabs);
   function saveAdminTabs() {
     if (stage.dataset.scenario === 'editor-admin') savedAdminTabs = structuredClone(tabs);
@@ -2049,6 +2095,29 @@
     }));
   }
 
+  function renderPublishScope(container) {
+    const items = unpublishedTabs();
+    renderTabScope(container, items);
+    const caption = container.previousElementSibling;
+    caption.textContent = 'Вкладки';
+    caption.hidden = items.length === 0;
+    const structure = $('.rp-scope-menu__structure', container.parentElement);
+    structure.hidden = !hasStructureChanges();
+  }
+
+  function publicationScopeId(item) {
+    if (item.dataset.structure) return 'structure';
+    if (item.dataset.tabId) return Number(item.dataset.tabId);
+  }
+
+  function renderDownloadScope(container, items) {
+    const caption = container.previousElementSibling;
+    caption.textContent = 'Вкладку';
+    caption.hidden = false;
+    $('.rp-scope-menu__structure', container.parentElement).hidden = true;
+    renderTabScope(container, items);
+  }
+
   function ensurePublicTab() {
     if (stage.dataset.scenario !== 'editor-admin') return;
     const shared = tabs.filter((tab) => !isTabPrivate(tab));
@@ -2056,9 +2125,6 @@
     if (!first) return;
 
     if (!shared.some((tab) => !tab.roleGroups?.length)) delete first.roleGroups;
-    if (!shared.some((tab) => !publishedTabs.get(tab.id).tab.roleGroups?.length)) {
-      delete publishedTabs.get(first.id).tab.roleGroups;
-    }
   }
 
   function renderTabs() {
@@ -2075,11 +2141,11 @@
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
     stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
-    const publishCount = unpublishedTabs().length;
+    const publishCount = publicationScopeCount();
     headerPublish.disabled = publishCount === 0;
     const tabDotsPublish = $('#tabDotsPublish');
     tabDotsPublish.hidden = publishCount === 0;
-    $('.rp-more-item__arrow', tabDotsPublish).hidden = publishCount <= 1;
+    $('.rp-more-item__arrow', tabDotsPublish).hidden = publishCount < 2;
     for (const personal of [false, true]) {
       const items = visible.filter((tab) => isTabPrivate(tab) === personal);
       if (!items.length) continue;
@@ -2408,7 +2474,7 @@
       const trigger = tabDotsScopeTrigger;
       if (trigger.dataset.act === 'publish') {
         closeTabMenus();
-        openPublishNotice($('#tabsDots'), Number(scopeItem.dataset.tabId));
+        openPublishNotice($('#tabsDots'), publicationScopeId(scopeItem));
       } else {
         closeTabDotsScope();
         trigger.focus();
@@ -2424,8 +2490,9 @@
       const wasOpen = tabDotsScopeTrigger === trigger;
       closeTabDotsScope();
       if (wasOpen) return;
-      if (act === 'publish' && confirmSingleTab($('#tabsDots'))) return;
-      renderTabScope(tabDotsScopeTabs, act === 'publish' ? unpublishedTabs() : tabs);
+      if (act === 'publish' && confirmSinglePublication($('#tabsDots'))) return;
+      if (act === 'publish') renderPublishScope(tabDotsScopeTabs);
+      else renderDownloadScope(tabDotsScopeTabs, tabs);
       tabDotsScopeTrigger = trigger;
       trigger.setAttribute('aria-expanded', 'true');
       tabDotsScope.setAttribute('aria-labelledby', trigger.id);
@@ -2435,7 +2502,8 @@
       tabDotsScope.style.maxWidth = `${Math.floor(Math.max(menu.left, spaceOnRight))}px`;
       tabDotsScope.classList.toggle('is-right', spaceOnRight >= tabDotsScope.offsetWidth);
       const firstItem = tabDotsScope.querySelector('button');
-      tabDotsScope.style.top = `${trigger.offsetTop - firstItem.offsetTop}px`;
+      const top = trigger.offsetTop - firstItem.offsetTop;
+      tabDotsScope.style.top = `${Math.max(-menu.top, Math.min(top, stage.clientHeight - menu.top - tabDotsScope.offsetHeight))}px`;
       if (act === 'publish') firstItem.focus({ preventScroll: true });
     }
   });
@@ -3956,11 +4024,7 @@
     if (next !== 'editor-user' || !adminSettings) return null;
 
     const admin = JSON.parse(adminSettings);
-    admin.tabs = admin.tabs.flatMap(({ id, audience, publicationWithdrawn }) => {
-      if (audience === 'mine' || publicationWithdrawn) return [];
-      const published = publishedTabs.get(id);
-      return published ? [published.tab] : [];
-    });
+    admin.tabs = publishedSharedIds.map((id) => publishedTabs.get(id).tab);
     const user = personalSettings && personalBase
       ? inheritSettings(admin, JSON.parse(personalBase), JSON.parse(personalSettings))
       : admin;
@@ -4014,8 +4078,16 @@
       layoutChanged: Boolean(before.layoutChanged) === Boolean(after.layoutChanged) ? tab.layoutChanged : after.layoutChanged,
       hiddenForUser: after.hiddenForUser,
     }));
+    const baseTabsById = new Map(baseTabs.map((tab) => [tab.id, tab]));
+    for (const tab of personalTabs) {
+      const before = baseTabsById.get(tab.id);
+      if (!before || !publishedDeletedTabIds.has(tab.id)) continue;
+      if (before.title === tab.title && Boolean(before.layoutChanged) === Boolean(tab.layoutChanged)) continue;
+      const { id, inheritedTitle, roleGroups, hiddenForUser, ...copy } = tab;
+      user.tabs.push({ ...copy, id: nextTabId++, audience: 'mine' });
+    }
     if (!admin.tabsAdded && personal.tabsAdded && user.tabs.length > 1 &&
-        personalTabs.some((tab) => !baseTabs.some(({ id }) => id === tab.id))) user.tabsAdded = true;
+        user.tabs.some((tab) => tab.audience === 'mine')) user.tabsAdded = true;
     user.sections = inheritList(adminSections, baseSections, personalSections, applyOverrides);
     return user;
   }

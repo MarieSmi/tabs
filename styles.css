@@ -748,7 +748,7 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-more-item__arrow .ico { color: #656c87; padding-bottom: 1px; }
 .rp-more-item__arrow[hidden] { display: none; }
 .mw-menu.rp-scope-menu { right: 100%; width: 200px; }
-#headerPublishMenu { right: auto; }
+#headerPublishMenu { right: auto; width: max-content; min-width: 200px; max-width: 320px; }
 #headerPublish:disabled { opacity: .45; cursor: default; }
 .mw-menu.rp-upload-menu { right: 100%; width: 240px; }
 .rp-upload-menu__clipboard, .rp-upload-menu__arrow { flex: none; display: grid; place-items: center; height: 32px; color: #656c87; }
@@ -757,6 +757,11 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-upload-menu__clipboard .ico, .rp-upload-menu__arrow .ico { color: inherit; }
 .rp-scope-menu .mw-menu__list { gap: 0; }
 .rp-scope-menu .mw-menu__item { padding-inline: 12px 16px; }
+.rp-scope-menu :is(.mw-menu__item, .rp-scope-menu__caption)[hidden] { display: none; }
+:is(#headerPublishMenu, #tabDotsScope) .mw-menu__text {
+  display: block; flex: 1 1 auto; padding-block: 6px; line-height: 20px;
+  white-space: normal; overflow-wrap: anywhere;
+}
 .rp-scope-menu__caption {
   display: flex; align-items: center; gap: 4px; min-height: 28px;
   padding: 6px 16px 2px 12px; color: var(--text-label_text-color, #8991a9); font-size: 12px; letter-spacing: -.1692px;
@@ -1423,6 +1428,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 /* наведение — только рамка темнее (Figma 17890:1124, 17890:184) */
 .confirm__btn:hover { border-color: #0065b8; }                 /* border/secondary_hover_border-color */
 .confirm__btn--primary:hover { border-color: #f55714; }        /* border/primary_hover_border-color */
+.confirm__btn--primary:disabled { border-color: var(--border-pale_border-color, #eee); color: var(--text-unaccented_text-color, #999); cursor: default; }
 
 /* ---------- Выбор иконки раздела (Figma 44fX18O5Huk4hmoaANMNIC 10506:57779, без выбора цвета) ---------- */
 .sme-icon { cursor: pointer; transition: background-color .12s; }
@@ -1618,7 +1624,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 :is(#tabDotsDownload, #tabDotsPublish)[aria-expanded="true"] { background: var(--menu-item-hover); }
 :is(#tabDotsDownload, #tabDotsPublish) .rp-more-item__arrow { margin-left: auto; }
 #tabDotsScope { width: max-content; }
-#tabDotsScope .mw-menu__text { display: block; line-height: 31px; }
 #tabDotsScope.is-right { left: 100%; right: auto; }
 
 /* ---------- Тултип ---------- */

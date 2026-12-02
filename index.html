@@ -35,7 +35,7 @@
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
             <span class="btn btn--ghost btn--style-label btn--icon ch-cmd" role="img" aria-label="Сбросить"><span class="btn__icon" aria-hidden="true">&#xE629;</span></span>
-            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" data-tip="Опубликовать" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
             <div class="ch-zoom">
               <span class="ch-zoom__sep"></span>
               <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Уменьшить"><span class="btn__icon">&#xE6EA;</span></button>
@@ -585,6 +585,7 @@
         <div class="mw-menu rp-scope-menu" id="rpScopeMenu" role="group" hidden>
           <div class="mw-menu__list">
             <button class="mw-menu__item" type="button"><span class="mw-menu__text">Все</span></button>
+            <button class="mw-menu__item rp-scope-menu__structure" type="button" data-structure="true" hidden><span class="mw-menu__text">Изменения структуры</span></button>
             <div class="rp-scope-menu__caption">Вкладку</div>
             <div class="rp-scope-menu__tabs" id="rpScopeTabs"></div>
           </div>
