@@ -139,6 +139,12 @@
   // Рамка демо — модуль demo-frame (github.com/MarieSmi/ui-kit): шапка, сцена 1600×900 и вспомогательная панель
   // справа масштабируются как одно целое. Выбранный сценарий — в data-scenario у сцены, подсценарий вилки — в data-variant.
   let scale = 1;
+  const appearanceScenarios = [
+    { id: 'common-appearance', title: 'Общее окно оформления' },
+    { id: 'simple-settings', title: 'Простая настройка', mode: 'grouped' },
+  ];
+  let appearanceDemo;
+  let suspendedStageContent = [];
   const frame = window.DemoFrame?.mount({
     stage,
     head: {
@@ -153,6 +159,9 @@
     scenarios: [
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
+    ],
+    bottomScenarios: [
+      { group: 'Вспомогательные сценарии', items: appearanceScenarios },
     ],
     // сценарии «Аккордеон» и «Подменю» — в отдельном прототипе github.com/MarieSmi/accordion-setup;
     // сценарии «Добавление вкладки» (tab-toolbar, tab-dash-head) убраны с панели, код остался
@@ -170,8 +179,35 @@
     ],
     value: { scenario: stage.dataset.scenario },
     onScale: (s) => { scale = s; },
-    onChange: changeScenario,
+    onChange: selectDemoScenario,
   });
+
+  function selectDemoScenario(selection) {
+    const appearanceScenario = appearanceScenarios.find(({ id }) => id === selection.scenario);
+    if (appearanceScenario) {
+      if (!appearanceDemo) {
+        suspendedStageContent = Array.from(stage.children).filter((child) => !child.inert);
+        suspendedStageContent.forEach((child) => { child.inert = true; });
+        appearanceDemo = document.createElement('iframe');
+        appearanceDemo.className = 'appearance-demo';
+        stage.append(appearanceDemo);
+      }
+      const source = new URL('scenarios/common-appearance/index.html', document.baseURI);
+      if (appearanceScenario.mode) source.searchParams.set('mode', appearanceScenario.mode);
+      appearanceDemo.title = appearanceScenario.title;
+      if (appearanceDemo.src !== source.href) appearanceDemo.src = source.href;
+      return;
+    }
+
+    if (appearanceDemo) {
+      appearanceDemo.remove();
+      appearanceDemo = null;
+      suspendedStageContent.forEach((child) => { child.inert = false; });
+      suspendedStageContent = [];
+      if (selection.scenario === stage.dataset.scenario) return;
+    }
+    changeScenario(selection);
+  }
 
   function changeScenario({ scenario, variant }) {
     setMobile(false); // каждый сценарий начинается с десктопа

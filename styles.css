@@ -116,6 +116,15 @@ ul { list-style: none; margin: 0; padding: 0; }
   transform-origin: 0 0;
 }
 
+.appearance-demo {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* ---------- Шапка конструктора: из проекта popups ---------- */
 .ch { position: absolute; left: 0; top: 0; width: 1600px; height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .ch-title { visibility: hidden; min-width: 0; padding-left: 20px; font-size: 16px; letter-spacing: -.2256px; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* название скрыто, колонка держит центр шапки */
