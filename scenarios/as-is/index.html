@@ -16,6 +16,25 @@
     .toolbar { clip-path: inset(64px 550px 460px 114px round 17px); }
     .widget { clip-path: inset(108px 415px 420px 114px); }
     .settings { clip-path: inset(106px 59px 49px 589px round 12px); }
+    .screenshot-button {
+      position: absolute;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .style-trigger { left: 486px; top: 314px; width: 325px; height: 33px; }
+    .style-window {
+      position: absolute;
+      z-index: 1;
+      left: 529px;
+      top: 315px;
+      width: 296px;
+      height: 288px;
+      filter: drop-shadow(0 4px 12px #0003);
+    }
+    .reference .style-window img { inset: 0; width: 100%; height: 100%; }
+    .style-close { right: 0; top: 8px; width: 28px; height: 28px; border-radius: 50%; }
     .reference--tabs { height: 282px; }
     .reference--tabs img { left: -95px; top: -46px; width: 917px; height: 373px; }
     .reference--tabs .toolbar { clip-path: inset(46px 694px 288px 95px round 17px); }
@@ -24,15 +43,37 @@
   </style>
 </head>
 <body>
-  <div class="reference" role="img" aria-label="Виджет навигации с плавающим тулбаром и открытым окном настроек «Навигация»">
+  <div class="reference" role="group" aria-label="Виджет навигации с плавающим тулбаром и открытым окном настроек «Навигация»">
     <img class="toolbar" src="reference.png" alt="">
     <img class="widget" src="reference.png" alt="">
     <img class="settings" src="reference.png" alt="">
+    <button class="screenshot-button style-trigger" type="button" aria-label="Стиль" aria-expanded="false" aria-controls="style-window"></button>
+    <div class="style-window" id="style-window" hidden>
+      <img src="style-window.png" alt="Варианты стиля навигации. Кнопка или ссылка.">
+      <button class="screenshot-button style-close" type="button" aria-label="Закрыть окно стиля"></button>
+    </div>
   </div>
   <div class="reference reference--tabs" role="img" aria-label="Виджет «Вкладки» с плавающим тулбаром и открытым окном настроек">
     <img class="toolbar" src="tabs.png" alt="">
     <img class="widget" src="tabs.png" alt="">
     <img class="settings" src="tabs.png" alt="">
   </div>
+  <script>
+    const styleTrigger = document.querySelector('.style-trigger');
+    const styleWindow = document.querySelector('#style-window');
+    const styleClose = document.querySelector('.style-close');
+
+    function setStyleWindowOpen(open) {
+      styleWindow.hidden = !open;
+      styleTrigger.setAttribute('aria-expanded', String(open));
+      (open ? styleClose : styleTrigger).focus();
+    }
+
+    styleTrigger.addEventListener('click', () => setStyleWindowOpen(styleWindow.hidden));
+    styleClose.addEventListener('click', () => setStyleWindowOpen(false));
+    styleWindow.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setStyleWindowOpen(false);
+    });
+  </script>
 </body>
 </html>
