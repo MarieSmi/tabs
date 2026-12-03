@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как сейчас</title>
+  <style>
+    body { margin: 0; background: white; }
+    .reference {
+      position: relative;
+      width: 825px;
+      height: 451px;
+      margin: 40px auto 0;
+    }
+    .reference img { position: absolute; left: -114px; top: -64px; width: 998px; height: 564px; }
+    .toolbar { clip-path: inset(64px 550px 460px 114px round 17px); }
+    .widget { clip-path: inset(108px 415px 420px 114px); }
+    .settings { clip-path: inset(106px 59px 49px 589px round 12px); }
+    .reference--tabs { height: 282px; }
+    .reference--tabs img { left: -95px; top: -46px; width: 917px; height: 373px; }
+    .reference--tabs .toolbar { clip-path: inset(46px 694px 288px 95px round 17px); }
+    .reference--tabs .widget { clip-path: inset(93px 456px 181px 95px); }
+    .reference--tabs .settings { clip-path: inset(87px 100px 46px 467px round 12px); }
+  </style>
+</head>
+<body>
+  <div class="reference" role="img" aria-label="Виджет навигации с плавающим тулбаром и открытым окном настроек «Навигация»">
+    <img class="toolbar" src="reference.png" alt="">
+    <img class="widget" src="reference.png" alt="">
+    <img class="settings" src="reference.png" alt="">
+  </div>
+  <div class="reference reference--tabs" role="img" aria-label="Виджет «Вкладки» с плавающим тулбаром и открытым окном настроек">
+    <img class="toolbar" src="tabs.png" alt="">
+    <img class="widget" src="tabs.png" alt="">
+    <img class="settings" src="tabs.png" alt="">
+  </div>
+</body>
+</html>

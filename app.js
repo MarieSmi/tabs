@@ -139,9 +139,10 @@
   // Рамка демо — модуль demo-frame (github.com/MarieSmi/ui-kit): шапка, сцена 1600×900 и вспомогательная панель
   // справа масштабируются как одно целое. Выбранный сценарий — в data-scenario у сцены, подсценарий вилки — в data-variant.
   let scale = 1;
+  const asIsScenario = { id: 'as-is', title: 'Как сейчас', path: 'scenarios/as-is/index.html' };
   const appearanceScenarios = [
-    { id: 'common-appearance', title: 'Общее окно оформления' },
     { id: 'simple-settings', title: 'Простая настройка', mode: 'grouped' },
+    { id: 'advanced-settings-v1', title: 'Расширенная настройка v1', mode: 'advanced' },
   ];
   let appearanceDemo;
   let suspendedStageContent = [];
@@ -159,6 +160,7 @@
     scenarios: [
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
+      { group: '', items: [asIsScenario] },
     ],
     bottomScenarios: [
       { group: 'Вспомогательные сценарии', items: appearanceScenarios },
@@ -183,7 +185,9 @@
   });
 
   function selectDemoScenario(selection) {
-    const appearanceScenario = appearanceScenarios.find(({ id }) => id === selection.scenario);
+    const appearanceScenario = selection.scenario === asIsScenario.id
+      ? asIsScenario
+      : appearanceScenarios.find(({ id }) => id === selection.scenario);
     if (appearanceScenario) {
       if (!appearanceDemo) {
         suspendedStageContent = Array.from(stage.children).filter((child) => !child.inert);
@@ -192,7 +196,7 @@
         appearanceDemo.className = 'appearance-demo';
         stage.append(appearanceDemo);
       }
-      const source = new URL('scenarios/common-appearance/index.html', document.baseURI);
+      const source = new URL(appearanceScenario.path ?? 'scenarios/common-appearance/index.html', document.baseURI);
       if (appearanceScenario.mode) source.searchParams.set('mode', appearanceScenario.mode);
       appearanceDemo.title = appearanceScenario.title;
       if (appearanceDemo.src !== source.href) appearanceDemo.src = source.href;
@@ -798,6 +802,7 @@
   // Одновременно открыто одно окно или меню конструктора: «Меню», «Логотип», окна правой панели, «Вкладки», «Язык» или «⋮» правого тулбара.
   // Каждое окно перед открытием закрывает остальные (своё закрывать не нужно — его закрывающая функция ничего не сломает).
   function closeOtherWindows() {
+    closeTabsColor();
     setWindow(null);
     closeRp();
     closeRpMore();
@@ -1993,6 +1998,10 @@
   ];
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
+  let tabsDisplay = 'name';
+  let tabsStyle = 'primary';
+  let tabsLarge = false;
+  const tabDisplayIcons = ['\uE91B', '\uE632', '\uE735', '\uE66A', '\uE637', '\uE9D9', '\uE9E2'];
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
   let publishedSharedIds = tabs.map((tab) => tab.id);
   const publishedDeletedTabIds = new Set();
@@ -2244,6 +2253,8 @@
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
+    tabsW.classList.toggle('tabs--style-default', tabsStyle === 'default');
+    tabsList.classList.toggle('tabs--size-4xl', tabsLarge);
     stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
     const publishCount = publicationScopeCount();
     headerPublish.disabled = publishCount === 0;
@@ -2254,11 +2265,8 @@
       const items = visible.filter((tab) => isTabPrivate(tab) === personal);
       if (!items.length) continue;
       const group = el('div', 'pg-tabs__group');
-      const icon = el('span', 'ico pg-tabs__group-icon', personal ? '&#xE632;' : '&#xE66A;');
-      icon.title = personal ? 'Мои страницы' : 'Общие страницы';
-      icon.setAttribute('role', 'img');
-      icon.setAttribute('aria-label', icon.title);
-      group.append(icon);
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', personal ? 'Мои страницы' : 'Общие страницы');
       tabsList.append(group);
       for (const t of items) {
         const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
@@ -2268,6 +2276,17 @@
         text.textContent = t.title;
         text.dataset.text = t.title;
         tab.append(text);
+        text.hidden = tabsDisplay === 'icon';
+        if (tabsDisplay !== 'name') {
+          const icon = el('span', 'tabs__icon');
+          icon.textContent = tabDisplayIcons[(t.id - 1) % tabDisplayIcons.length];
+          icon.setAttribute('aria-hidden', 'true');
+          tab.append(icon);
+        }
+        if (text.hidden) {
+          tab.title = t.title;
+          tab.setAttribute('aria-label', t.title);
+        }
         const adminTab = scenario === 'editor-admin';
         const titleChanged = hasInheritedTitleChange(t);
         const layoutChanged = scenario === 'editor-user' && Boolean(t.layoutChanged) !== inheritedDashLayout(t);
@@ -2385,7 +2404,10 @@
   // ----- выделение виджета -----
   function selectTabs(on) {
     tabsW.classList.toggle('is-selected', on);
-    if (!on) closeTabMenus();
+    if (!on) {
+      closeTabsColor();
+      closeTabMenus();
+    }
   }
 
   tabsW.addEventListener('mousedown', (e) => {
@@ -2404,7 +2426,7 @@
 
   // Клик мимо виджета, его меню и окна снимает выделение; пока открыто окно «Вкладки», виджет остаётся выделенным.
   stage.addEventListener('mousedown', (e) => {
-    if (tw || e.target.closest('#tabsWidget, #tabAddMenu, #tabDotsMenu, #tabsWin, #smeConfirm, #tabsDelConfirm')) return;
+    if (tw || e.target.closest('#tabsWidget, #socialColor, #tabAddMenu, #tabDotsMenu, #tabsWin, #smeConfirm, #tabsDelConfirm')) return;
     selectTabs(false);
   });
 
@@ -2506,12 +2528,14 @@
     closeTabDotsScope();
     tabAddMenu.hidden = true;
     tabDotsMenu.hidden = true;
-    for (const b of document.querySelectorAll('#tabsBar .is-selected:not(#tabsGear)')) b.classList.remove('is-selected');
+    $('#tabsDots').classList.remove('is-selected');
+    $('#tabsPlus').classList.remove('is-selected');
     for (const b of document.querySelectorAll('.tw-plus.is-active, .inf-plus.is-active, .pg-link.is-active, .pg-chip.is-active')) b.classList.remove('is-active');
   }
   const tabMenuOpen = () => !tabAddMenu.hidden || !tabDotsMenu.hidden || !tabRowMenu.hidden;
 
   $('#tabsPlus').addEventListener('click', (e) => (tabAddMenu.hidden ? openAddMenu(e.currentTarget) : closeTabMenus()));
+  $('#tabsItems').addEventListener('click', (e) => { closeTabMenus(); openTabsWin(e.currentTarget); });
   $('#tabsDots').addEventListener('click', (e) => (tabDotsMenu.hidden ? openDotsMenu(e.currentTarget) : closeTabMenus()));
   tabsW.addEventListener('contextmenu', (e) => {
     if (e.target.closest('.is-editing')) return;
@@ -2519,6 +2543,117 @@
     openDotsMenu($('#tabsDots'), e);
   });
   $('#tabsGear').addEventListener('click', () => { closeTabMenus(); openTabsWin(); });
+
+  const tabsColor = $('#socialColor');
+  const tabsColorToggle = $('#tabsColorToggle');
+  const tabsColorHex = $('#socialColorHex');
+  const tabsColorOpacity = tabsColor.querySelector('[name=opacity]');
+  const tabsColorNative = tabsColor.querySelector('[name=nativeColor]');
+  tabsColorHex.required = true;
+  tabsColorHex.pattern = '#[0-9a-fA-F]{6}';
+  const tabsColorProperty = $('#tabsColorProperty');
+  let tabsColors = {};
+  let tabsColorTrigger = null;
+
+  function defaultTabsColor() {
+    const token = tabsStyle === 'default' ? '--extra-item_selected_color' : '--accent2';
+    const hex = getComputedStyle(tabsW).getPropertyValue(token).trim();
+    return { hex: hex || (tabsStyle === 'default' ? '#05121e' : '#cc3d00'), opacity: '100' };
+  }
+
+  function syncTabsColor() {
+    const { hex, opacity } = tabsColors[tabsStyle] ?? defaultTabsColor();
+    const alpha = Math.round(Number(opacity) * 255 / 100).toString(16).padStart(2, '0');
+    stage.style.setProperty('--tabs-accent', hex + alpha);
+  }
+
+  function closeTabsColor(restoreFocus = false) {
+    if (tabsColor.hidden) return;
+    tabsColor.hidden = true;
+    const trigger = tabsColorTrigger;
+    tabsColorTrigger = null;
+    trigger.classList.remove('is-selected');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+  }
+
+  function updateTabsColorPreview() {
+    if (!tabsColorHex.validity.valid || !tabsColorOpacity.validity.valid) return;
+    const alpha = Math.round(Number(tabsColorOpacity.value) * 255 / 100).toString(16).padStart(2, '0');
+    tabsColor.style.setProperty('--social-color-preview', tabsColorHex.value + alpha);
+  }
+
+  function setTabsColorFields({ hex, opacity }) {
+    tabsColorHex.value = hex.toUpperCase();
+    tabsColorOpacity.value = opacity;
+    updateTabsColorPreview();
+  }
+
+  function openTabsColor(event) {
+    const trigger = event.currentTarget;
+    if (tabsColorTrigger === trigger) { closeTabsColor(true); return; }
+    closeTabsColor();
+    if (trigger === tabsColorToggle) closeOtherWindows();
+    closeTabMenus();
+    selectTabs(true);
+    tabsColorTrigger = trigger;
+    setTabsColorFields(tabsColors[tabsStyle] ?? defaultTabsColor());
+    tabsColor.hidden = false;
+    const anchor = stageRect(trigger);
+    const fromProperties = trigger === tabsColorProperty;
+    const preview = stageRect(tabsColor.querySelector('.social-color__current'));
+    const panel = stageRect(tabsColor);
+    const above = anchor.top - tabsColor.offsetHeight - 4;
+    const left = fromProperties ? anchor.left + (anchor.width - preview.width) / 2 - (preview.left - panel.left) : anchor.left;
+    const top = fromProperties ? anchor.top + (anchor.height - preview.height) / 2 - (preview.top - panel.top)
+      : above >= 0 ? above : anchor.top + anchor.height + 4;
+    tabsColor.style.left = Math.round(Math.max(0, Math.min(left, stage.clientWidth - tabsColor.offsetWidth))) + 'px';
+    tabsColor.style.top = Math.round(Math.max(0, Math.min(top, stage.clientHeight - tabsColor.offsetHeight))) + 'px';
+    trigger.classList.add('is-selected');
+    trigger.setAttribute('aria-expanded', 'true');
+    tabsColorHex.focus();
+  }
+
+  tabsColorToggle.addEventListener('click', openTabsColor);
+  tabsColorProperty.addEventListener('click', openTabsColor);
+  syncTabsColor();
+
+  const tabsPalette = ['#F47745', '#6A6F79', '#000000', '#999999', '#8991A9', '#2562AA', '#5A49AB', '#CC3D00', '#C2140A', '#298E3C'];
+  for (const hex of tabsPalette) {
+    const swatch = el('button', 'pe__pal');
+    swatch.type = 'button';
+    swatch.setAttribute('aria-label', hex);
+    swatch.style.setProperty('--pe-color', hex);
+    swatch.addEventListener('click', () => applyTabsColor(hex, tabsColorOpacity.validity.valid ? tabsColorOpacity.value : '100'));
+    $('#socialColorPalette').append(swatch);
+  }
+  $('#socialColorForm').addEventListener('input', updateTabsColorPreview);
+  $('#socialColorForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    applyTabsColor(tabsColorHex.value, tabsColorOpacity.value);
+  });
+
+  function applyTabsColor(hex, opacity) {
+    tabsColors[tabsStyle] = { hex, opacity };
+    syncTabsColor();
+    if (tabsColorTrigger === tabsColorProperty) renderTabsWin();
+    closeTabsColor(true);
+  }
+  tabsColor.querySelector('.pe__reset').addEventListener('click', () => setTabsColorFields(defaultTabsColor()));
+  tabsColor.querySelector('.pe__close').addEventListener('click', () => closeTabsColor(true));
+  $('#socialColorOther').addEventListener('click', () => {
+    tabsColorNative.value = tabsColorHex.validity.valid ? tabsColorHex.value : (tabsColors[tabsStyle] ?? defaultTabsColor()).hex;
+    tabsColorNative.click();
+  });
+  tabsColorNative.addEventListener('change', () => applyTabsColor(tabsColorNative.value, tabsColorOpacity.validity.valid ? tabsColorOpacity.value : '100'));
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('#socialColor, #tabsColorToggle, #tabsColorProperty')) closeTabsColor();
+  });
+  tabsColor.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    closeTabsColor(true);
+  });
   // Команда удаляет собственные вкладки после подтверждения.
   const tabsDelConfirm = $('#tabsDelConfirm');
   function deleteUserTabs() {
@@ -2819,34 +2954,125 @@
     }
   }, true);
 
-  const tabsSnapshot = () => JSON.stringify({ tabs, activeTab });
+  function bindTabsPicker(toggle, menu, getValue, setValue) {
+    const options = Array.from(menu.querySelectorAll('[data-value]'));
+    function sync() {
+      for (const option of options) {
+        const selected = option.dataset.value === getValue();
+        option.setAttribute('aria-checked', String(selected));
+        if (selected) toggle.textContent = option.textContent;
+      }
+    }
+
+    function close(restoreFocus = false) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!menu.hidden) { close(true); return; }
+      menu.hidden = false;
+      menu.style.left = '';
+      menu.style.top = '';
+      toggle.setAttribute('aria-expanded', 'true');
+      const selected = options.find((option) => option.dataset.value === getValue());
+      const range = document.createRange();
+      range.selectNodeContents(toggle);
+      const linkText = range.getBoundingClientRect();
+      range.selectNodeContents(options[0].querySelector('.lsb__pick-text'));
+      const firstText = range.getBoundingClientRect();
+      const parent = menu.offsetParent;
+      const scale = parent.getBoundingClientRect().width / parent.offsetWidth || 1;
+      menu.style.left = menu.offsetLeft + (linkText.left - firstText.left) / scale + 'px';
+      menu.style.top = menu.offsetTop + (linkText.top + linkText.height / 2
+        - firstText.top - firstText.height / 2) / scale + 'px';
+      selected.focus();
+    });
+    menu.addEventListener('click', (event) => {
+      const option = event.target.closest('[data-value]');
+      if (option) {
+        setValue(option.dataset.value);
+        renderTabs();
+        renderTabsWin();
+        close(true);
+      } else if (event.target.closest('.lsb__pick-close')) {
+        close(true);
+      }
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close(true);
+        return;
+      }
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const index = options.indexOf(document.activeElement);
+      const offset = event.key === 'ArrowDown' ? 1 : -1;
+      options[(index + offset + options.length) % options.length].focus();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!(menu.contains(event.target) || toggle.contains(event.target))) close();
+    });
+
+    return { sync, close };
+  }
+
+  const tabsPickers = [
+    bindTabsPicker($('#twStyleToggle'), $('#twStyleMenu'), () => tabsStyle, (value) => { tabsStyle = value; syncTabsColor(); }),
+    bindTabsPicker($('#twDisplayToggle'), $('#twDisplayMenu'), () => tabsDisplay, (value) => { tabsDisplay = value; }),
+  ];
+
+  const twSizeDecrease = $('#twSizeDecrease');
+  const twSizeIncrease = $('#twSizeIncrease');
+  function setTabsSize(large) {
+    tabsLarge = large;
+    renderTabs();
+    renderTabsWin();
+  }
+  twSizeDecrease.addEventListener('click', () => setTabsSize(false));
+  twSizeIncrease.addEventListener('click', () => setTabsSize(true));
+
+  const tabsSnapshot = () => JSON.stringify({ tabs, activeTab, tabsDisplay, tabsStyle, tabsLarge, tabsColors });
   function restoreTabs(snap) {
     const s = JSON.parse(snap);
     tabs = s.tabs;
     activeTab = s.activeTab;
+    tabsDisplay = s.tabsDisplay;
+    tabsStyle = s.tabsStyle ?? 'primary';
+    tabsColors = s.tabsColors ?? {};
+    syncTabsColor();
+    tabsLarge = s.tabsLarge ?? false;
   }
 
-  function openTabsWin() {
+  function openTabsWin(trigger = $('#tabsGear')) {
     if (!tw) {
       closeOtherWindows();
       tw = { start: tabsSnapshot() };
       tabsWin.hidden = false;
-      const r = stageRect(tabsW);
-      tabsWin.style.left = Math.round(Math.min(r.left + r.width + 8, 1600 - tabsWin.offsetWidth)) + 'px';
-      tabsWin.style.top = Math.round(Math.max(0, r.top)) + 'px';
     }
+    const r = stageRect(tabsW);
+    const left = trigger.id === 'tabsItems' ? r.left : r.left + r.width + 8;
+    tabsWin.style.left = Math.round(Math.min(left, 1600 - tabsWin.offsetWidth)) + 'px';
+    tabsWin.style.top = Math.round(Math.max(0, r.top)) + 'px';
     selectTabs(true);
-    $('#tabsGear').classList.add('is-selected'); // пока окно открыто, ⚙ подсвечена
+    tw.trigger?.classList.remove('is-selected');
+    tw.trigger = trigger;
+    trigger.classList.add('is-selected');
     showTabList();
   }
 
   function closeTabsWin() {
+    if (tabsColorTrigger === tabsColorProperty) closeTabsColor();
+    tabsPickers.forEach((picker) => picker.close());
     closeAudienceConfirm();
     closeTabRoles();
     closeTabMenus();
     smeConfirm.hidden = true;
     tabsWin.hidden = true;
-    $('#tabsGear').classList.remove('is-selected');
+    tw?.trigger?.classList.remove('is-selected');
     tw = null;
     // При возврате к одной вкладке снимаем выделение виджета.
     if (tabs.length < 2) {
@@ -2880,15 +3106,15 @@
   function appendTabsWinGroup(personal) {
     const group = el('div', 'tw-group');
     group.dataset.group = personal ? 'mine' : 'shared';
-    const heading = el('h3', 'ml__group ml__group--no-line tw-group__heading');
-    const label = el('span', 'ml__group-header');
-    const icon = el('span', 'ico tw-group__icon', personal ? '&#xE632;' : '&#xE66A;');
-    icon.setAttribute('aria-hidden', 'true');
-    const caption = el('span', 'ml__group-caption');
-    caption.textContent = personal ? 'Мои' : 'Общие';
-    label.append(icon, caption);
-    heading.append(label);
-    group.append(heading);
+    if (personal) {
+      const heading = el('h3', 'ml__group tw-group__heading');
+      const label = el('span', 'ml__group-header');
+      const caption = el('span', 'ml__group-caption');
+      caption.textContent = 'Мои';
+      label.append(caption);
+      heading.append(label);
+      group.append(heading);
+    }
     twList.append(group);
     return group;
   }
@@ -2897,9 +3123,14 @@
     if (!tw) return;
     closeTabRowMenu();
     const edit = tw.screen === 'edit';
+    if (edit) tabsPickers.forEach((picker) => picker.close());
     tabsWin.classList.toggle('is-edit', edit);
-    $('#twTitle').textContent = edit ? 'Вкладка' : 'Вкладки';
+    const listTitle = tw.trigger.id === 'tabsItems' ? 'Пункты' : 'Вкладки';
+    $('#twTitle').textContent = edit ? 'Вкладка' : listTitle;
     twReset.disabled = tabsSnapshot() === tw.start;
+    tabsPickers.forEach((picker) => picker.sync());
+    twSizeDecrease.disabled = !tabsLarge;
+    twSizeIncrease.disabled = tabsLarge;
     if (edit) {
       const tab = tabForRoleEditing();
       const showAudience = canEditTabRoles(tab);

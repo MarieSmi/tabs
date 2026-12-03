@@ -10,10 +10,14 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/components/demo-frame/demo-frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/property-editor/property-editor.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/master-list/master-list.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/left-sidebar/left-sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/button/button.css">
+  <link rel="stylesheet" href="scenarios/common-appearance/color-dialog.css">
+  <link rel="stylesheet" href="scenarios/common-appearance/appearance-controls.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -105,6 +109,8 @@
               <div class="tabs-w__toolbar">
                 <div class="tabs-w__bar tb tb--style-info" id="tabsBar" role="toolbar" aria-label="Вкладки">
                   <button class="tb__btn" type="button" id="tabsPlus" aria-label="Добавить вкладку"><span class="tb__icon" aria-hidden="true">&#xE95D;</span></button>
+                  <button class="tb__btn" type="button" id="tabsItems" aria-label="Настроить пункты" hidden><span class="tb__icon" aria-hidden="true">&#xEA90;</span></button>
+                  <button class="tb__btn" type="button" id="tabsColorToggle" aria-label="Выбрать цвет вкладок" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false"><span class="tb__icon" aria-hidden="true"><span class="tabs-color__dot"></span></span></button>
                   <button class="tb__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="tb__icon" aria-hidden="true">&#xE75D;</span></button>
                   <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки" hidden><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
                   <button class="tb__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="tb__icon" aria-hidden="true">&#xEAB4;</span></button>
@@ -810,6 +816,49 @@
           </div>
         </div>
         <div class="tw-list" id="twList"></div>
+        <div class="pe__card tw-style" role="group" aria-labelledby="twStyleLabel">
+          <div class="pe__rows">
+            <div class="pe__row">
+              <strong class="pe__label" id="twStyleLabel">Стиль</strong>
+              <div class="pe__row-body tw-style__editor">
+                <button type="button" class="btn btn--link btn--style-link btn--size-m" id="twStyleToggle" aria-haspopup="menu" aria-expanded="false" aria-controls="twStyleMenu">Акцентный</button>
+                <div class="lsb__pick" id="twStyleMenu" role="menu" aria-labelledby="twStyleLabel" hidden>
+                  <div class="lsb__pick-list">
+                    <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
+                    <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="primary"><span class="lsb__pick-text">Акцентный</span></button>
+                    <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="default"><span class="lsb__pick-text">Неакцентный</span></button>
+                  </div>
+                </div>
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-style__more" aria-label="Настройки стиля"><span class="btn__icon social-settings__chevron" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <div class="pe__row">
+              <span class="pe__label">Показывать</span>
+              <div class="pe__row-body tw-style__editor">
+              <button type="button" class="btn btn--link btn--style-link btn--size-m" id="twDisplayToggle" aria-haspopup="menu" aria-expanded="false" aria-controls="twDisplayMenu">Только название</button>
+              <div class="lsb__pick" id="twDisplayMenu" role="menu" aria-label="Показывать на вкладках" hidden>
+                <div class="lsb__pick-list">
+                  <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
+                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="icon"><span class="lsb__pick-text">Только иконку</span></button>
+                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="both"><span class="lsb__pick-text">Название и иконку</span></button>
+                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="name"><span class="lsb__pick-text">Только название</span></button>
+                </div>
+              </div>
+              </div>
+            </div>
+            <div class="pe__row">
+              <span class="pe__label">Цвет</span>
+              <button type="button" class="social-settings__color" id="tabsColorProperty" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false" aria-label="Цвет вкладок"></button>
+            </div>
+            <div class="pe__row">
+              <span class="pe__label">Размер</span>
+              <div class="tw-style__steps">
+                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeDecrease" aria-label="Уменьшить размер" disabled><span class="btn__icon" aria-hidden="true">&#xEAE5;</span></button>
+                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeIncrease" aria-label="Увеличить размер"><span class="btn__icon" aria-hidden="true">&#xEADD;</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="set-win__body tw-edit" id="twEdit">
           <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
           <div class="tw-audience" id="twAudience" hidden>
@@ -915,6 +964,7 @@
       </div>
 
       <!-- Меню «+» виджета вкладок (Figma 18797:88559): работает только «С чистого листа» -->
+      <div data-color-dialog></div>
       <div class="icon-menu tab-add" id="tabAddMenu" hidden>
         <div class="icon-menu__head">
           <span class="ico24 icon-menu__head-icon">&#xE95D;</span>
@@ -1106,6 +1156,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.0.0/components/demo-frame/demo-frame.js"></script>
+  <script src="scenarios/common-appearance/color-dialog.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

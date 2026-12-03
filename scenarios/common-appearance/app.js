@@ -170,10 +170,6 @@
   let appearanceScenario;
   const styleScenario = 'mixed';
 
-  function hasCommonAppearanceWindow() {
-    return appearanceScenario === 'appearance-window';
-  }
-
   function hasInPlaceEditing() {
     return appearanceScenario === 'in-place';
   }
@@ -183,7 +179,7 @@
   }
 
   function hasWidgetAppearance() {
-    return hasInPlaceEditing() || hasCommonAppearanceWindow() || appearanceScenario === 'flexbe';
+    return hasInPlaceEditing() || appearanceScenario === 'flexbe';
   }
 
   function editingWidgetAppearance() {
@@ -2009,15 +2005,10 @@
     socialAppearance.hidden = false;
     if (editingWidgetAppearance()) {
       initialWidgetAppearance = { shape: widgetShape, gap: socialItems.style.gap };
-      if (hasCommonAppearanceWindow()) {
-        socialSettingsLayout.after(socialAppearanceSpacing);
-        socialAppearanceSpacing.prepend(...directionControls);
-      } else {
-        socialAppearance.prepend(socialAppearanceSpacing);
-        socialAppearanceSpacing.prepend(socialLayoutLabel, socialLayoutStyle);
-        socialAppearanceSpacing.append(...socialContentRow);
-        socialSettingsLayout.prepend(...directionControls, ...socialAppearanceGapRow);
-      }
+      socialAppearance.prepend(socialAppearanceSpacing);
+      socialAppearanceSpacing.prepend(socialLayoutLabel, socialLayoutStyle);
+      socialAppearanceSpacing.append(...socialContentRow);
+      socialSettingsLayout.prepend(...directionControls, ...socialAppearanceGapRow);
       socialLayoutLabel.textContent = 'Стиль';
       socialAppearanceSpacing.hidden = false;
       socialAppearanceGap.value = parseFloat(getComputedStyle(socialItems).gap) || 0;
@@ -2680,11 +2671,10 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(toBottom);
 
   function updateDirectionVisibility() {
-    const commonWindow = hasCommonAppearanceWindow();
     const compact = appearanceScenario === 'flexbe';
     widgetAppearanceChips.inert = !compact;
-    directionControls[0].hidden = !commonWindow && !compact;
-    socialDirectionControl.hidden = !commonWindow && !hasInlineDirection() && !compact;
+    directionControls[0].hidden = !compact;
+    socialDirectionControl.hidden = !hasInlineDirection() && !compact;
     if (compact) {
       socialWidgetDimensions.prepend(...directionControls);
       socialGeneralFields.append(widgetAppearanceChips);
@@ -2722,7 +2712,7 @@
     if (activeListTrigger === socialStyleToggle && !socialList.hidden) closeSocialList(false);
     if (hasAdvancedStyle() || activeStyleTrigger !== socialStyleToggle) closeSocialStyle(false);
     socialStyleToggle.setAttribute('aria-controls', hasAdvancedStyle() ? 'socialList' : 'socialStyle');
-    socialList.dataset.appearanceScenario = hasCommonAppearanceWindow() ? 'appearance-window' : scenario;
+    socialList.dataset.appearanceScenario = scenario;
     constructor.classList.toggle('has-brand-picker', hasWidgetAppearance());
     const inlineDirection = hasInlineDirection();
     const widgetAppearance = hasWidgetAppearance();
@@ -2735,7 +2725,6 @@
     sel.classList.toggle('has-widget-appearance', widgetAppearance);
     sel.classList.toggle('has-in-place-editing', hasInPlaceEditing());
     placeCompactAppearanceControls(false);
-    $('socialItemSettings').querySelector('.social-settings__item-heading').hidden = !hasCommonAppearanceWindow();
     socialLayoutLabel.textContent = inlineDirection ? 'Направление' : 'Оформление';
     updateDirectionVisibility();
     if (!hasContentMenu && itemContent === 'name') itemContent = 'caption';
@@ -2756,7 +2745,12 @@
     }
   }
 
-  const simpleSettings = new URLSearchParams(location.search).get('mode') === 'grouped';
-  if (simpleSettings) document.title = 'Простая настройка · Соцсети';
-  setAppearanceScenario(simpleSettings ? 'grouped' : 'appearance-window');
+  const mode = new URLSearchParams(location.search).get('mode');
+  const scenarioTitles = new Map([
+    ['grouped', 'Простая настройка'],
+    ['advanced', 'Расширенная настройка v1'],
+  ]);
+  const scenarioTitle = scenarioTitles.get(mode);
+  if (scenarioTitle) document.title = `${scenarioTitle} · Соцсети`;
+  setAppearanceScenario(scenarioTitle ? mode : 'grouped');
 })();
