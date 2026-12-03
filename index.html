@@ -819,7 +819,7 @@
         <div class="pe__card tw-style" role="group" aria-labelledby="twStyleLabel">
           <div class="pe__rows">
             <div class="pe__row">
-              <strong class="pe__label" id="twStyleLabel">Стиль</strong>
+              <span class="pe__label" id="twStyleLabel">Стиль</span>
               <div class="pe__row-body tw-style__editor">
                 <button type="button" class="btn btn--link btn--style-link btn--size-m" id="twStyleToggle" aria-haspopup="menu" aria-expanded="false" aria-controls="twStyleMenu">Акцентный</button>
                 <div class="lsb__pick" id="twStyleMenu" role="menu" aria-labelledby="twStyleLabel" hidden>
@@ -829,7 +829,7 @@
                     <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="default"><span class="lsb__pick-text">Неакцентный</span></button>
                   </div>
                 </div>
-              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-style__more" aria-label="Настройки стиля"><span class="btn__icon social-settings__chevron" aria-hidden="true"></span></button>
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-style__more" aria-label="Оформление" aria-haspopup="dialog" aria-expanded="false"><span class="btn__icon social-settings__chevron" aria-hidden="true"></span></button>
               </div>
             </div>
             <div class="pe__row">
@@ -844,11 +844,17 @@
                   <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="name"><span class="lsb__pick-text">Только название</span></button>
                 </div>
               </div>
+              <button type="button" class="btn btn--link btn--style-secondary btn--size-m btn--icon tw-icon-position" id="twIconPositionToggle" aria-label="Положение иконки" aria-haspopup="menu" aria-expanded="false" aria-controls="twIconPositionMenu" hidden>
+                <img width="20" height="20" alt="" src="scenarios/common-appearance/assets/social-settings/icon-position-right.svg">
+              </button>
+              <div class="lsb__pick" id="twIconPositionMenu" role="menu" aria-label="Положение иконки" hidden>
+                <div class="lsb__pick-list">
+                  <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
+                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="left"><img src="scenarios/common-appearance/assets/social-settings/icon-position-left-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Слева</span></button>
+                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="right"><img src="scenarios/common-appearance/assets/social-settings/icon-position-right-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Справа</span></button>
+                </div>
               </div>
-            </div>
-            <div class="pe__row">
-              <span class="pe__label">Цвет</span>
-              <button type="button" class="social-settings__color" id="tabsColorProperty" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false" aria-label="Цвет вкладок"></button>
+              </div>
             </div>
             <div class="pe__row">
               <span class="pe__label">Размер</span>
@@ -860,7 +866,10 @@
           </div>
         </div>
         <div class="set-win__body tw-edit" id="twEdit">
-          <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
+          <div class="tw-name-field">
+            <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-name-icon" id="twNameIcon" aria-label="Выбрать иконку вкладки" aria-haspopup="dialog" aria-controls="iconPick" aria-expanded="false" hidden></button>
+            <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
+          </div>
           <div class="tw-audience" id="twAudience" hidden>
             <span id="twAudienceLabel">Для кого</span>
             <div class="tumbler" role="radiogroup" aria-labelledby="twAudienceLabel">

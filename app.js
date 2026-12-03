@@ -1999,9 +1999,24 @@
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
   let tabsDisplay = 'name';
+  let tabsIconPosition = 'right';
   let tabsStyle = 'primary';
   let tabsLarge = false;
   const tabDisplayIcons = ['\uE91B', '\uE632', '\uE735', '\uE66A', '\uE637', '\uE9D9', '\uE9E2'];
+  function tabIconValue(id, customIcon) {
+    return customIcon === undefined
+      ? { ch: tabDisplayIcons[((id ?? nextTabId) - 1) % tabDisplayIcons.length], font: 'cbuc' }
+      : customIcon;
+  }
+  function createTabIcon(id, customIcon) {
+    const value = tabIconValue(id, customIcon);
+    if (!value) return null;
+    const icon = el('span', 'tabs__icon');
+    icon.textContent = value.ch;
+    icon.classList.toggle('tabs__icon--font24', value.font === 'cbuc24');
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+  }
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
   let publishedSharedIds = tabs.map((tab) => tab.id);
   const publishedDeletedTabIds = new Set();
@@ -2276,12 +2291,11 @@
         text.textContent = t.title;
         text.dataset.text = t.title;
         tab.append(text);
-        text.hidden = tabsDisplay === 'icon';
-        if (tabsDisplay !== 'name') {
-          const icon = el('span', 'tabs__icon');
-          icon.textContent = tabDisplayIcons[(t.id - 1) % tabDisplayIcons.length];
-          icon.setAttribute('aria-hidden', 'true');
-          tab.append(icon);
+        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
+        text.hidden = tabsDisplay === 'icon' && Boolean(icon);
+        if (icon) {
+          if (tabsDisplay === 'both' && tabsIconPosition === 'left') text.before(icon);
+          else tab.append(icon);
         }
         if (text.hidden) {
           tab.title = t.title;
@@ -2551,8 +2565,9 @@
   const tabsColorNative = tabsColor.querySelector('[name=nativeColor]');
   tabsColorHex.required = true;
   tabsColorHex.pattern = '#[0-9a-fA-F]{6}';
-  const tabsColorProperty = $('#tabsColorProperty');
   let tabsColors = {};
+  let tabsRestColors = {};
+  let tabsAppearance = {};
   let tabsColorTrigger = null;
 
   function defaultTabsColor() {
@@ -2561,10 +2576,88 @@
     return { hex: hex || (tabsStyle === 'default' ? '#05121e' : '#cc3d00'), opacity: '100' };
   }
 
+  function defaultTabsRestColor() {
+    return { hex: getComputedStyle(tabsW).getPropertyValue('--c-name').trim(), opacity: 100 };
+  }
+
   function syncTabsColor() {
-    const { hex, opacity } = tabsColors[tabsStyle] ?? defaultTabsColor();
+    const activeDefault = defaultTabsColor();
+    const restDefault = defaultTabsRestColor();
+    const active = tabsColors[tabsStyle] ?? activeDefault;
+    const rest = tabsRestColors[tabsStyle] ?? restDefault;
+    stage.style.setProperty('--tabs-accent', tabsRgba(active));
+    stage.style.setProperty('--tabs-rest-color', tabsRgba(rest));
+    const appearance = tabsAppearance[tabsStyle] ?? {};
+    for (const state of ['rest', 'hover', 'active']) {
+      const { family, fontSize, bold, italic, underline, strike, iconSize, gap, icon, text } = appearance[state] ?? {};
+      const decoration = [underline && 'underline', strike && 'line-through'].filter(Boolean).join(' ');
+      const properties = {
+        family, size: fontSize && fontSize + 'px',
+        weight: bold == null ? '' : bold ? '600' : '400',
+        italic: italic == null ? '' : italic ? 'italic' : 'normal',
+        decoration: decoration || (underline != null || strike != null ? 'none' : ''),
+        'icon-size': iconSize && iconSize + 'px',
+        gap: gap == null ? '' : gap + 'px',
+        icon: icon && tabsRgba(icon),
+        text: text && tabsRgba(text),
+      };
+      for (const [property, value] of Object.entries(properties)) {
+        tabsList.style.setProperty(`--tab-${state}-${property}`, value ?? '');
+      }
+    }
+    const editor = $('.tabs-appearance-frame', stage)?.contentDocument;
+    if (!editor) return;
+
+    // Measure the widget's base styles outside the list's custom overrides.
+    const sample = el('span', 'pg-tab');
+    const caption = el('span', 'pg-tab__text tabs__caption');
+    const icon = createTabIcon(1);
+    if (tabsDisplay === 'icon') caption.hidden = true;
+    if (tabsDisplay === 'both' && tabsIconPosition === 'left') sample.append(icon, caption);
+    else sample.append(caption, icon);
+    sample.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+    tabsW.append(sample);
+    const states = {};
+    const defaults = {};
+    for (const state of ['rest', 'hover', 'active']) {
+      sample.classList.toggle('is-active', state === 'active');
+      const css = getComputedStyle(caption);
+      const iconCss = getComputedStyle(icon);
+      defaults[state] = {
+        family: css.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
+        fontSize: parseFloat(css.fontSize),
+        bold: Number(css.fontWeight) >= 600,
+        italic: css.fontStyle === 'italic',
+        underline: false,
+        strike: false,
+        iconSize: parseFloat(iconCss.width),
+        gap: parseFloat(iconCss.marginLeft) + parseFloat(iconCss.marginRight),
+        icon: iconCss.color,
+        text: { active: activeDefault, rest: restDefault, hover: rest }[state],
+      };
+      states[state] = { ...defaults[state], ...appearance[state] };
+    }
+    sample.remove();
+    states.rest.text = rest;
+    states.hover.text = appearance.hover?.text ?? rest;
+    states.active.text = active;
+    editor.dispatchEvent(new CustomEvent('tabs-appearance-values', {
+      detail: { states, defaults, display: tabsDisplay },
+    }));
+  }
+
+  function tabsRgba({ hex, opacity }) {
     const alpha = Math.round(Number(opacity) * 255 / 100).toString(16).padStart(2, '0');
-    stage.style.setProperty('--tabs-accent', hex + alpha);
+    return hex + alpha;
+  }
+
+  function editTabsAppearance(state, changes) {
+    const appearance = tabsAppearance[tabsStyle] ?? {};
+    tabsAppearance[tabsStyle] = {
+      ...appearance,
+      [state]: { ...appearance[state], ...changes },
+    };
+    syncTabsColor();
   }
 
   function closeTabsColor(restoreFocus = false) {
@@ -2572,15 +2665,15 @@
     tabsColor.hidden = true;
     const trigger = tabsColorTrigger;
     tabsColorTrigger = null;
+    tabsColorTarget = null;
     trigger.classList.remove('is-selected');
     trigger.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) trigger.focus();
+    if (restoreFocus) trigger.focus({ preventScroll: true });
   }
 
   function updateTabsColorPreview() {
     if (!tabsColorHex.validity.valid || !tabsColorOpacity.validity.valid) return;
-    const alpha = Math.round(Number(tabsColorOpacity.value) * 255 / 100).toString(16).padStart(2, '0');
-    tabsColor.style.setProperty('--social-color-preview', tabsColorHex.value + alpha);
+    tabsColor.style.setProperty('--social-color-preview', tabsRgba({ hex: tabsColorHex.value, opacity: tabsColorOpacity.value }));
   }
 
   function setTabsColorFields({ hex, opacity }) {
@@ -2589,7 +2682,9 @@
     updateTabsColorPreview();
   }
 
-  function openTabsColor(event) {
+  let tabsColorTarget = null;
+
+  function openTabsColor(event, target = null) {
     const trigger = event.currentTarget;
     if (tabsColorTrigger === trigger) { closeTabsColor(true); return; }
     closeTabsColor();
@@ -2597,10 +2692,11 @@
     closeTabMenus();
     selectTabs(true);
     tabsColorTrigger = trigger;
-    setTabsColorFields(tabsColors[tabsStyle] ?? defaultTabsColor());
+    tabsColorTarget = target;
+    setTabsColorFields(target?.color ?? tabsColors[tabsStyle] ?? defaultTabsColor());
     tabsColor.hidden = false;
-    const anchor = stageRect(trigger);
-    const fromProperties = trigger === tabsColorProperty;
+    const anchor = target?.anchor ?? stageRect(trigger);
+    const fromProperties = target;
     const preview = stageRect(tabsColor.querySelector('.social-color__current'));
     const panel = stageRect(tabsColor);
     const above = anchor.top - tabsColor.offsetHeight - 4;
@@ -2611,11 +2707,10 @@
     tabsColor.style.top = Math.round(Math.max(0, Math.min(top, stage.clientHeight - tabsColor.offsetHeight))) + 'px';
     trigger.classList.add('is-selected');
     trigger.setAttribute('aria-expanded', 'true');
-    tabsColorHex.focus();
+    tabsColorHex.focus({ preventScroll: true });
   }
 
   tabsColorToggle.addEventListener('click', openTabsColor);
-  tabsColorProperty.addEventListener('click', openTabsColor);
   syncTabsColor();
 
   const tabsPalette = ['#F47745', '#6A6F79', '#000000', '#999999', '#8991A9', '#2562AA', '#5A49AB', '#CC3D00', '#C2140A', '#298E3C'];
@@ -2634,20 +2729,24 @@
   });
 
   function applyTabsColor(hex, opacity) {
+    if (tabsColorTarget) {
+      tabsColorTarget.apply({ hex, opacity: Number(opacity) });
+      closeTabsColor(true);
+      return;
+    }
     tabsColors[tabsStyle] = { hex, opacity };
     syncTabsColor();
-    if (tabsColorTrigger === tabsColorProperty) renderTabsWin();
     closeTabsColor(true);
   }
-  tabsColor.querySelector('.pe__reset').addEventListener('click', () => setTabsColorFields(defaultTabsColor()));
+  tabsColor.querySelector('.pe__reset').addEventListener('click', () => setTabsColorFields(tabsColorTarget?.defaultColor ?? defaultTabsColor()));
   tabsColor.querySelector('.pe__close').addEventListener('click', () => closeTabsColor(true));
   $('#socialColorOther').addEventListener('click', () => {
-    tabsColorNative.value = tabsColorHex.validity.valid ? tabsColorHex.value : (tabsColors[tabsStyle] ?? defaultTabsColor()).hex;
+    tabsColorNative.value = tabsColorHex.validity.valid ? tabsColorHex.value : (tabsColorTarget?.color ?? tabsColors[tabsStyle] ?? defaultTabsColor()).hex;
     tabsColorNative.click();
   });
   tabsColorNative.addEventListener('change', () => applyTabsColor(tabsColorNative.value, tabsColorOpacity.validity.valid ? tabsColorOpacity.value : '100'));
   document.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('#socialColor, #tabsColorToggle, #tabsColorProperty')) closeTabsColor();
+    if (!event.target.closest('#socialColor, #tabsColorToggle')) closeTabsColor();
   });
   tabsColor.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -2765,6 +2864,7 @@
   const tabsWin = $('#tabsWin');
   const twList = $('#twList');
   const twInput = $('#twInput');
+  const twNameIcon = $('#twNameIcon');
   const twReset = $('#twReset');
   // tw: { start — снимок при открытии, screen: 'list' | 'edit', editId — открытая вкладка, newTab — черновик новой вкладки, prevActive }
   let tw = null;
@@ -2954,13 +3054,16 @@
     }
   }, true);
 
-  function bindTabsPicker(toggle, menu, getValue, setValue) {
+  function bindTabsPicker(toggle, menu, getValue, setValue, updateToggle) {
     const options = Array.from(menu.querySelectorAll('[data-value]'));
     function sync() {
       for (const option of options) {
         const selected = option.dataset.value === getValue();
         option.setAttribute('aria-checked', String(selected));
-        if (selected) toggle.textContent = option.textContent;
+        if (selected) {
+          if (updateToggle) updateToggle(option);
+          else toggle.textContent = option.textContent;
+        }
       }
     }
 
@@ -2980,15 +3083,23 @@
       const selected = options.find((option) => option.dataset.value === getValue());
       const range = document.createRange();
       range.selectNodeContents(toggle);
-      const linkText = range.getBoundingClientRect();
+      const anchor = updateToggle ? toggle.querySelector('img').getBoundingClientRect() : range.getBoundingClientRect();
       range.selectNodeContents(options[0].querySelector('.lsb__pick-text'));
-      const firstText = range.getBoundingClientRect();
+      const menuAnchor = updateToggle ? options[0].querySelector('img').getBoundingClientRect() : range.getBoundingClientRect();
       const parent = menu.offsetParent;
       const scale = parent.getBoundingClientRect().width / parent.offsetWidth || 1;
-      menu.style.left = menu.offsetLeft + (linkText.left - firstText.left) / scale + 'px';
-      menu.style.top = menu.offsetTop + (linkText.top + linkText.height / 2
-        - firstText.top - firstText.height / 2) / scale + 'px';
-      selected.focus();
+      const bounds = stage.getBoundingClientRect();
+      const panel = menu.getBoundingClientRect();
+      const closeButton = menu.querySelector('.lsb__pick-close').getBoundingClientRect();
+      const dx = anchor.left - menuAnchor.left;
+      const dy = anchor.top + anchor.height / 2 - menuAnchor.top - menuAnchor.height / 2;
+      const left = Math.max(bounds.left, 0) - Math.min(panel.left, closeButton.left);
+      const right = Math.min(bounds.right, document.documentElement.clientWidth) - Math.max(panel.right, closeButton.right);
+      const top = Math.max(bounds.top, 0) - Math.min(panel.top, closeButton.top);
+      const bottom = Math.min(bounds.bottom, document.documentElement.clientHeight) - Math.max(panel.bottom, closeButton.bottom);
+      menu.style.left = menu.offsetLeft + Math.max(left, Math.min(dx, right)) / scale + 'px';
+      menu.style.top = menu.offsetTop + Math.max(top, Math.min(dy, bottom)) / scale + 'px';
+      selected.focus({ preventScroll: true });
     });
     menu.addEventListener('click', (event) => {
       const option = event.target.closest('[data-value]');
@@ -3023,6 +3134,14 @@
   const tabsPickers = [
     bindTabsPicker($('#twStyleToggle'), $('#twStyleMenu'), () => tabsStyle, (value) => { tabsStyle = value; syncTabsColor(); }),
     bindTabsPicker($('#twDisplayToggle'), $('#twDisplayMenu'), () => tabsDisplay, (value) => { tabsDisplay = value; }),
+    bindTabsPicker($('#twIconPositionToggle'), $('#twIconPositionMenu'), () => tabsIconPosition, (value) => {
+      tabsIconPosition = value;
+    }, (option) => {
+      const toggle = $('#twIconPositionToggle');
+      toggle.hidden = tabsDisplay !== 'both';
+      toggle.setAttribute('aria-label', 'Положение иконки: ' + option.textContent.toLowerCase());
+      toggle.querySelector('img').src = `scenarios/common-appearance/assets/social-settings/icon-position-${option.dataset.value}.svg`;
+    }),
   ];
 
   const twSizeDecrease = $('#twSizeDecrease');
@@ -3035,14 +3154,17 @@
   twSizeDecrease.addEventListener('click', () => setTabsSize(false));
   twSizeIncrease.addEventListener('click', () => setTabsSize(true));
 
-  const tabsSnapshot = () => JSON.stringify({ tabs, activeTab, tabsDisplay, tabsStyle, tabsLarge, tabsColors });
+  const tabsSnapshot = () => JSON.stringify({ tabs, activeTab, tabsDisplay, tabsIconPosition, tabsStyle, tabsLarge, tabsColors, tabsRestColors, tabsAppearance });
   function restoreTabs(snap) {
     const s = JSON.parse(snap);
     tabs = s.tabs;
     activeTab = s.activeTab;
     tabsDisplay = s.tabsDisplay;
+    tabsIconPosition = s.tabsIconPosition ?? 'right';
     tabsStyle = s.tabsStyle ?? 'primary';
     tabsColors = s.tabsColors ?? {};
+    tabsRestColors = s.tabsRestColors ?? {};
+    tabsAppearance = s.tabsAppearance ?? {};
     syncTabsColor();
     tabsLarge = s.tabsLarge ?? false;
   }
@@ -3064,8 +3186,102 @@
     showTabList();
   }
 
+  const tabsAppearanceTrigger = $('.tw-style__more', tabsWin);
+  let tabsAppearanceFrame;
+  let tabsAppearanceReady = false;
+  let tabsAppearanceRequested = false;
+  let tabsAppearanceEntry;
+
+  function positionTabsAppearance() {
+    const windowStyle = getComputedStyle(tabsWin);
+    const shadowMargin = parseFloat(windowStyle.getPropertyValue('--blur-shadow-blur_a2')) || 46;
+    const left = Math.max(0, Math.min(tabsWin.offsetLeft - shadowMargin, stage.clientWidth - 480));
+    const top = Math.max(0, tabsWin.offsetTop - shadowMargin);
+    tabsAppearanceFrame.style.left = `${left}px`;
+    tabsAppearanceFrame.style.top = `${top}px`;
+    tabsAppearanceFrame.style.height = `${stage.clientHeight - top}px`;
+    const frameRoot = tabsAppearanceFrame.contentDocument?.documentElement;
+    frameRoot?.style.setProperty('--appearance-left', `${tabsWin.offsetLeft - left}px`);
+    frameRoot?.style.setProperty('--appearance-top', `${tabsWin.offsetTop - top}px`);
+    frameRoot?.style.setProperty('--appearance-shadow', windowStyle.boxShadow);
+  }
+
+  function closeTabsAppearance(restoreFocus = false) {
+    if (!tabsAppearanceRequested) return;
+    tabsAppearanceRequested = false;
+    if (tabsColorTarget) closeTabsColor();
+    tabsAppearanceFrame.hidden = true;
+    tabsWin.classList.remove('is-appearance-open');
+    tabsAppearanceTrigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) {
+      twReset.disabled = tabsSnapshot() === tw.start;
+      tabsAppearanceTrigger.focus({ preventScroll: true });
+    }
+  }
+
+  function showTabsAppearance() {
+    if (!tabsAppearanceReady || !tabsAppearanceRequested) return;
+    positionTabsAppearance();
+    tabsAppearanceFrame.hidden = false;
+    syncTabsColor();
+    tabsWin.classList.add('is-appearance-open');
+    tabsAppearanceTrigger.setAttribute('aria-expanded', 'true');
+  }
+
+  tabsAppearanceTrigger.addEventListener('click', () => {
+    tabsPickers.forEach((picker) => picker.close());
+    closeTabsColor();
+    tabsAppearanceRequested = true;
+    tabsAppearanceEntry = structuredClone({ tabsColors, tabsRestColors, tabsAppearance });
+    if (!tabsAppearanceFrame) {
+      tabsAppearanceFrame = el('iframe', 'tabs-appearance-frame');
+      tabsAppearanceFrame.title = 'Оформление вкладок';
+      tabsAppearanceFrame.hidden = true;
+      tabsAppearanceFrame.src = 'scenarios/common-appearance/index.html?mode=advanced&panel=appearance';
+      tabsAppearanceFrame.addEventListener('load', () => {
+        tabsAppearanceReady = true;
+        showTabsAppearance();
+      });
+      tabsAppearanceFrame.addEventListener('tabs-appearance-back', () => closeTabsAppearance(true));
+      tabsAppearanceFrame.addEventListener('tabs-appearance-dismiss-color', () => {
+        if (tabsColorTarget) closeTabsColor();
+      });
+      tabsAppearanceFrame.addEventListener('tabs-appearance-edit', ({ detail }) => {
+        editTabsAppearance(detail.state, detail.changes);
+      });
+      tabsAppearanceFrame.addEventListener('tabs-appearance-reset', () => {
+        closeTabsColor();
+        ({ tabsColors, tabsRestColors, tabsAppearance } = structuredClone(tabsAppearanceEntry));
+        syncTabsColor();
+      });
+      tabsAppearanceFrame.addEventListener('tabs-appearance-color', ({ detail }) => {
+        const { trigger, color, defaultColor, state, property } = detail;
+        const textColors = property === 'text' ? { active: tabsColors, rest: tabsRestColors }[state] : undefined;
+        const rect = trigger.getBoundingClientRect();
+        const anchor = {
+          left: tabsAppearanceFrame.offsetLeft + rect.left,
+          top: tabsAppearanceFrame.offsetTop + rect.top,
+          width: rect.width,
+          height: rect.height,
+        };
+        openTabsColor({ currentTarget: trigger }, {
+          anchor,
+          color,
+          defaultColor,
+          apply: textColors ? (value) => {
+            textColors[tabsStyle] = value;
+            syncTabsColor();
+          } : (value) => editTabsAppearance(state, { [property]: value }),
+        });
+      });
+      stage.append(tabsAppearanceFrame);
+    }
+    showTabsAppearance();
+  });
+
   function closeTabsWin() {
-    if (tabsColorTrigger === tabsColorProperty) closeTabsColor();
+    closeTabIconPick();
+    closeTabsAppearance();
     tabsPickers.forEach((picker) => picker.close());
     closeAudienceConfirm();
     closeTabRoles();
@@ -3082,6 +3298,7 @@
   }
 
   function showTabList() {
+    closeTabIconPick();
     closeTabRoles();
     tw.screen = 'list';
     tw.editId = null;
@@ -3133,6 +3350,12 @@
     twSizeIncrease.disabled = tabsLarge;
     if (edit) {
       const tab = tabForRoleEditing();
+      twNameIcon.hidden = tabsDisplay === 'name';
+      if (!twNameIcon.hidden && tab) {
+        const icon = createTabIcon(tab.id, tab.icon) ?? el('span', 'tabs__icon', '&#xEADD;');
+        icon.setAttribute('aria-hidden', 'true');
+        twNameIcon.replaceChildren(icon);
+      }
       const showAudience = canEditTabRoles(tab);
       const audience = tab?.audience ?? 'roles';
       twAudience.hidden = !showAudience;
@@ -3185,6 +3408,28 @@
           visibilityButton +
           (canDeleteTab(t) ? '<button class="tw-row__cmd tw-row__cmd--del" type="button" data-cmd="delete" aria-label="Удалить"><span class="ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
+        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
+        if (tabsDisplay !== 'name' && stage.dataset.scenario === 'editor-user') {
+          const button = el('button', 'tw-row__icon-button');
+          button.type = 'button';
+          button.setAttribute('aria-label', 'Выбрать иконку вкладки');
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.setAttribute('aria-controls', 'iconPick');
+          button.setAttribute('aria-expanded', 'false');
+          renderRowIcon(button, t);
+          button.addEventListener('click', () => {
+            const anchor = $('.tw-row__rename', row)
+              ? button
+              : $('.tw-row__icon-button', editTabRow(t.id, true, false));
+            anchor.focus({ preventScroll: true });
+            openTabIconPick(anchor, t, () => {
+              renderRowIcon(anchor, t);
+              renderTabs();
+              twReset.disabled = tabsSnapshot() === tw.start;
+            });
+          });
+          row.append(button);
+        } else if (icon) row.append(icon);
         row.append(text);
         const names = canEditTabRoles(t) && t.audience !== 'mine' &&
           t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
@@ -3206,7 +3451,7 @@
     renderTabsWin();
   }
 
-  function editTabRow(id, renameOnly = false) {
+  function editTabRow(id, renameOnly = false, focusInput = true) {
     const tab = findTab(id);
     if (id != null && !renameOnly && canEditTabRoles(tab)) {
       showTabEdit(id);
@@ -3222,8 +3467,10 @@
     const input = $('input', form);
     input.value = tab?.title ?? '';
     if (id == null) input.placeholder = nextTabTitle();
+    const icon = $(':scope > :is(.tabs__icon, .tw-row__icon-button)', row);
     row.replaceChildren(form);
-    input.focus();
+    if (icon) row.prepend(icon);
+    if (focusInput) input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3247,11 +3494,12 @@
       e.stopPropagation();
       renderTabsWin();
     });
+    return row;
   }
 
   twList.addEventListener('mousedown', (e) => {
     const row = e.target.closest('.tw-row');
-    if (!row || e.target.closest('[data-cmd]') || $('.tw-row__rename', row)) return;
+    if (!row || e.target.closest('[data-cmd], .tw-row__icon-button') || $('.tw-row__rename', row)) return;
     const id = +row.dataset.id;
     startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : editTabRow(id)));
   });
@@ -3331,6 +3579,7 @@
     }
     if (action === 'copy' && tabs.length < maxTabs) {
       const copy = makeTab(nextTabId++, tab.title);
+      if (tab.icon !== undefined) copy.icon = tab.icon;
       tabs.splice(tabs.indexOf(tab) + 1, 0, copy);
       activeTab = copy.id;
       tabsChanged();
@@ -3448,6 +3697,14 @@
       group.dataset.group = gi;
       if (g.title) group.append(el('div', 'icon-pick__title', g.title));
       const grid = el('div', 'icon-pick__grid');
+      if (gi === 0 && pick.tabIcon) {
+        const remove = el('button', 'icon-pick__btn', '<span class="ico24" aria-hidden="true">&#xE66C;</span>');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Убрать иконку');
+        remove.classList.toggle('is-current', cur === null);
+        remove.addEventListener('click', () => { const { apply } = pick; closeIconPick(); apply(null); });
+        grid.append(remove);
+      }
       for (const ic of g.icons) {
         const b = el('button', 'icon-pick__btn', `<span class="${ic.font === 'cbuc' ? 'ico' : 'ico24'}">${ic.ch}</span>`);
         b.type = 'button';
@@ -3477,7 +3734,7 @@
     [...iconPickTabs.children].forEach((t, i) => t.classList.toggle('is-active', i === active));
   });
 
-  function openIconPick(anchor = smeIcon, cur, apply) {
+  function openIconPick(anchor = smeIcon, cur, apply, tabIcon = false) {
     if (anchor === smeIcon) {
       stopTitleEdit(true);
       ed.selected = null;
@@ -3485,22 +3742,61 @@
       cur = ed.draft.icon;
       apply = (ic) => commit({ ...cloneDraft(ed.draft), icon: ic });
     }
-    pick = { anchor, cur, apply };
+    pick = { anchor, cur, apply, tabIcon };
     renderIconPick();
     $('#iconPickSearch').value = '';
     iconPick.hidden = false;
+    iconPick.classList.toggle('icon-pick--tab', tabIcon);
     iconPickList.scrollTop = 0;
     anchor.classList.add('is-active');
-    // Панель — поверх иконки: левый верхний угол панели в левом верхнем углу иконки (как окна «Меню» и «Логотип»).
     const r = stageRect(anchor);
-    iconPick.style.left = Math.round(Math.max(0, Math.min(r.left, 1600 - iconPick.offsetWidth))) + 'px';
-    iconPick.style.top = Math.round(Math.max(0, Math.min(r.top, 900 - iconPick.offsetHeight))) + 'px';
+    let { left, top } = r;
+    if (tabIcon) {
+      const trigger = stageRect(anchor.querySelector('.tabs__icon'));
+      const first = stageRect(iconPickList.querySelector('.icon-pick__btn > span'));
+      const panel = stageRect(iconPick);
+      left = panel.left + trigger.left + trigger.width / 2 - first.left - first.width / 2;
+      top = r.top + r.height;
+    }
+    iconPick.style.left = Math.round(Math.max(0, Math.min(left, stage.clientWidth - iconPick.offsetWidth))) + 'px';
+    iconPick.style.top = Math.round(Math.max(0, Math.min(top, stage.clientHeight - iconPick.offsetHeight))) + 'px';
   }
   function closeIconPick() {
     iconPick.hidden = true;
     pick?.anchor.classList.remove('is-active');
+    if (pick?.tabIcon) pick.anchor.setAttribute('aria-expanded', 'false');
     pick = null;
   }
+
+  function closeTabIconPick() {
+    if (pick?.tabIcon) closeIconPick();
+  }
+
+  function renderRowIcon(button, tab) {
+    const icon = createTabIcon(tab.id, tab.icon) ?? el('span', 'tabs__icon', '&#xEADD;');
+    icon.setAttribute('aria-hidden', 'true');
+    button.replaceChildren(icon);
+  }
+
+  function openTabIconPick(anchor, tab, update) {
+    if (pick?.anchor === anchor) { closeIconPick(); return; }
+    if (!tab) return;
+    openIconPick(anchor, tabIconValue(tab.id, tab.icon), (icon) => {
+      tab.icon = icon;
+      update();
+      anchor.focus({ preventScroll: true });
+    }, true);
+    anchor.setAttribute('aria-expanded', 'true');
+  }
+
+  twNameIcon.addEventListener('click', () => openTabIconPick(twNameIcon, tabForRoleEditing(), tabsChanged));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !pick?.tabIcon) return;
+    event.stopImmediatePropagation();
+    const { anchor } = pick;
+    closeTabIconPick();
+    anchor.focus({ preventScroll: true });
+  }, true);
 
   smeIcon.addEventListener('click', () => (iconPick.hidden ? openIconPick() : closeIconPick()));
   $('#iconPickClose').addEventListener('click', closeIconPick);

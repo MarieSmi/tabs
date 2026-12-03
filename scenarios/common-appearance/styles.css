@@ -14,6 +14,29 @@
 *{box-sizing:border-box;margin:0}
 html,body{background:#fafafa;min-height:100%}
 html{overflow:auto}
+.embedded-appearance,
+.embedded-appearance body {
+  background: transparent;
+  overflow: hidden;
+}
+.embedded-appearance body { visibility: hidden; }
+.embedded-appearance :is(#socialList, #socialColor, #socialStyle, #socialSize) { visibility: visible; }
+.embedded-appearance #socialList {
+  position: fixed;
+  box-shadow: var(--appearance-shadow);
+  left: var(--appearance-left, 8px) !important;
+  top: var(--appearance-top, 8px) !important;
+}
+.embedded-appearance #socialColor { position: fixed; }
+.embedded-appearance #socialList > .pe__head { cursor: default; }
+.embedded-appearance #socialShapeSettings .social-shape__chips { display: none; }
+.embedded-appearance #socialShapeForm [data-shape-property],
+.embedded-appearance #socialShapeForm[data-tabs-display="icon"] [data-requires-content="text"],
+.embedded-appearance #socialShapeForm[data-tabs-display="name"] [data-requires-content="icon"],
+.embedded-appearance #socialShapeForm [data-requires-content="caption"] {
+  display: none;
+}
+.embedded-appearance .social-shape__font-select select:disabled { cursor: default; opacity: 1; }
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 
 /* Сцена 1600×900 внутри отдельного сценария. */
