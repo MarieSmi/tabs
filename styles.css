@@ -1706,6 +1706,9 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   padding: 0;
   gap: var(--offset-offset_2xs, 4px);
 }
+.tw-widget-properties .pge:is([data-pe-editor="background"], [data-pe-editor="shadow"]) {
+  gap: var(--offset-offset_3xs);
+}
 .tabs-win .tw-style {
   font-size: var(--font-font-size-font-size_m, 14px);
   font-weight: var(--font-font-weight-regular);
