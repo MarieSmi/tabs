@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/left-sidebar/left-sidebar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/button/button.css">
   <link rel="stylesheet" href="scenarios/common-appearance/color-dialog.css">
@@ -43,7 +42,7 @@
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="undoBtn" aria-label="Отменить" disabled><span class="btn__icon">&#xE6CF;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="redoBtn" aria-label="Повторить" disabled><span class="btn__icon">&#xE6CA;</span></button>
             <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerReset" aria-label="Сбросить изменения" title="Сбросить изменения" aria-expanded="false" aria-controls="headerResetMenu"><span class="btn__icon" aria-hidden="true">&#xE629;</span></button>
-            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" title="Опубликовать изменения" aria-expanded="false" aria-controls="headerPublishMenu"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
+            <button class="btn btn--ghost btn--style-label btn--icon ch-cmd" type="button" id="headerPublish" aria-label="Опубликовать" title="Опубликовать изменения" aria-haspopup="dialog"><span class="btn__icon" aria-hidden="true">&#xE631;</span></button>
             <div class="ch-zoom">
               <span class="ch-zoom__sep"></span>
               <button class="btn btn--ghost btn--style-label btn--size-m btn--icon ch-zoom__btn" type="button" aria-label="Уменьшить"><span class="btn__icon">&#xE6EA;</span></button>
@@ -596,9 +595,7 @@
         </div>
         <div class="mw-menu rp-scope-menu" id="rpScopeMenu" role="group" hidden>
           <div class="mw-menu__list">
-            <div class="icon-menu__title rp-scope-menu__title" hidden><span><span class="menu-baseline" aria-hidden="true"></span>Опубликовать изменения</span></div>
             <button class="mw-menu__item" type="button"><span class="mw-menu__text">Все</span></button>
-            <button class="mw-menu__item rp-scope-menu__structure" type="button" data-structure="true" hidden><span class="mw-menu__text">Состав и порядок вкладок</span></button>
             <div class="rp-scope-menu__caption">Вкладку</div>
             <div class="rp-scope-menu__tabs" id="rpScopeTabs"></div>
           </div>
@@ -812,7 +809,6 @@
       <!-- Окно «Навигация» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18772:35266): список вкладок / одна вкладка -->
       <section class="set-win tabs-win" id="tabsWin" hidden aria-labelledby="twTitle">
         <div class="set-win__head pe__head">
-          <button class="tw-back" type="button" id="twBack" aria-label="Назад"><img src="assets/img/back-arrow.svg" width="7.5" height="13" alt=""></button>
           <span class="set-win__title" id="twTitle">Навигация</span>
           <button class="tw-plus" type="button" id="twPlus" aria-label="Добавить вкладку"><span class="ico">&#xEADD;</span></button>
           <div class="pe__cmds">
@@ -871,36 +867,33 @@
             </div>
           </div>
         </div>
-        <div class="set-win__body tw-edit" id="twEdit">
-          <div class="tw-name-field">
-            <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-name-icon" id="twNameIcon" aria-label="Выбрать иконку вкладки" aria-haspopup="dialog" aria-controls="iconPick" aria-expanded="false" hidden></button>
-            <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
-          </div>
-          <div class="tw-audience" id="twAudience" hidden>
-            <span id="twAudienceLabel">Для кого</span>
-            <div class="tumbler" role="radiogroup" aria-labelledby="twAudienceLabel">
-              <label class="tumbler__item">
-                <input class="tumbler__input" type="radio" name="tabAudience" value="mine">
-                <span class="tumbler__caption">Моя</span>
-              </label>
-              <label class="tumbler__item">
-                <input class="tumbler__input" type="radio" name="tabAudience" value="roles" checked>
-                <span class="tumbler__caption">Для ролей</span>
-              </label>
+        <section class="set-win tw-edit-window" id="twEditWindow" role="dialog" aria-labelledby="twEditTitle" hidden>
+          <div class="set-win__head pe__head">
+            <span class="set-win__title" id="twEditTitle">Вкладка</span>
+            <div class="pe__cmds">
+              <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="twEditReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
+              <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" id="twEditDone" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
+              <button class="sw-close pe__close close-button close-button--link-button" type="button" id="twEditClose" aria-label="Закрыть"></button>
             </div>
           </div>
-          <div class="tw-access">
-            <button class="btn btn--link btn--style-link btn--size-m" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
-            <div class="tw-access__selection" id="twRoleSelection" hidden>
-              <ul class="tw-access__roles" id="twRoleNames" aria-label="Выбранные роли"></ul>
-              <button class="tw-access__count" id="twRoleCount" type="button" aria-label="Открыть выбор ролей" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false"></button>
-              <div class="tw-access__actions">
-                <button type="button" id="twRoleMore" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">+ещё</button>
-                <button type="button" id="twRoleClear">Очистить</button>
+          <div class="set-win__body tw-edit" id="twEdit">
+            <div class="tw-name-field">
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-name-icon" id="twNameIcon" aria-label="Выбрать иконку вкладки" aria-haspopup="dialog" aria-controls="iconPick" aria-expanded="false" hidden></button>
+              <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="tw-access">
+              <button class="btn btn--link btn--style-link btn--size-m" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
+              <div class="tw-access__selection" id="twRoleSelection" hidden>
+                <ul class="tw-access__roles" id="twRoleNames" aria-label="Выбранные роли"></ul>
+                <button class="tw-access__count" id="twRoleCount" type="button" aria-label="Открыть выбор ролей" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false"></button>
+                <div class="tw-access__actions">
+                  <button type="button" id="twRoleMore" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">+ещё</button>
+                  <button type="button" id="twRoleClear">Очистить</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
         <div class="pe__body tw-widget-properties">
           <div class="pe__card pe__card--size">
             <div class="pe__size-editor" data-pe-editor="size"></div>
@@ -1064,7 +1057,7 @@
           <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
           <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
           <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
-          <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text"><span class="menu-baseline" aria-hidden="true"></span>Опубликовать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
+          <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-haspopup="dialog"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text">Опубликовать</span></button>
           <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
@@ -1118,18 +1111,6 @@
           <div class="confirm__head"><span class="confirm__marker"></span></div>
           <div class="confirm__content">
             <p class="confirm__message" id="tabsDelConfirmMsg">Вы собираетесь удалить все пользовательские вкладки. Продолжить?</p>
-          </div>
-          <div class="confirm__footer">
-            <button class="confirm__btn confirm__btn--primary" type="button" data-answer="yes">Да</button>
-            <button class="confirm__btn" type="button" data-answer="cancel">Отмена</button>
-          </div>
-        </div>
-      </div>
-      <div class="confirm-layer" id="tabAudienceConfirm" hidden>
-        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="tabAudienceConfirmMsg">
-          <div class="confirm__head"><span class="confirm__marker"></span></div>
-          <div class="confirm__content">
-            <p class="confirm__message" id="tabAudienceConfirmMsg">Вкладка снимется с публикации и будет доступна только вам. Продолжить?</p>
           </div>
           <div class="confirm__footer">
             <button class="confirm__btn confirm__btn--primary" type="button" data-answer="yes">Да</button>

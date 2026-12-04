@@ -903,7 +903,7 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-more-item__arrow .ico { color: #656c87; padding-bottom: 1px; }
 .rp-more-item__arrow[hidden] { display: none; }
 .mw-menu.rp-scope-menu { right: 100%; width: 200px; }
-:is(#headerPublishMenu, #headerResetMenu) { right: auto; }
+#headerResetMenu { right: auto; }
 .mw-menu.rp-scope-menu:has(.rp-scope-menu__title:not([hidden])) {
   width: max-content;
   max-width: 320px;
@@ -943,7 +943,7 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-scope-menu .mw-menu__item { padding-inline: 12px 16px; }
 .rp-scope-menu :is(.mw-menu__item, .rp-scope-menu__caption)[hidden],
 .rp-scope-menu .mw-menu__item:disabled { display: none; }
-:is(#headerPublishMenu, #headerResetMenu, #tabDotsScope) .mw-menu__text {
+:is(#headerResetMenu, #tabDotsScope) .mw-menu__text {
   display: block; flex: 1 1 auto; padding-block: 6px; line-height: 20px;
   white-space: normal; overflow-wrap: anywhere;
 }
@@ -1687,15 +1687,14 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
               0 0 var(--blur-shadow-blur_a, 15px) var(--color-shadow-color_a, #0000001f);
 }
 .tabs-win .set-win__title { padding-right: 8px; }
-.tabs-win:not(.is-edit) .set-win__title { padding-left: var(--offset-offset_s); }
-.tabs-win.is-edit .set-win__title { padding-left: 0; }
-.tw-back { display: none; flex: none; width: 28px; height: 28px; margin: 0 6px 0 8px; border-radius: 50%; align-items: center; justify-content: center; background: #fff; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)); }
-.tw-back img { display: block; margin-right: 1px; }
-.tw-back:hover { filter: drop-shadow(0 0 3px rgba(0, 0, 0, .1)) brightness(.97); }
-.tabs-win.is-edit .tw-back { display: flex; }
+.tabs-win .set-win__title { padding-left: var(--offset-offset_s); }
+.tw-edit-window {
+  inset: var(--offset-offset_s, 8px) var(--offset-offset_s, 8px) auto auto;
+  width: calc(100% - var(--offset-offset_l, 16px));
+}
+.tw-edit-window .set-win__head { cursor: default; }
 .tw-plus { flex: none; height: 24px; padding: 0 10px; border-radius: 100px; display: flex; align-items: center; background: rgba(51, 51, 51, .05); transition: background-color .12s; }
 .tw-plus:hover, .tw-plus.is-active { background: rgba(51, 51, 51, .1); } /* наведения в макете нет — подобрано */
-.tabs-win.is-edit .tw-plus, .tabs-win.is-edit .tw-list, .tabs-win:not(.is-edit) .tw-edit { display: none; }
 
 .tw-list { display: flex; flex-direction: column; padding: 8px 0; background: #fff; border-radius: 8px; }
 .tw-list { gap: var(--offset-offset_s, 8px); }
@@ -1713,8 +1712,8 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   letter-spacing: -.0141em;
   --social-color-preview: var(--tabs-accent, var(--accent2));
 }
-.tabs-win:is(.is-edit, .is-items-only) .tw-style { display: none; }
-.tabs-win:is(.is-edit, .is-items-only) .tw-widget-properties,
+.tabs-win.is-items-only .tw-style { display: none; }
+.tabs-win.is-items-only .tw-widget-properties,
 .tw-widget-properties [hidden],
 .tabs-win .pe__screen[hidden],
 .tabs-win.is-size-screen > :not(.pe__screen) { display: none; }
@@ -1776,9 +1775,14 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row__cmds { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }
 .tw-row:has(.tw-row__roles) .tw-row__cmds { background: #f3f4f8; box-shadow: 0 0 8px 6px #f3f4f8; }
 .tw-row__cmd { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.tw-row__cmd :is(.ico, .ico24) { color: var(--label); transition: color .12s; }
-.tw-row__cmd:is(:hover, [aria-expanded="true"]) :is(.ico, .ico24) { color: var(--text); }
-.tw-row__cmd--del .ico24, .tw-row__cmd--del:hover .ico24 { color: #c2140a; } /* icon/danger_icon-color */
+.tw-row__cmd:where(:not(.btn)) :is(.ico, .ico24) { color: var(--label); transition: color .12s; }
+.tw-row__cmd:where(:not(.btn)):hover :is(.ico, .ico24) { color: var(--text); }
+.tw-row__cmd.btn {
+  min-width: 24px;
+  padding: 0;
+}
+.tw-row__cmd.btn > .btn__icon { color: var(--btn-ic); }
+.tw-row__cmd.btn[aria-expanded="true"] .btn__icon { color: var(--icon-secondary_hover_icon-color); }
 .tw-row:hover { background: #f3f4f8; } /* background/hover_background-color (Figma 18715:97018) */
 .tw-row:is(:hover, :has(:focus-visible, [aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
 .tw-row.is-dragging { z-index: 1; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .12); cursor: grabbing; }
@@ -1820,8 +1824,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
   font: inherit; font-size: 16px; letter-spacing: -.2256px; color: var(--text);
 }
 .tw-input::placeholder, .tw-row__input::placeholder { color: var(--components-input-placeholder-color_inputtext, #8991a999); opacity: 1; }
-.tw-audience { display: flex; align-items: baseline; gap: var(--offset-offset_s, 8px); font-size: 14px; letter-spacing: -.1974px; color: var(--text-label_text-color, #8991a9); }
-.tw-audience[hidden] { display: none; }
 .tw-access :is(.btn, .tw-access__selection)[hidden] { display: none; }
 .tw-access__selection { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-height: 24px; font-size: 14px; line-height: 20px; letter-spacing: -.1974px; }
 .tw-access__roles { display: contents; }
@@ -1914,11 +1916,10 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
 .tab-dots .icon-menu__item[hidden] { display: none; }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
-:is(#tabDotsDownload, #tabDotsPublish)[aria-expanded="true"] { background: var(--menu-item-hover); }
-:is(#tabDotsDownload, #tabDotsPublish) .rp-more-item__arrow { margin-left: auto; }
+#tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
+#tabDotsDownload .rp-more-item__arrow { margin-left: auto; }
 #tabDotsScope { width: max-content; }
 #tabDotsScope.is-right { left: 100%; right: auto; }
-.menu-baseline { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
 /* ---------- Тултип ---------- */
 .tooltip {
