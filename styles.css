@@ -490,6 +490,43 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* ---------- Середина: общая шапка страницы ---------- */
 .page { display: flex; flex-direction: column; height: 100%; padding-left: 8px; box-sizing: border-box; font-family: "Inter", sans-serif; color: var(--c-text-strong); }
 .page[hidden] { display: none; }
+
+.properties-comparison {
+  background: var(--background-unaccented_background-color);
+}
+.properties-reference {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 849px;
+  height: 100%;
+  border: 0;
+}
+.properties-comparison :is(.ctor-header, .accordion, .content__side, .right-panel),
+.properties-comparison #pageMain > :not(#tabsWidget) {
+  display: none;
+}
+.properties-comparison:not(.is-mobile) .content {
+  top: 56px;
+  left: 873px;
+  width: max-content;
+  max-width: calc(100% - 897px);
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+.properties-comparison .content__mid {
+  width: max-content;
+  max-width: 100%;
+  margin-left: 0;
+  overflow: visible;
+}
+.properties-comparison #pageMain {
+  padding-left: 0;
+}
+.properties-comparison .tabs-w {
+  align-self: flex-start;
+  max-width: 100%;
+}
 /* высота шапки постоянная (10 + поле 24 + 7) — во всех сценариях и на скелетоне, что бы в ней ни стояло */
 .pg-head { flex: none; height: 41px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 0 7px 4px; }
 .pg-search {
@@ -530,13 +567,17 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-tab.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: var(--accent2); }
 #tabsWidget .pg-tab.is-active { color: var(--tabs-accent, var(--accent2)); }
 #tabsWidget .pg-tab:not(.is-active) { color: var(--tabs-rest-color, var(--c-name)); }
-#tabsWidget .pg-tab.is-active::after { background: var(--tabs-accent, var(--accent2)); }
+#tabsWidget .pg-tab.is-active::after { background: var(--tab-active-marker, var(--tabs-accent, var(--accent2))); }
 #tabsWidget.tabs--style-default .pg-tab.is-active {
   color: var(--tabs-accent, var(--tabs-sel-fg));
   font-weight: var(--tabs-sel-fw);
 }
-#tabsWidget.tabs--style-default .pg-tab.is-active::after { background: var(--tabs-accent, var(--tabs-sel-mk)); }
+#tabsWidget.tabs--style-default .pg-tab.is-active::after { background: var(--tab-active-marker, var(--tabs-accent, var(--tabs-sel-mk))); }
 .pg-tab:not(.is-active):hover::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: #e5e7eb; } /* extra/marker_hover_color (Figma xMQ3ZEN4AUINgwjVoxR8hS 16016:204167) */
+#tabsWidget { --tabs-hover-marker-default: #e5e7eb; }
+#tabsWidget .pg-tab:not(.is-active):hover::after {
+  background: var(--tab-hover-marker, var(--tabs-hover-marker-default));
+}
 /* ширина вкладки — по жирному начертанию, чтобы не прыгала при выборе */
 #tabsWidget .pg-tab:not(.is-active, :hover) {
   --tab-family: var(--tab-rest-family);

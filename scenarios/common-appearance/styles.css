@@ -604,6 +604,17 @@ body.is-resizing{cursor:ew-resize;user-select:none}
 .social-shape__states button[aria-pressed="true"] { color: var(--text-text-color); }
 .social-shape__states button[aria-pressed="true"]::after { background: var(--extra-item_selected_color, #05121e); }
 .social-shape .social-appearance__row { gap: 8px; }
+.social-appearance__card--aligned {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  column-gap: var(--offset-offset_s, 8px);
+}
+.social-appearance__card--aligned > .social-appearance__row:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
 .social-shape__geometry:has(.social-shape__edges:not([hidden])) { align-items: flex-start; }
 .social-shape__geometry .pe__num { width: 56px; gap: 4px; }
 .social-shape__geometry .social-shape__border-width { width: 38px; }

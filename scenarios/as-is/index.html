@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Как сейчас</title>
   <style>
-    body { margin: 0; background: white; }
+    body { margin: 0; background: white; overflow-x: clip; }
     .reference {
       position: relative;
       width: 825px;
@@ -39,7 +39,10 @@
     .reference--tabs img { left: -95px; top: -46px; width: 917px; height: 373px; }
     .reference--tabs .toolbar { clip-path: inset(46px 694px 288px 95px round 17px); }
     .reference--tabs .widget { clip-path: inset(93px 456px 181px 95px); }
-    .reference--tabs .settings { clip-path: inset(87px 100px 46px 467px round 12px); }
+    .reference--tabs .settings {
+      clip-path: inset(87px 100px 46px 467px round 12px);
+      transform: translateX(103px);
+    }
   </style>
 </head>
 <body>

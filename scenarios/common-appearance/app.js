@@ -1708,7 +1708,8 @@
       if (field.type === 'checkbox') field.checked = values[field.name];
       else if (field.value !== String(values[field.name])) field.value = values[field.name];
     }
-    for (const property of ['text', 'icon']) {
+    socialShapeForm.querySelector('[data-tabs-marker]').hidden = shapeState === 'rest';
+    for (const property of ['text', 'icon', 'marker']) {
       const swatch = socialShapeForm.querySelector(`[data-shape-picker="${property}"]`);
       const value = values[property];
       const color = typeof value === 'string' ? readShapeColor(value) : value;

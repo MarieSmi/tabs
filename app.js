@@ -139,7 +139,8 @@
   // Рамка демо — модуль demo-frame (github.com/MarieSmi/ui-kit): шапка, сцена 1600×900 и вспомогательная панель
   // справа масштабируются как одно целое. Выбранный сценарий — в data-scenario у сцены, подсценарий вилки — в data-variant.
   let scale = 1;
-  const asIsScenario = { id: 'as-is', title: 'Как сейчас', path: 'scenarios/as-is/index.html' };
+  const propertiesScenario = { id: 'properties-editor', title: 'Окно редактора свойств' };
+  let propertiesReference;
   const appearanceScenarios = [
     { id: 'simple-settings', title: 'Простая настройка', mode: 'grouped' },
     { id: 'advanced-settings-v1', title: 'Расширенная настройка v1', mode: 'advanced' },
@@ -160,7 +161,7 @@
     scenarios: [
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
-      { group: '', items: [asIsScenario] },
+      { group: '', items: [propertiesScenario] },
     ],
     bottomScenarios: [
       { group: 'Вспомогательные сценарии', items: appearanceScenarios },
@@ -185,9 +186,18 @@
   });
 
   function selectDemoScenario(selection) {
-    const appearanceScenario = selection.scenario === asIsScenario.id
-      ? asIsScenario
-      : appearanceScenarios.find(({ id }) => id === selection.scenario);
+    const compareProperties = selection.scenario === propertiesScenario.id;
+    if (!compareProperties && propertiesReference) {
+      closeTabsWin();
+      selectTabs(false);
+      propertiesReference.remove();
+      propertiesReference = null;
+      stage.classList.remove('properties-comparison');
+      updatePage();
+      if (selection.scenario === stage.dataset.scenario) return;
+    }
+
+    const appearanceScenario = appearanceScenarios.find(({ id }) => id === selection.scenario);
     if (appearanceScenario) {
       if (!appearanceDemo) {
         suspendedStageContent = Array.from(stage.children).filter((child) => !child.inert);
@@ -208,7 +218,21 @@
       appearanceDemo = null;
       suspendedStageContent.forEach((child) => { child.inert = false; });
       suspendedStageContent = [];
-      if (selection.scenario === stage.dataset.scenario) return;
+      if (!compareProperties && selection.scenario === stage.dataset.scenario) return;
+    }
+    if (compareProperties) {
+      if (stage.dataset.scenario !== 'editor-admin') changeScenario({ scenario: 'editor-admin' });
+      setMobile(false);
+      if (!propertiesReference) {
+        propertiesReference = el('iframe', 'properties-reference');
+        propertiesReference.title = 'Как сейчас';
+        propertiesReference.src = 'scenarios/as-is/index.html';
+        stage.prepend(propertiesReference);
+      }
+      stage.classList.add('properties-comparison');
+      updatePage();
+      openTabsWin();
+      return;
     }
     changeScenario(selection);
   }
@@ -663,7 +687,7 @@
   // ---------- Навигация ----------
   // Главная или скелетон страницы раздела (один на все разделы).
   function updatePage() {
-    const page = state.page.section ? 'skeleton' : 'main';
+    const page = state.page.section && !stage.classList.contains('properties-comparison') ? 'skeleton' : 'main';
     pageMain.hidden = page !== 'main';
     pageSkeleton.hidden = page !== 'skeleton';
     stage.classList.toggle('is-skeleton', page === 'skeleton');
@@ -2589,7 +2613,7 @@
     stage.style.setProperty('--tabs-rest-color', tabsRgba(rest));
     const appearance = tabsAppearance[tabsStyle] ?? {};
     for (const state of ['rest', 'hover', 'active']) {
-      const { family, fontSize, bold, italic, underline, strike, iconSize, gap, icon, text } = appearance[state] ?? {};
+      const { family, fontSize, bold, italic, underline, strike, iconSize, gap, icon, text, marker } = appearance[state] ?? {};
       const decoration = [underline && 'underline', strike && 'line-through'].filter(Boolean).join(' ');
       const properties = {
         family, size: fontSize && fontSize + 'px',
@@ -2600,6 +2624,7 @@
         gap: gap == null ? '' : gap + 'px',
         icon: icon && tabsRgba(icon),
         text: text && tabsRgba(text),
+        marker: marker && tabsRgba(marker),
       };
       for (const [property, value] of Object.entries(properties)) {
         tabsList.style.setProperty(`--tab-${state}-${property}`, value ?? '');
@@ -2619,6 +2644,7 @@
     tabsW.append(sample);
     const states = {};
     const defaults = {};
+    const hoverMarker = getComputedStyle(tabsW).getPropertyValue('--tabs-hover-marker-default').trim();
     for (const state of ['rest', 'hover', 'active']) {
       sample.classList.toggle('is-active', state === 'active');
       const css = getComputedStyle(caption);
@@ -2634,6 +2660,7 @@
         gap: parseFloat(iconCss.marginLeft) + parseFloat(iconCss.marginRight),
         icon: iconCss.color,
         text: { active: activeDefault, rest: restDefault, hover: rest }[state],
+        marker: { active, hover: { hex: hoverMarker, opacity: 100 } }[state],
       };
       states[state] = { ...defaults[state], ...appearance[state] };
     }
@@ -3177,8 +3204,10 @@
     }
     const r = stageRect(tabsW);
     const left = trigger.id === 'tabsItems' ? r.left : r.left + r.width + 8;
-    tabsWin.style.left = Math.round(Math.min(left, 1600 - tabsWin.offsetWidth)) + 'px';
-    tabsWin.style.top = Math.round(Math.max(0, r.top)) + 'px';
+    const rightEdge = stage.clientWidth - tabsWin.offsetWidth;
+    const belowWidget = propertiesReference && left > rightEdge;
+    tabsWin.style.left = Math.round(belowWidget ? r.left : Math.min(left, rightEdge)) + 'px';
+    tabsWin.style.top = Math.round(belowWidget ? r.top + r.height + 8 : Math.max(0, r.top)) + 'px';
     selectTabs(true);
     tw.trigger?.classList.remove('is-selected');
     tw.trigger = trigger;
