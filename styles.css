@@ -629,7 +629,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-tab__text::after { content: attr(data-text); font-weight: 600; height: 0; visibility: hidden; }
 
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
-/* наведение — рамка info 60%, выделение — сплошная рамка и тулбар «+ ⚙ ⋯» над виджетом (40px вверх) */
+/* Наведение — рамка info 60%, выделение — сплошная рамка и тулбар над виджетом (40px вверх). */
 .stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabDotsMenu [data-act="add"], #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
@@ -642,8 +642,30 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tabs-w__toolbar { position: absolute; left: 0; right: 0; top: -40px; display: none; pointer-events: none; }
 .tabs-w.is-selected .tabs-w__toolbar { display: flex; }
 .tabs-w__bar { flex: none; direction: ltr; pointer-events: auto; }
-#tabsItems .tb__icon { font-size: var(--icon-icon_size-icon-size_s, 16px); }
-#tabsItems[hidden], .stage.tabs-at-limit #tabsPlus { display: none; }
+#tabsItems .tb__icon,
+#tabsStyleToggle .tb__icon { font-size: var(--icon-icon_size-icon-size_s, 16px); }
+#tabsStyleToggle .tb__icon { font-family: var(--icon-font-family-s_icon_font-family, cbuc-icons); }
+#tabsStyleMenu { left: 0; top: 0; z-index: 20; }
+#tabsStyleMenu[hidden] { display: none; }
+#tabsStyleMenu .social-style__tile { padding: 4px 12px 8px; }
+#tabsStyleMenu .tabs-style-sample { min-height: var(--inline_height-inline_height_xl); }
+#tabsWidget .pg-tab, #tabsStyleMenu .tabs-style-sample { padding-block-start: 0; }
+:is(#tabsStyleMenu [data-value="default"], #twStyleToggle[data-value="default"]) .tabs-style-sample {
+  color: var(--extra-item_selected_color);
+  font-weight: var(--font-font-weight-regular);
+}
+:is(#tabsStyleMenu [data-value="default"], #twStyleToggle[data-value="default"]) .tabs-style-sample::after { background: var(--extra-item_selected_color); }
+#twStyleToggle { text-decoration: none; }
+#twStyleToggle .tabs-style-sample {
+  height: var(--inline_height-inline_height_m);
+  padding: 0;
+  font-size: inherit;
+}
+#twStyleToggle .tabs-style-sample::after { inset-inline: 0; }
+#tabsStyleMenu .tabs-nav-previews { margin-top: 6px; }
+#tabsStyleMenu .tabs-nav-preview { cursor: default; }
+#tabsStyleMenu .tabs-nav-preview > .btn { pointer-events: none; }
+#tabsStyleMenu .tabs-nav-preview .btn__icon { font-family: "Accordion-Font"; }
 .tabs-color__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--tabs-accent, var(--accent2)); }
 #tabsDel[hidden], #tabDotsMenu [data-act="delete"][hidden] { display: none; }
 /* правка названия по второму клику на активную вкладку — без подчёркивания, только каретка (всегда чёрная) */
@@ -1657,17 +1679,29 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 
 .tw-list { display: flex; flex-direction: column; padding: 8px 0; background: #fff; border-radius: 8px; }
 .tw-list { gap: var(--offset-offset_s, 8px); }
-.tabs-win .tw-style {
+.tabs-win .tw-style,
+.tabs-win .tw-widget-properties {
   margin-block-start: var(--offset-offset_2xs, 4px);
+}
+.tabs-win .tw-widget-properties {
+  padding: 0;
+  gap: var(--offset-offset_2xs, 4px);
+}
+.tabs-win .tw-style {
   font-size: var(--font-font-size-font-size_m, 14px);
   font-weight: var(--font-font-weight-regular);
   letter-spacing: -.0141em;
   --social-color-preview: var(--tabs-accent, var(--accent2));
 }
-.tabs-win.is-edit .tw-style { display: none; }
+.tabs-win:is(.is-edit, .is-items-only) .tw-style { display: none; }
+.tabs-win:is(.is-edit, .is-items-only) .tw-widget-properties,
+.tw-widget-properties [hidden],
+.tabs-win .pe__screen[hidden],
+.tabs-win.is-size-screen > :not(.pe__screen) { display: none; }
+.tabs-win > [data-pe-screen="size"] > .pe__body { padding: 0; }
+.tabs-win [data-pe-editor="size"] .pge__dim { pointer-events: none; }
 .tw-style > .pe__rows { row-gap: var(--offset-offset_s); }
 .tw-style > .pe__rows > .pe__row { block-size: var(--inline_height-inline_height_m); }
-#tabsColorToggle { display: none; }
 .tabs-win.is-appearance-open { visibility: hidden; }
 .tabs-appearance-frame {
   position: absolute;

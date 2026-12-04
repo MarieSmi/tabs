@@ -2018,6 +2018,12 @@
     }
     if (!socialShapeSettings.hidden) positionConstructorPopup(socialList, activeListTrigger);
   }
+  const shapeFontPreset = $('socialShapeFontPreset');
+  shapeFontPreset.addEventListener('click', () => {
+    const family = socialShapeForm.elements.family;
+    family.focus();
+    family.showPicker?.();
+  });
   socialShapeForm.addEventListener('click', handleShapeClick);
   socialShapeSettings.querySelector('.social-shape__states').addEventListener('click', handleShapeClick);
   shapeChips.addEventListener('click', ({ target }) => {
@@ -2830,11 +2836,18 @@
   if (embeddedAppearance) {
     document.documentElement.classList.add('embedded-appearance');
     socialShapeForm.elements.family.disabled = true;
+    shapeFontPreset.disabled = true;
     showItemToolbar(socialItems.querySelector('.social-item'));
     openSocialList({ currentTarget: socialItemGeneralToggle }, null, false);
     openSocialShape({ currentTarget: socialItemShapeToggle });
     $('socialListTitle').textContent = 'Оформление';
     socialShapeSettings.querySelector('[data-shape-state="active"]').textContent = 'Активный';
+    document.addEventListener('tabs-appearance-view', ({ detail: fontOnly }) => {
+      document.documentElement.classList.toggle('embedded-font', fontOnly);
+      $('socialListTitle').textContent = fontOnly ? 'Стили текста' : 'Оформление';
+      socialShapeForm.elements.family.disabled = !fontOnly;
+      shapeFontPreset.disabled = !fontOnly;
+    });
     document.addEventListener('tabs-appearance-values', ({ detail }) => {
       tabsAppearanceValues = detail;
       renderShapeFields();
