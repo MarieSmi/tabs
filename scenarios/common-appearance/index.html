@@ -187,9 +187,9 @@
                             <button type="button" class="social-settings__step" data-social-size-step="1" aria-label="Увеличить размер пункта">&#xEADD;</button>
                           </div>
                           <div class="pe__cmds">
-                            <button type="button" class="pe__reset" aria-label="Сбросить изменения" disabled>&#xE629;</button>
-                            <button type="submit" form="socialSizeForm" class="pe__done" aria-label="Сохранить и выйти">&#xE75E;</button>
-                            <button type="button" class="pe__close" aria-label="Закрыть">&#xE66C;</button>
+                            <button type="button" class="pe__reset btn btn--link btn--style-label btn--icon" aria-label="Сбросить изменения" disabled><span class="btn__icon">&#xE629;</span></button>
+                            <button type="submit" form="socialSizeForm" class="pe__done btn btn--filled btn--style-success btn--icon btn--size-l" aria-label="Сохранить и выйти"><span class="btn__icon">&#xE75E;</span></button>
+                            <button type="button" class="pe__close close-button close-button--link-button" aria-label="Закрыть"></button>
                           </div>
                         </header>
                         <form class="pe__body" id="socialSizeForm">
@@ -255,9 +255,9 @@
                           <button type="button" class="pe__back" aria-label="Назад к настройкам" hidden>&#xEB9E;</button>
                           <h2 class="pe__name pe__name--static" id="socialListTitle">Соцсети</h2>
                           <div class="pe__cmds">
-                            <button type="button" class="pe__reset" aria-label="Сбросить изменения">&#xE629;</button>
-                            <button type="button" class="pe__done" aria-label="Сохранить и выйти">&#xE75E;</button>
-                            <button type="button" class="pe__close" aria-label="Закрыть">&#xE66C;</button>
+                            <button type="button" class="pe__reset btn btn--link btn--style-label btn--icon" aria-label="Сбросить изменения"><span class="btn__icon">&#xE629;</span></button>
+                            <button type="button" class="pe__done btn btn--filled btn--style-success btn--icon btn--size-l" aria-label="Сохранить и выйти"><span class="btn__icon">&#xE75E;</span></button>
+                            <button type="button" class="pe__close close-button close-button--link-button" aria-label="Закрыть"></button>
                           </div>
                         </header>
                         <div class="pe__body" id="socialListBody">
@@ -481,13 +481,14 @@
                           </div>
                           <div class="pe__card social-appearance__card social-appearance__card--aligned" data-requires-content="text">
                             <div class="social-appearance__row"><span class="pe__label">Текст</span><button type="button" class="social-shape__swatch" data-shape-picker="text" aria-label="Цвет текста" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button></div>
-                            <div class="social-appearance__row" data-tabs-marker hidden><span class="pe__label">Маркер</span><button type="button" class="social-shape__swatch" data-shape-picker="marker" aria-label="Цвет маркера" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button></div>
+                            <div class="social-appearance__row" data-shape-property="marker" hidden><span class="pe__label">Маркер</span><div class="social-shape__marker-editor"><button type="button" class="social-shape__swatch" data-shape-picker="marker" aria-label="Цвет маркера" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button><button type="button" class="pe__x" data-clear="marker" aria-label="Сбросить цвет маркера">&#xE66C;</button></div></div>
                           </div>
                           <div class="pe__card social-appearance__card" data-requires-content="icon">
                             <div class="social-appearance__row"><strong>Иконка</strong><button type="button" class="social-shape__swatch" data-shape-picker="icon" aria-label="Цвет иконки" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button><label class="pe__num"><input class="pe__num-value" type="number" min="1" step="1" name="iconSize" aria-label="Размер иконки, пиксели"></label><span class="pe__label social-shape__gap" data-requires-content="caption">Отступ</span><label class="pe__num" data-requires-content="caption"><input class="pe__num-value" type="number" min="0" step="1" name="gap" aria-label="Отступ иконки, пиксели"></label></div>
                           </div>
                           </form>
                           <div class="pe__chips social-appearance__chips social-shape__chips" aria-label="Дополнительные свойства" hidden>
+                            <button type="button" class="chips chips--add chips--add-contrast" data-shape-chip="marker" hidden>Маркер</button>
                             <button type="button" class="chips chips--add chips--add-contrast" data-shape-chip="radius">Скругления</button>
                             <button type="button" class="chips chips--add chips--add-contrast" data-shape-chip="border" data-shape-picker="border" data-border-enabled="true" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor">Границы</button>
                             <button type="button" class="chips chips--add chips--add-contrast" data-shape-chip="background" data-shape-picker="background" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor">Фон</button>

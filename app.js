@@ -2611,7 +2611,8 @@
     stage.style.setProperty('--tabs-rest-color', tabsRgba(rest));
     const appearance = tabsAppearance[tabsStyle] ?? {};
     for (const state of ['rest', 'hover', 'active']) {
-      const { family, fontSize, bold, italic, underline, strike, iconSize, gap, icon, text, marker } = appearance[state] ?? {};
+      const { family, fontSize, bold, italic, underline, strike, iconSize, gap, icon, text, marker,
+        radius, radiusCorners, border, borderWidth, borderSides, borderEnabled, stroke, background, shadow } = appearance[state] ?? {};
       const decoration = [underline && 'underline', strike && 'line-through'].filter(Boolean).join(' ');
       const properties = {
         family, size: fontSize && fontSize + 'px',
@@ -2622,7 +2623,14 @@
         gap: gap == null ? '' : gap + 'px',
         icon: icon && tabsRgba(icon),
         text: text && tabsRgba(text),
-        marker: marker && tabsRgba(marker),
+        marker: marker === null ? 'transparent' : marker && tabsRgba(marker),
+        radius: (radiusCorners ?? (radius == null ? [] : [radius])).map((value) => `${Number(value)}px`).join(' '),
+        'border-width': border || borderEnabled
+          ? (borderSides ?? [borderWidth ?? 1]).map((value) => `${Number(value)}px`).join(' ') : '',
+        'border-style': border || borderEnabled ? stroke || 'solid' : '',
+        'border-color': border && tabsRgba(border),
+        background: background && tabsRgba(background),
+        shadow: shadow && `0 2px 6px ${tabsRgba(shadow)}`,
       };
       for (const [property, value] of Object.entries(properties)) {
         tabsList.style.setProperty(`--tab-${state}-${property}`, value ?? '');

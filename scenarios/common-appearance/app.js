@@ -1139,7 +1139,8 @@
     const shapeProperty = trigger.dataset.shapePicker;
     if (embeddedAppearance && shapeProperty) {
       const base = tabsAppearanceValues?.defaults[shapeState][shapeProperty];
-      const defaultColor = typeof base === 'string' ? readShapeColor(base) : base;
+      const defaultColor = (typeof base === 'string' ? readShapeColor(base) : base)
+        ?? { hex: defaultSocialColor, opacity: 100 };
       if (!defaultColor) return;
       embeddedAppearance.dispatchEvent(new CustomEvent('tabs-appearance-color', {
         detail: {
@@ -1692,6 +1693,7 @@
     };
     for (const chip of shapeChips.children) {
       const { shapeChip: property } = chip.dataset;
+      if (property === 'marker') continue;
       const colorHidden = draftItemColorMode === 'brand' && (property === 'background' || property === 'shadow');
       const optional = !widget && !colorHidden && !populated[property] && !openedShapeProperties.has(property);
       socialShapeForm.querySelector(`[data-shape-property="${property}"]`).hidden = optional || (!widget && colorHidden);
@@ -1708,8 +1710,7 @@
       if (field.type === 'checkbox') field.checked = values[field.name];
       else if (field.value !== String(values[field.name])) field.value = values[field.name];
     }
-    socialShapeForm.querySelector('[data-tabs-marker]').hidden = shapeState === 'rest';
-    for (const property of ['text', 'icon', 'marker']) {
+    for (const property of ['text', 'icon', 'marker', 'background', 'border', 'shadow']) {
       const swatch = socialShapeForm.querySelector(`[data-shape-picker="${property}"]`);
       const value = values[property];
       const color = typeof value === 'string' ? readShapeColor(value) : value;
@@ -1718,6 +1719,17 @@
       swatch.dataset.hex = color?.hex ?? '';
       swatch.dataset.opacity = color?.opacity ?? 100;
     }
+    renderShapeGeometry(socialShapeForm, Boolean(values.borderEnabled || values.border), values.stroke || 'solid');
+    socialShapeForm.querySelector('[data-shape-picker="shadow"]').disabled = false;
+    for (const chip of shapeChips.children) {
+      const property = chip.dataset.shapeChip;
+      const populated = property === 'radius' ? values.radius != null || Boolean(values.radiusCorners)
+        : property === 'border' ? Boolean(values.borderEnabled || values.border)
+        : Boolean(values[property]);
+      chip.hidden = populated || openedShapeProperties.has(property);
+      socialShapeForm.querySelector(`[data-shape-property="${property}"]`).hidden = !chip.hidden;
+    }
+    shapeChips.hidden = [...shapeChips.children].every((chip) => chip.hidden);
     for (const button of socialShapeSettings.querySelectorAll('[data-shape-state]')) {
       button.setAttribute('aria-pressed', String(button.dataset.shapeState === shapeState));
     }
@@ -1948,6 +1960,7 @@
   }
 
   function clearShapeProperty(property, widget = editingWidgetAppearance()) {
+    if (property === 'marker') return { marker: null };
     if (property === 'radius') return { radius: widget ? undefined : null, radiusCorners: undefined };
     if (property === 'border') return { borderEnabled: false, border: undefined, borderWidth: undefined, borderSides: undefined, stroke: undefined };
     return { [property]: widget ? undefined : null };
@@ -2030,6 +2043,12 @@
     const chip = target.closest('[data-shape-chip]');
     if (!chip) return;
     const { shapeChip: property } = chip.dataset;
+    if (embeddedAppearance && property === 'marker') {
+      const { defaults } = tabsAppearanceValues;
+      editShapeFields({ marker: defaults[shapeState].marker ?? defaults.active.marker });
+      socialShapeForm.querySelector('[data-shape-picker="marker"]').focus({ preventScroll: true });
+      return;
+    }
     if (property === 'background') {
       openSocialColor({ currentTarget: chip });
       return;
@@ -2835,8 +2854,13 @@
   setAppearanceScenario(scenarioTitle ? mode : 'grouped');
   if (embeddedAppearance) {
     document.documentElement.classList.add('embedded-appearance');
-    socialShapeForm.elements.family.disabled = true;
-    shapeFontPreset.disabled = true;
+    for (const chip of shapeChips.children) {
+      chip.className = 'chips chips--optional';
+      const caption = document.createElement('span');
+      caption.className = 'chips__caption';
+      caption.textContent = chip.textContent;
+      chip.replaceChildren(caption);
+    }
     showItemToolbar(socialItems.querySelector('.social-item'));
     openSocialList({ currentTarget: socialItemGeneralToggle }, null, false);
     openSocialShape({ currentTarget: socialItemShapeToggle });
@@ -2845,8 +2869,6 @@
     document.addEventListener('tabs-appearance-view', ({ detail: fontOnly }) => {
       document.documentElement.classList.toggle('embedded-font', fontOnly);
       $('socialListTitle').textContent = fontOnly ? 'Стили текста' : 'Оформление';
-      socialShapeForm.elements.family.disabled = !fontOnly;
-      shapeFontPreset.disabled = !fontOnly;
     });
     document.addEventListener('tabs-appearance-values', ({ detail }) => {
       tabsAppearanceValues = detail;

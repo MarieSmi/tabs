@@ -650,12 +650,12 @@
 
       <!-- Окно настроек «Меню» -->
       <section class="set-win" id="menuWin" hidden aria-label="Меню">
-        <div class="set-win__head">
+        <div class="set-win__head pe__head">
           <span class="set-win__title">Меню</span>
-          <div class="set-win__cmds">
-            <button class="sw-reset" type="button" id="mwReset" aria-label="Сбросить настройки" disabled><span class="ico24">&#xE629;</span></button>
-            <button class="sw-done" type="button" id="mwDone" aria-label="Сохранить и закрыть"><span class="ico">&#xE75E;</span></button>
-            <button class="sw-close" type="button" id="mwClose" aria-label="Закрыть"><span class="ico24">&#xE66C;</span></button>
+          <div class="pe__cmds">
+            <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="mwReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" id="mwDone" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
+            <button class="sw-close pe__close close-button close-button--link-button" type="button" id="mwClose" aria-label="Закрыть"></button>
           </div>
         </div>
         <div class="set-win__body">
@@ -686,12 +686,12 @@
 
       <!-- Окно настроек «Логотип» -->
       <section class="set-win" id="logoWin" hidden aria-label="Логотип">
-        <div class="set-win__head">
+        <div class="set-win__head pe__head">
           <span class="set-win__title">Логотип</span>
-          <div class="set-win__cmds">
-            <button class="sw-reset" type="button" id="lwReset" aria-label="Сбросить настройки" disabled><span class="ico24">&#xE629;</span></button>
-            <button class="sw-done" type="button" aria-label="Сохранить и закрыть"><span class="ico">&#xE75E;</span></button>
-            <button class="sw-close" type="button" aria-label="Закрыть"><span class="ico24">&#xE66C;</span></button>
+          <div class="pe__cmds">
+            <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="lwReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
+            <button class="sw-close pe__close close-button close-button--link-button" type="button" aria-label="Закрыть"></button>
           </div>
         </div>
         <div class="lw-blocks">
@@ -811,14 +811,14 @@
 
       <!-- Окно «Навигация» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18772:35266): список вкладок / одна вкладка -->
       <section class="set-win tabs-win" id="tabsWin" hidden aria-labelledby="twTitle">
-        <div class="set-win__head">
+        <div class="set-win__head pe__head">
           <button class="tw-back" type="button" id="twBack" aria-label="Назад"><img src="assets/img/back-arrow.svg" width="7.5" height="13" alt=""></button>
           <span class="set-win__title" id="twTitle">Навигация</span>
           <button class="tw-plus" type="button" id="twPlus" aria-label="Добавить вкладку"><span class="ico">&#xEADD;</span></button>
-          <div class="set-win__cmds">
-            <button class="sw-reset" type="button" id="twReset" aria-label="Сбросить настройки" disabled><span class="ico24">&#xE629;</span></button>
-            <button class="sw-done" type="button" id="twDone" aria-label="Сохранить и закрыть"><span class="ico">&#xE75E;</span></button>
-            <button class="sw-close" type="button" id="twClose" aria-label="Закрыть"><span class="ico24">&#xE66C;</span></button>
+          <div class="pe__cmds">
+            <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="twReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" id="twDone" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
+            <button class="sw-close pe__close close-button close-button--link-button" type="button" id="twClose" aria-label="Закрыть"></button>
           </div>
         </div>
         <div class="tw-list" id="twList"></div>
@@ -989,13 +989,13 @@
            в «Настройке аккордеона» и «Подменю → Редактор». Встаёт справа от виджета, как «Вкладки» от виджета вкладок.
            Оно же — настройки пункта аккордеона в его редакторе (Figma 18585:28421): иконка у названия, «Наполнение пункта», «Закрепить пункт снизу» -->
       <section class="set-win item-win" id="itemWin" hidden aria-label="Настройка пункта">
-        <div class="set-win__head">
+        <div class="set-win__head pe__head">
           <span class="iw-icon" id="iwIcon" hidden></span>
           <span class="iw-title" id="iwTitle" spellcheck="false" contenteditable="plaintext-only"></span>
-          <div class="set-win__cmds">
-            <button class="sw-reset" type="button" id="iwReset" aria-label="Сбросить настройки" disabled><span class="ico24">&#xE629;</span></button>
-            <button class="sw-done" type="button" id="iwDone" aria-label="Сохранить и закрыть"><span class="ico">&#xE75E;</span></button>
-            <button class="sw-close" type="button" id="iwClose" aria-label="Закрыть"><span class="ico24">&#xE66C;</span></button>
+          <div class="pe__cmds">
+            <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="iwReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
+            <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" id="iwDone" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
+            <button class="sw-close pe__close close-button close-button--link-button" type="button" id="iwClose" aria-label="Закрыть"></button>
           </div>
         </div>
         <div class="iw-blocks">
