@@ -1786,8 +1786,9 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 }
 .tw-row__cmd.btn > .btn__icon { color: var(--btn-ic); }
 .tw-row__cmd.btn[aria-expanded="true"] .btn__icon { color: var(--icon-secondary_hover_icon-color); }
-.tw-row:hover { background: #f3f4f8; } /* background/hover_background-color (Figma 18715:97018) */
-.tw-row:is(:hover, :has(:focus-visible, [aria-expanded="true"])) .tw-row__cmds { opacity: 1; }
+#twList:not(:has(.tw-row.is-dragging)) .tw-row:hover { background: #f3f4f8; } /* background/hover_background-color (Figma 18715:97018) */
+#twList:not(:has(.tw-row.is-dragging)) .tw-row:hover .tw-row__cmds,
+.tw-row:has(:focus-visible, [aria-expanded="true"]) .tw-row__cmds { opacity: 1; }
 .tw-row.is-dragging { z-index: 1; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .12); cursor: grabbing; }
 .tw-row.is-dragging .tw-row__cmds { opacity: 0; }
 .tw-row:has(.tw-row__rename) { background: #f3f4f8; cursor: default; padding-right: 4px; padding-left: 8px; }

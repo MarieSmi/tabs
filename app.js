@@ -1209,22 +1209,23 @@
       JSON.stringify(draftSharedIds()) !== JSON.stringify(publishedSharedIds);
   }
 
-  function planPublication(id) {
+  function planPublication(id, beforeId) {
     const all = id === undefined;
-    const selected = unpublishedTabs().filter((tab) => all || tab.id === id);
-    const promoted = selected.filter(isTabPrivate);
-    const promotedIds = promoted.map((tab) => tab.id);
-    const retainedIds = (all ? draftSharedIds() : publishedSharedIds)
-      .filter((tabId) => !promotedIds.includes(tabId));
-    const ids = [...retainedIds, ...promotedIds];
+    const selected = unpublishedTabs().filter((tab) => all ? !isTabPrivate(tab) : tab.id === id && isTabPrivate(tab));
+    const promoted = all ? [] : selected;
+    const ids = all ? draftSharedIds() : [...publishedSharedIds];
+    if (promoted.length) {
+      const index = ids.indexOf(beforeId);
+      ids.splice(index < 0 ? ids.length : index, 0, promoted[0].id);
+    }
     const availableToAll = ids.some((tabId) => {
       const tab = selected.find((item) => item.id === tabId) ?? publishedTabs.get(tabId)?.tab;
       return tab && !tab.roleGroups?.length;
     });
-    return { selected, promoted, ids, all, availableToAll };
+    return { selected, promoted, ids, beforeId, all, availableToAll };
   }
 
-  function publishTabs({ selected, promoted, ids }) {
+  function publishTabs({ selected, promoted, ids, beforeId }) {
     for (const tab of selected) {
       delete tab.audience;
       delete tab.publicationWithdrawn;
@@ -1235,24 +1236,30 @@
     }
     for (const id of ids) publishedDeletedTabIds.delete(id);
     publishedSharedIds = ids;
-    tabs = [...tabs.filter((tab) => !promoted.includes(tab)), ...promoted];
+    if (promoted.length) {
+      tabs = tabs.filter((tab) => !promoted.includes(tab));
+      const index = tabs.findIndex((tab) => tab.id === beforeId);
+      tabs.splice(index < 0 ? tabs.length : index, 0, ...promoted);
+    }
     tabsChanged();
   }
 
-  function openPublishNotice(trigger, id) {
-    const plan = planPublication(id);
+  function openPublishNotice(trigger, id, beforeId) {
+    const plan = planPublication(id, beforeId);
     if (!plan.selected.length && !(plan.all && hasStructureChanges())) return;
     pendingPublish = plan;
     closeRpMore();
     publishReturnFocus = trigger;
     publishTitle.textContent = plan.all
-      ? 'Опубликовать все изменения?'
+      ? 'Опубликовать изменения вкладок?'
       : `Опубликовать «${plan.selected[0].title}»?`;
     publishDetails.textContent = !plan.availableToAll
       ? 'В аккаунте должна остаться вкладка, доступная всем. Сначала опубликуйте настройки доступа такой вкладки.'
       : plan.all
-        ? 'Все изменения будут опубликованы, а личные страницы станут общими'
-        : defaultPublishDetails;
+        ? 'Изменения общих вкладок будут опубликованы после сохранения редактора. Личные вкладки останутся без изменений.'
+        : plan.selected[0].roleGroups?.length
+          ? 'После сохранения редактора страница будет доступна пользователям с выбранными ролями.'
+          : defaultPublishDetails;
     rpPublishNoticeButton.disabled = !plan.availableToAll;
     rpPublishNotice.hidden = false;
     $('button:not(:disabled)', rpPublishNotice).focus();
@@ -2008,7 +2015,6 @@
     marker?.setAttribute('aria-expanded', 'true');
     dashResetHint.hidden = !marker;
     if (dashResetHint.hidden) return;
-    $('#dashHintPublish').hidden = stage.dataset.scenario !== 'editor-admin';
     selectTabs(false);
     const r = stageRect(marker);
     dashResetHint.style.left = `${Math.max(0, Math.min(r.left - 16, stage.clientWidth - dashResetHint.offsetWidth))}px`;
@@ -2037,13 +2043,9 @@
     const id = Number(marker.closest('.pg-tab').dataset.id);
     if (stage.dataset.scenario === 'editor-admin') {
       setDashResetOpen();
-      if (event.target.closest('#dashHintPublish')) {
-        openPublishNotice(marker, id);
-      } else {
-        const saved = savedAdminTabs.find((tab) => tab.id === id) ?? publishedTabs.get(id).tab;
-        tabs[tabs.findIndex((tab) => tab.id === id)] = structuredClone(saved);
-        tabsChanged();
-      }
+      const saved = savedAdminTabs.find((tab) => tab.id === id) ?? publishedTabs.get(id).tab;
+      tabs[tabs.findIndex((tab) => tab.id === id)] = structuredClone(saved);
+      tabsChanged();
       return;
     }
     activeTab = +marker.closest('.pg-tab').dataset.id;
@@ -2090,7 +2092,7 @@
   }
 
   function canEditTabRoles(tab) {
-    return Boolean(tab && stage.dataset.scenario !== 'editor-user');
+    return Boolean(tab && stage.dataset.scenario !== 'editor-user' && canLeaveSharedGroup(tab));
   }
 
   function hasOtherVisibleTab(tab) {
@@ -2154,6 +2156,7 @@
     if (isTabPrivate(tab)) return true;
     const published = publishedTabs.get(tab.id);
     return published.tab.title !== tab.title ||
+      published.tab.icon !== tab.icon ||
       JSON.stringify(published.tab.roleGroups) !== JSON.stringify(tab.roleGroups) ||
       published.layoutChanged !== Boolean(tab.layoutChanged);
   }
@@ -2202,7 +2205,7 @@
     tabsW.classList.toggle('tabs--style-default', tabsStyle === 'default');
     tabsList.classList.toggle('tabs--size-4xl', tabsLarge);
     stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
-    headerPublish.disabled = unpublishedTabs().length === 0 && !hasStructureChanges();
+    headerPublish.disabled = !unpublishedTabs().some((tab) => !isTabPrivate(tab)) && !hasStructureChanges();
     const tabDotsPublish = $('#tabDotsPublish');
     tabDotsPublish.hidden = headerPublish.disabled;
     for (const personal of [false, true]) {
@@ -2302,7 +2305,7 @@
 
   // Перестановка мышью (вкладки в виджете — по X, строки в окне — по Y): элемент едет за курсором через соседей,
   // порядок применяется по отпусканию. Без сдвига (меньше 4px) это просто клик — onEnd(false).
-  function startReorder(e, item, axis, onEnd) {
+  function startReorder(e, item, axis, onEnd, sharedBox) {
     if (e.button !== 0) return;
     e.preventDefault();
     const box = item.parentElement;
@@ -2319,18 +2322,29 @@
         moved = true;
         item.classList.add('is-dragging');
       }
-      const group = siblings();
+      const bounds = sharedBox?.getBoundingClientRect();
+      const target = bounds && ev.clientX >= bounds.left && ev.clientX <= bounds.right &&
+        ev.clientY >= bounds.top && ev.clientY <= bounds.bottom ? sharedBox : box;
+      const group = target === box ? siblings() : [...target.querySelectorAll('.tw-row')];
       const before = group.find((n) => {
         if (n === item) return false;
         const r = n.getBoundingClientRect();
         return p < (axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2);
-      }) ?? group.at(-1).nextElementSibling;
-      if (item.nextElementSibling !== (before || null)) box.insertBefore(item, before || null);
+      }) ?? group.at(-1)?.nextElementSibling ?? null;
+      if (item.parentElement !== target || item.nextElementSibling !== before) target.insertBefore(item, before);
     };
-    const up = () => {
+    const up = (ev) => {
       document.removeEventListener('mousemove', move);
       document.removeEventListener('mouseup', up);
+      if (moved && sharedBox) move(ev);
       item.classList.remove('is-dragging');
+      if (item.parentElement === sharedBox) {
+        const before = item.nextElementSibling;
+        const trigger = $('[data-cmd="more"]', item);
+        renderTabsWin();
+        openPublishNotice(trigger, Number(item.dataset.id), before ? Number(before.dataset.id) : undefined);
+        return;
+      }
       if (moved) {
         const order = siblings().map((node) => findTab(+node.dataset.id));
         const reordered = new Set(order);
@@ -2425,6 +2439,12 @@
   }
 
   // ----- меню «+» и «⋯» -----
+  function positionTabAddMenu(left, top) {
+    const maxLeft = Math.max(0, stage.clientWidth - tabAddMenu.offsetWidth);
+    tabAddMenu.style.left = `${Math.min(maxLeft, Math.max(0, Math.round(left)))}px`;
+    tabAddMenu.style.top = `${Math.round(top)}px`;
+  }
+
   // «+»: заголовок меню («+ ВКЛАДКА») встаёт под кнопкой — его «+» по центру кнопки, на 4px ниже неё.
   // Из окна «Вкладки» — «+» меню ровно поверх «+» окна (как меню «Иконка» в окне «Логотип»).
   // 20 — отступ заголовка слева, 12 — половина иконки; 8 — верхний отступ меню, 14 — половина строки заголовка.
@@ -2436,10 +2456,11 @@
     trigger.classList.add(trigger.id === 'tabsDots' ? 'is-selected' : 'is-active');
     // у ссылки «+вкладка» меню встаёт по её иконке, а не по центру всей ссылки
     const r = stageRect(trigger.querySelector(':scope > .ico') || trigger);
-    tabAddMenu.style.left = Math.round(r.left + r.width / 2 - 20 - 12) + 'px';
-    tabAddMenu.style.top = Math.round(over ? r.top + r.height / 2 - 8 - 14 : r.top + r.height + 4) + 'px';
     // вертикальная «+вкладка» в колонке информеров: меню закрывает ссылку целиком — «+» заголовка у её верхнего края
-    if (trigger.id === 'infAddTab') tabAddMenu.style.top = Math.round(stageRect(trigger).top + 6 - 8 - 14) + 'px';
+    const top = trigger.id === 'infAddTab'
+      ? stageRect(trigger).top + 6 - 8 - 14
+      : over ? r.top + r.height / 2 - 8 - 14 : r.top + r.height + 4;
+    positionTabAddMenu(r.left + r.width / 2 - 20 - 12, top);
     tabAddMenu.trigger = trigger;
   }
   // «⋯»: под кнопкой на 4px, иконка первого пункта — под кнопкой (8 — отступ списка, 12 — отступ пункта).
@@ -2735,8 +2756,7 @@
     range.selectNodeContents(chip);
     const text = stageRect(range);
     const r = stageRect(chip);
-    tabAddMenu.style.left = Math.round(text.left - 5 - 20) + 'px';
-    tabAddMenu.style.top = Math.round(r.top + r.height / 2 - 12 - 10) + 'px';
+    positionTabAddMenu(text.left - 5 - 20, r.top + r.height / 2 - 12 - 10);
   });
   $('#tabAddBlank').addEventListener('click', () => {
     const fromTabsWindow = tabAddMenu.trigger?.id === 'twPlus';
@@ -2896,7 +2916,7 @@
 
   function openTabRoles(event) {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab) || tab.audience === 'mine') return;
+    if (!canEditTabRoles(tab)) return;
     closeTabMenus();
     selectedRoles = new Set(tab.roleGroups);
     rolesSearch.value = '';
@@ -2928,7 +2948,7 @@
   });
   function applyTabRoles() {
     const tab = tabForRoleEditing();
-    if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab)) {
+    if (!canEditTabRoles(tab)) {
       closeTabRoles();
       return;
     }
@@ -3392,11 +3412,8 @@
         twNameIcon.replaceChildren(icon);
       }
       syncTabEditCommands();
-      const showRoles = canEditTabRoles(tab) && tab.audience !== 'mine';
-      const publicOnly = showRoles && !canLeaveSharedGroup(tab);
-      twAccess.closest('.tw-access').hidden = !showRoles;
-      const roles = showRoles ? tab.roleGroups ?? [] : [];
-      twAccess.disabled = !showRoles || publicOnly;
+      const roles = tab.roleGroups ?? [];
+      twAccess.textContent = isTabPrivate(tab) ? 'Доступна только мне' : 'Доступна всем пользователям';
       twAccess.hidden = roles.length > 0;
       twRoleSelection.hidden = roles.length === 0;
       twRoleCount.textContent = `(${roles.length})`;
@@ -3408,7 +3425,7 @@
         remove.type = 'button';
         remove.setAttribute('aria-label', `Убрать роль «${name}»`);
         remove.addEventListener('click', () => {
-          if (!canEditTabRoles(tab) || !canLeaveSharedGroup(tab)) return;
+          if (!canEditTabRoles(tab)) return;
           tab.roleGroups = roles.filter((role) => role !== index);
           if (!tab.roleGroups.length) delete tab.roleGroups;
           renderTabsWin();
@@ -3440,7 +3457,7 @@
             canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="btn__icon ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
-        if (tabsDisplay !== 'name' && stage.dataset.scenario === 'editor-user') {
+        if (icon || (tabsDisplay !== 'name' && stage.dataset.scenario === 'editor-user')) {
           const button = el('button', 'tw-row__icon-button');
           button.type = 'button';
           button.setAttribute('aria-label', 'Выбрать иконку вкладки');
@@ -3460,9 +3477,9 @@
             });
           });
           row.append(button);
-        } else if (icon) row.append(icon);
+        }
         row.append(text);
-        const names = canEditTabRoles(t) && t.audience !== 'mine' &&
+        const names = canEditTabRoles(t) &&
           t.roleGroups?.map((index) => roleGroups[index]).filter(Boolean).join(', ');
         if (names) {
           const roles = el('span', 'tw-row__roles');
@@ -3528,7 +3545,9 @@
     const row = e.target.closest('.tw-row');
     if (!row || e.target.closest('[data-cmd], .tw-row__icon-button') || $('.tw-row__rename', row)) return;
     const id = +row.dataset.id;
-    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : editTabRow(id)));
+    const shared = stage.dataset.scenario === 'editor-admin' && isTabPrivate(findTab(id))
+      ? $('[data-group="shared"]', twList) : null;
+    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : editTabRow(id)), shared);
   });
 
   function closeTabRowMenu() {
@@ -3570,7 +3589,7 @@
     tabRowTrigger = button;
     button.setAttribute('aria-expanded', 'true');
     $('[data-act="settings"]', tabRowMenu).hidden = !canEditTabRoles(tab);
-    $('[data-act="publish"]', tabRowMenu).hidden = !unpublishedTabs().includes(tab);
+    $('[data-act="publish"]', tabRowMenu).hidden = stage.dataset.scenario !== 'editor-admin' || !isTabPrivate(tab);
     $('[data-act="copy"]', tabRowMenu).hidden = tabs.length >= maxTabs;
     const visibility = $('[data-act="visibility"]', tabRowMenu);
     const hidden = isTabHidden(tab);
