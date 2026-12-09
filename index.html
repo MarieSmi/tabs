@@ -860,9 +860,12 @@
             </div>
             <div class="pe__row">
               <span class="pe__label">Размер</span>
-              <div class="tw-style__steps">
-                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeDecrease" aria-label="Уменьшить размер" disabled><span class="btn__icon" aria-hidden="true">&#xEAE5;</span></button>
-                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeIncrease" aria-label="Увеличить размер"><span class="btn__icon" aria-hidden="true">&#xEADD;</span></button>
+              <div class="pe__row-body tw-style__editor tw-style__size">
+                <div class="tw-style__steps">
+                  <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeDecrease" aria-label="Уменьшить размер" disabled><span class="btn__icon" aria-hidden="true">&#xEAE5;</span></button>
+                  <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeIncrease" aria-label="Увеличить размер"><span class="btn__icon" aria-hidden="true">&#xEADD;</span></button>
+                </div>
+                <button type="button" class="arrow-button pe__arrow" data-pe-open="size" aria-label="Размер и отступы"></button>
               </div>
             </div>
           </div>
@@ -894,39 +897,6 @@
             </div>
           </div>
         </section>
-        <div class="pe__body tw-widget-properties">
-          <div class="pe__card pe__card--size">
-            <div class="pe__size-editor" data-pe-editor="size"></div>
-            <button type="button" class="arrow-button pe__arrow" data-pe-open="size" aria-label="Размер и отступы"></button>
-          </div>
-          <div class="pe__card">
-            <div class="pe__rows">
-              <div class="pe__row pe__row--style" data-pe-row="radius" hidden>
-                <span class="pe__label pe__label--style">Скругления</span>
-                <div class="pe__row-body" data-pe-editor="radius" data-pe-value='{"tl":8,"tr":8,"br":8,"bl":8}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="border" hidden>
-                <span class="pe__label pe__label--style">Границы</span>
-                <div class="pe__row-body" data-pe-editor="border" data-pe-value='{"color":"#000000","top":1,"right":1,"bottom":1,"left":1}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="shadow" hidden>
-                <span class="pe__label pe__label--style">Тень</span>
-                <div class="pe__row-body" data-pe-editor="shadow" data-pe-value='{"color":"#000000","opacity":14,"blur":8}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="background" data-pe-also="shadow" hidden>
-                <span class="pe__label pe__label--style">Фон</span>
-                <div class="pe__row-body" data-pe-editor="background" data-pe-value='{"color":"#a39c97","opacity":100}'></div>
-              </div>
-            </div>
-          </div>
-          <div class="pe__chips">
-            <button type="button" class="chips chips--optional" data-pe-chip="radius"><span class="chips__caption">Скругления</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="border"><span class="chips__caption">Границы</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="shadow"><span class="chips__caption">Тень</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="background"><span class="chips__caption">Фон</span></button>
-          </div>
-        </div>
-
         <!-- Провал по стрелке у размера: шапка Тип=Провал, размер с Min/Max и отступы -->
         <div class="pe__screen" data-pe-screen="size" hidden>
           <header class="pe__head">
