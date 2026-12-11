@@ -1229,8 +1229,8 @@
 
   function planPublication(id, beforeId) {
     const all = id === undefined;
-    const selected = unpublishedTabs().filter((tab) => all ? !isTabPrivate(tab) : tab.id === id && isTabPrivate(tab));
-    const promoted = all ? [] : selected;
+    const selected = unpublishedTabs().filter((tab) => all ? !isTabPrivate(tab) : tab.id === id);
+    const promoted = all ? [] : selected.filter(isTabPrivate);
     const ids = all ? draftSharedIds() : [...publishedSharedIds];
     if (promoted.length) {
       const index = ids.indexOf(beforeId);
@@ -1275,9 +1275,11 @@
       ? 'В аккаунте должна остаться вкладка, доступная всем. Сначала опубликуйте настройки доступа такой вкладки.'
       : plan.all
         ? 'Изменения общих вкладок будут опубликованы после сохранения редактора. Личные вкладки останутся без изменений.'
-        : plan.selected[0].roleGroups?.length
-          ? 'После сохранения редактора страница будет доступна пользователям с выбранными ролями.'
-          : defaultPublishDetails;
+        : !plan.promoted.length
+          ? 'Изменения этой общей вкладки будут опубликованы после сохранения редактора.'
+          : plan.selected[0].roleGroups?.length
+            ? 'После сохранения редактора страница будет доступна пользователям с выбранными ролями.'
+            : defaultPublishDetails;
     rpPublishNoticeButton.disabled = !plan.availableToAll;
     rpPublishNotice.hidden = false;
     $('button:not(:disabled)', rpPublishNotice).focus();
@@ -2020,6 +2022,7 @@
   tabDotsScopeTabs.removeAttribute('id');
   tabDotsMenu.append(tabDotsScope);
   const dashResetHint = $('#dashResetHint');
+  const dashHintPublish = $('#dashHintPublish');
   const findTab = (id) => tabs.find((t) => t.id === id);
   const dashPanes = [...pageMain.querySelectorAll('.dash')];
 
@@ -2033,6 +2036,7 @@
     marker?.setAttribute('aria-expanded', 'true');
     dashResetHint.hidden = !marker;
     if (dashResetHint.hidden) return;
+    dashHintPublish.hidden = stage.dataset.scenario !== 'editor-admin';
     selectTabs(false);
     const r = stageRect(marker);
     dashResetHint.style.left = `${Math.max(0, Math.min(r.left - 16, stage.clientWidth - dashResetHint.offsetWidth))}px`;
@@ -2057,8 +2061,15 @@
   });
   dashResetHint.addEventListener('click', (event) => {
     const marker = $('.dash-tab-reset .pe__mark[aria-expanded="true"]', tabsList);
-    if (!marker || !event.target.closest('button')) return;
+    const button = event.target.closest('button');
+    if (!marker || !button) return;
     const id = Number(marker.closest('.pg-tab').dataset.id);
+    if (button === dashHintPublish) {
+      if (dashHintPublish.hidden) return;
+      setDashResetOpen();
+      openPublishNotice(marker, id);
+      return;
+    }
     if (stage.dataset.scenario === 'editor-admin') {
       setDashResetOpen();
       const saved = savedAdminTabs.find((tab) => tab.id === id) ?? publishedTabs.get(id).tab;
