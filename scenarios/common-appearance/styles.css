@@ -30,6 +30,7 @@ html{overflow:auto}
 .embedded-appearance #socialColor { position: fixed; }
 .embedded-appearance #socialList > .pe__head { cursor: default; }
 .embedded-font #socialShapeSettings .social-shape__chips { display: none; }
+.embedded-toolbar-font #socialShapeSettings .social-shape__states { display: none; }
 .embedded-appearance:not(.embedded-font) #socialShapeForm[data-tabs-display="icon"] [data-requires-content="text"],
 .embedded-appearance #socialShapeForm[data-tabs-display="name"] [data-requires-content="icon"],
 .embedded-appearance #socialShapeForm:not([data-tabs-display="both"]) [data-requires-content="caption"] {
@@ -1072,16 +1073,6 @@ label:has(.tumbler__input:checked) #socialStyleCustomSwatch:hover { transform: s
 .social-style__preview-row:hover { background: var(--background-hover_background-color); }
 .social-style__preview-row[aria-pressed="true"],
 .social-style__preview-row:active { background: var(--background-active_background-color); }
-.social-style__option:is(.social-style__preview-row, .social-style__tile)[aria-pressed="false"]:is(:hover, :focus-visible)::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  width: 12px;
-  height: 12px;
-  background: url("assets/social-menu/style-unselected-hover.svg") center no-repeat;
-}
-
-
 .social-button--brand { --social-brand-color: var(--network-color); }
 :is(.has-brand-picker, .social-style--single-color, .social-style--switch) .social-button--brand {
   --social-brand-color: color-mix(in srgb, var(--network-color, var(--social-default-color)) var(--brand-opacity, 100%), transparent);

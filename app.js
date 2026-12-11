@@ -171,7 +171,7 @@
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
       ] },
     ],
-    value: { scenario: stage.dataset.scenario },
+    value: { scenario: propertiesScenario.id },
     onScale: (s) => { scale = s; },
     onChange: selectDemoScenario,
   });
@@ -1959,7 +1959,7 @@
   const initialTabs = [mainTab, { id: 2, title: 'Для менеджеров', pane: 'managers' }];
   let tabs = initialTabs.map((tab) => ({ ...tab, inheritedTitle: tab.title }));
   let tabsDisplay = 'name';
-  let tabsIconPosition = 'right';
+  let tabsIconPosition = 'left';
   let tabsStyle = 'primary';
   let tabsLarge = false;
   const tabDisplayIcons = ['\uE91B', '\uE632', '\uE735', '\uE66A', '\uE637', '\uE9D9', '\uE9E2'];
@@ -2508,6 +2508,7 @@
 
   const tabsColor = $('#socialColor');
   const tabsColorToggle = $('#tabsColorToggle');
+  const twColor = $('#twColor');
   const tabsColorHex = $('#socialColorHex');
   const tabsColorOpacity = tabsColor.querySelector('[name=opacity]');
   const tabsColorNative = tabsColor.querySelector('[name=nativeColor]');
@@ -2655,7 +2656,7 @@
     setTabsColorFields(target?.color ?? tabsColors[tabsStyle] ?? defaultTabsColor());
     tabsColor.hidden = false;
     const anchor = target?.anchor ?? stageRect(trigger);
-    const fromProperties = target;
+    const fromProperties = target || trigger === twColor;
     const preview = stageRect(tabsColor.querySelector('.social-color__current'));
     const panel = stageRect(tabsColor);
     const above = anchor.top - tabsColor.offsetHeight - 4;
@@ -2670,6 +2671,7 @@
   }
 
   tabsColorToggle.addEventListener('click', openTabsColor);
+  twColor.addEventListener('click', openTabsColor);
   syncTabsColor();
 
   const tabsPalette = ['#F47745', '#6A6F79', '#000000', '#999999', '#8991A9', '#2562AA', '#5A49AB', '#CC3D00', '#C2140A', '#298E3C'];
@@ -2695,6 +2697,7 @@
     }
     tabsColors[tabsStyle] = { hex, opacity };
     syncTabsColor();
+    if (tabsColorTrigger === twColor) renderTabsWin();
     closeTabsColor(true);
   }
   tabsColor.querySelector('.pe__reset').addEventListener('click', () => setTabsColorFields(tabsColorTarget?.defaultColor ?? defaultTabsColor()));
@@ -2705,7 +2708,7 @@
   });
   tabsColorNative.addEventListener('change', () => applyTabsColor(tabsColorNative.value, tabsColorOpacity.validity.valid ? tabsColorOpacity.value : '100'));
   document.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('#socialColor, #tabsColorToggle')) closeTabsColor();
+    if (!tabsColor.contains(event.target) && !tabsColorTrigger?.contains(event.target)) closeTabsColor();
   });
   tabsColor.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -3019,24 +3022,14 @@
       menu.style.top = '';
       opener.setAttribute('aria-expanded', 'true');
       const selected = options.find((option) => option.dataset.value === getValue());
-      if (toolbar && opener === toggle) {
-        positionBelowTabsToolbar(menu, toggle);
-        selected.focus({ preventScroll: true });
-        return;
-      }
-      const range = document.createRange();
-      range.selectNodeContents(opener);
-      const anchor = toolbar ? opener.firstElementChild.getBoundingClientRect()
-        : updateToggle ? opener.querySelector('img').getBoundingClientRect() : range.getBoundingClientRect();
-      range.selectNodeContents(options[0].querySelector(toolbar ? '.tabs-style-sample' : '.lsb__pick-text'));
-      const menuAnchor = toolbar ? options[0].firstElementChild.getBoundingClientRect()
-        : updateToggle ? options[0].querySelector('img').getBoundingClientRect() : range.getBoundingClientRect();
+      const anchor = opener.firstElementChild.getBoundingClientRect();
+      const menuAnchor = menu.querySelector('.social-style__option .btn__caption').getBoundingClientRect();
       const parent = menu.offsetParent;
       const scale = parent.getBoundingClientRect().width / parent.offsetWidth || 1;
       const bounds = stage.getBoundingClientRect();
       const panel = menu.getBoundingClientRect();
       const closeButton = menu.querySelector('.lsb__pick-close').getBoundingClientRect();
-      const dx = anchor.left - menuAnchor.left;
+      const dx = anchor.left - menuAnchor.left + (opener === toggle ? (anchor.width - menuAnchor.width) / 2 : 0);
       const dy = anchor.top + anchor.height / 2 - menuAnchor.top - menuAnchor.height / 2;
       const left = Math.max(bounds.left, 0) - Math.min(panel.left, closeButton.left);
       const right = Math.min(bounds.right, document.documentElement.clientWidth) - Math.max(panel.right, closeButton.right);
@@ -3088,13 +3081,13 @@
   toolbarStyleMenu.id = 'tabsStyleMenu';
   toolbarStyleMenu.className = 'social-style social-style--grouped';
   toolbarStyleMenu.removeAttribute('aria-labelledby');
-  toolbarStyleMenu.setAttribute('aria-label', 'Вкладки и навигация');
+  toolbarStyleMenu.setAttribute('aria-label', 'Стили оформления');
   const toolbarStyleGroup = toolbarStyleMenu.firstElementChild;
   toolbarStyleGroup.className = 'social-style__group';
   const toolbarStyleClose = $('.lsb__pick-close', toolbarStyleMenu);
   toolbarStyleClose.classList.add('social-style__close', 'close-button--size-m');
   toolbarStyleMenu.prepend(toolbarStyleClose);
-  toolbarStyleGroup.prepend(el('div', 'social-style__heading', 'Вкладки'));
+  toolbarStyleGroup.prepend(el('div', 'social-style__heading', 'Вкладка'));
   for (const option of toolbarStyleGroup.querySelectorAll('[data-value]')) {
     option.className = 'social-style__option social-style__tile';
     option.setAttribute('aria-label', option.textContent.trim());
@@ -3103,47 +3096,55 @@
     option.replaceChildren(sample);
   }
 
-  const navigationPreviews = el('div', 'social-style__group tabs-nav-previews');
-  navigationPreviews.setAttribute('role', 'group');
-  navigationPreviews.setAttribute('aria-label', 'Образцы навигации');
-  navigationPreviews.append(el('div', 'social-style__heading', 'Навигация'));
-
-  const buttonPreview = el('div', 'social-style__option tabs-nav-preview');
-  buttonPreview.append(el('span', 'btn btn--filled btn--style-primary btn--size-m', 'Главная'));
-  const linkPreview = el('div', 'social-style__option tabs-nav-preview');
-  linkPreview.append(el('span', 'btn btn--link btn--style-primary btn--size-m', 'Главная'));
-  navigationPreviews.append(linkPreview, buttonPreview);
-  for (const [style, label] of [
-    ['btn--link btn--style-default', 'Бургер'],
-    ['btn--outlined btn--style-primary', 'Бургер в круглом контуре'],
-  ]) {
-    const preview = el('div', 'social-style__option tabs-nav-preview');
-    const burger = el('span', `btn btn--icon btn--size-l ${style}`);
-    burger.setAttribute('role', 'img');
-    burger.setAttribute('aria-label', label);
-    const icon = el('span', 'btn__icon', '\uE91F');
-    icon.setAttribute('aria-hidden', 'true');
-    burger.append(icon);
-    preview.append(burger);
-    navigationPreviews.append(preview);
+  const stylePreviews = el('div', 'social-style__group tabs-style-previews');
+  stylePreviews.setAttribute('role', 'presentation');
+  stylePreviews.setAttribute('aria-hidden', 'true');
+  function appendStylePreview(classes) {
+    const preview = el('div', 'social-style__option tabs-style-preview');
+    const sample = el('span', `btn btn--style-primary btn--size-l ${classes}`);
+    sample.append(el('span', 'btn__caption', 'Пункт'));
+    preview.append(sample);
+    stylePreviews.append(preview);
   }
-  toolbarStyleMenu.append(navigationPreviews);
+  stylePreviews.append(el('div', 'social-style__heading', 'Кнопка'));
+  for (const corners of ['pill', 'rounded', 'square']) {
+    for (const appearance of ['outlined', 'filled']) {
+      appendStylePreview(`btn--${appearance} tabs-style-preview__button--${corners}`);
+    }
+  }
+  stylePreviews.append(el('div', 'social-style__heading', 'Ссылка'));
+  appendStylePreview('btn--link btn--underline');
+  appendStylePreview('btn--link btn--underline');
+  toolbarStyleGroup.before(stylePreviews);
   stage.append(toolbarStyleMenu);
   const tabsPickers = [
     bindTabsPicker($('#tabsStyleToggle'), toolbarStyleMenu, () => tabsStyle, setTabsStyle, (option) => {
       settingsStyleToggle.dataset.value = option.dataset.value;
       settingsStyleToggle.setAttribute('aria-label', `Стиль: ${option.getAttribute('aria-label')}`);
     }, settingsStyleToggle),
-    bindTabsPicker($('#twDisplayToggle'), $('#twDisplayMenu'), () => tabsDisplay, (value) => { tabsDisplay = value; }),
-    bindTabsPicker($('#twIconPositionToggle'), $('#twIconPositionMenu'), () => tabsIconPosition, (value) => {
-      tabsIconPosition = value;
-    }, (option) => {
-      const toggle = $('#twIconPositionToggle');
-      toggle.hidden = tabsDisplay !== 'both';
-      toggle.setAttribute('aria-label', 'Положение иконки: ' + option.textContent.toLowerCase());
-      toggle.querySelector('img').src = `scenarios/common-appearance/assets/social-settings/icon-position-${option.dataset.value}.svg`;
-    }),
   ];
+
+  const twDisplayText = $('#twDisplayText');
+  const twDisplayIcon = $('#twDisplayIcon');
+
+  function syncTabsDisplay() {
+    twDisplayText.checked = tabsDisplay !== 'icon';
+    twDisplayIcon.checked = tabsDisplay !== 'name';
+    twDisplayText.disabled = !twDisplayIcon.checked;
+    twDisplayIcon.disabled = !twDisplayText.checked;
+  }
+
+  function changeTabsDisplay() {
+    if (!twDisplayText.checked && !twDisplayIcon.checked) {
+      syncTabsDisplay();
+      return;
+    }
+    tabsDisplay = twDisplayText.checked ? (twDisplayIcon.checked ? 'both' : 'name') : 'icon';
+    renderTabs();
+    renderTabsWin();
+  }
+  twDisplayText.addEventListener('change', changeTabsDisplay);
+  twDisplayIcon.addEventListener('change', changeTabsDisplay);
 
   const twSizeDecrease = $('#twSizeDecrease');
   const twSizeIncrease = $('#twSizeIncrease');
@@ -3161,7 +3162,7 @@
     tabs = s.tabs;
     activeTab = s.activeTab;
     tabsDisplay = s.tabsDisplay;
-    tabsIconPosition = s.tabsIconPosition ?? 'right';
+    tabsIconPosition = s.tabsIconPosition ?? 'left';
     tabsStyle = s.tabsStyle ?? 'primary';
     tabsColors = s.tabsColors ?? {};
     tabsRestColors = s.tabsRestColors ?? {};
@@ -3214,7 +3215,47 @@
 
   const tabsAppearanceTrigger = $('.tw-style__more', tabsWin);
   const tabsFontTrigger = $('#tabsFont');
-  let tabsFontOpen = false;
+  const twFont = $('#twFont');
+  const tabsFontStyles = el('section', 'ui-menu tabs-font-styles');
+  tabsFontStyles.hidden = true;
+  tabsFontStyles.tabIndex = -1;
+  tabsFontStyles.setAttribute('role', 'dialog');
+  tabsFontStyles.setAttribute('aria-label', 'Выбор стиля текста');
+  const tabsFontStyleList = el('ul', 'ui-menu__list');
+  const mainFontStyle = el('button', 'ui-menu__item ui-menu__choice');
+  mainFontStyle.type = 'button';
+  mainFontStyle.setAttribute('aria-haspopup', 'dialog');
+  for (const [label, size, action] of [
+    ['Основной текст', 'xl', mainFontStyle],
+    ['Усиленный текст', '2xl'],
+    ['Дополнительный текст', 'm'],
+    ['Акцентный текст', '3xl'],
+    ['Крупный текст', '4xl'],
+    ['Усиленно-крупный текст', '5xl'],
+    ['Свой стиль', 'xl'],
+  ]) {
+    const item = el('li');
+    const row = action ?? el('div', 'ui-menu__item ui-menu__choice');
+    row.style.fontSize = `var(--font-font-size-font-size_${size})`;
+    const marker = el('span', 'ui-menu__radio-marker');
+    marker.setAttribute('aria-hidden', 'true');
+    const caption = el('span', 'ui-menu__choice-text');
+    caption.textContent = label;
+    const arrow = el('span', 'arrow-button tabs-font-styles__arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    row.append(marker, caption, arrow);
+    item.append(row);
+    tabsFontStyleList.append(item);
+  }
+  const fontStylesClose = el('button', 'close-button close-button--external close-button--size-l ui-menu__external-close');
+  fontStylesClose.type = 'button';
+  fontStylesClose.hidden = true;
+  fontStylesClose.setAttribute('aria-label', 'Закрыть список стилей текста');
+  fontStylesClose.addEventListener('click', () => closeFontStyles(true));
+  tabsFontStyles.append(tabsFontStyleList, fontStylesClose);
+  stage.append(tabsFontStyles);
+  let fontStylesOpener = null;
+  let tabsFontOpener = null;
   let tabsAppearanceFrame;
   let tabsAppearanceReady = false;
   let tabsAppearanceRequested = false;
@@ -3224,10 +3265,11 @@
     const windowStyle = getComputedStyle(tabsWin);
     const shadowMargin = parseFloat(windowStyle.getPropertyValue('--blur-shadow-blur_a2')) || 46;
     const anchor = stageRect(tabsFontTrigger);
-    const panelLeft = tabsFontOpen ? Math.max(0, Math.min(anchor.left, stage.clientWidth - tabsWin.offsetWidth)) : tabsWin.offsetLeft;
-    const panelTop = tabsFontOpen ? anchor.top + anchor.height + 4 : tabsWin.offsetTop;
+    const fromToolbar = tabsFontOpener === tabsFontTrigger;
+    const panelLeft = fromToolbar ? Math.max(0, Math.min(anchor.left, stage.clientWidth - tabsWin.offsetWidth)) : tabsWin.offsetLeft;
+    const panelTop = fromToolbar ? anchor.top + anchor.height + 4 : tabsWin.offsetTop;
     const left = Math.max(0, Math.min(panelLeft - shadowMargin, stage.clientWidth - 480));
-    const top = Math.max(0, tabsFontOpen ? panelTop - 4 : panelTop - shadowMargin);
+    const top = Math.max(0, fromToolbar ? panelTop - 4 : panelTop - shadowMargin);
     tabsAppearanceFrame.style.left = `${left}px`;
     tabsAppearanceFrame.style.top = `${top}px`;
     tabsAppearanceFrame.style.height = `${stage.clientHeight - top}px`;
@@ -3237,35 +3279,78 @@
     frameRoot?.style.setProperty('--appearance-shadow', windowStyle.boxShadow);
   }
 
+  function closeFontStyles(restoreFocus = false) {
+    if (!fontStylesOpener) return;
+    tabsFontStyles.hidden = true;
+    fontStylesOpener.setAttribute('aria-expanded', 'false');
+    if (fontStylesOpener === tabsFontTrigger) {
+      tabsFontTrigger.classList.remove('is-selected');
+      tabsWin.classList.remove('is-appearance-open');
+    }
+    if (restoreFocus) fontStylesOpener.focus({ preventScroll: true });
+    fontStylesOpener = null;
+  }
+
+  function showFontStyles(opener) {
+    const fromProperties = opener === twFont;
+    fontStylesOpener = opener;
+    tabsFontStyles.classList.toggle('is-properties-menu', fromProperties);
+    fontStylesClose.hidden = !fromProperties;
+    mainFontStyle.tabIndex = fromProperties ? -1 : 0;
+    if (fromProperties) mainFontStyle.setAttribute('aria-disabled', 'true');
+    else mainFontStyle.removeAttribute('aria-disabled');
+    tabsFontStyles.hidden = false;
+    opener.setAttribute('aria-expanded', 'true');
+    if (fromProperties) {
+      tabsFontStyles.style.left = '0px';
+      tabsFontStyles.style.top = '0px';
+      const anchor = stageRect(opener);
+      const firstText = stageRect($('.ui-menu__choice-text', mainFontStyle));
+      const endInset = fontStylesClose.offsetWidth / 2;
+      const left = Math.max(0, Math.min(anchor.left - firstText.left, stage.clientWidth - tabsFontStyles.offsetWidth - endInset));
+      const top = Math.max(0, anchor.top + (anchor.height - firstText.height) / 2 - firstText.top);
+      tabsFontStyles.style.left = `${left}px`;
+      tabsFontStyles.style.top = `${top}px`;
+      tabsFontStyles.focus({ preventScroll: true });
+    } else {
+      tabsWin.classList.add('is-appearance-open');
+      tabsFontTrigger.classList.add('is-selected');
+      positionBelowTabsToolbar(tabsFontStyles, tabsFontTrigger);
+      mainFontStyle.focus({ preventScroll: true });
+    }
+  }
+
   function closeTabsAppearance(restoreFocus = false) {
+    closeFontStyles();
     if (!tabsAppearanceRequested) return;
     tabsAppearanceRequested = false;
     if (tabsColorTarget) closeTabsColor();
     tabsAppearanceFrame.hidden = true;
     tabsWin.classList.remove('is-appearance-open');
-    tabsAppearanceTrigger.setAttribute('aria-expanded', 'false');
-    tabsFontTrigger.setAttribute('aria-expanded', 'false');
+    const opener = tabsFontOpener ?? tabsAppearanceTrigger;
+    opener.setAttribute('aria-expanded', 'false');
     tabsFontTrigger.classList.remove('is-selected');
-    tabsFontOpen = false;
+    tabsFontOpener = null;
     if (restoreFocus) {
       twReset.disabled = tabsSnapshot() === tw.start;
-      tabsAppearanceTrigger.focus({ preventScroll: true });
+      opener.focus({ preventScroll: true });
     }
   }
 
   function showTabsAppearance() {
     if (!tabsAppearanceReady || !tabsAppearanceRequested) return;
-    tabsAppearanceFrame.contentDocument.dispatchEvent(new CustomEvent('tabs-appearance-view', { detail: tabsFontOpen }));
+    const view = tabsFontOpener === tabsFontTrigger ? 'toolbar-font' : tabsFontOpener ? 'font' : 'appearance';
+    tabsAppearanceFrame.contentDocument.dispatchEvent(new CustomEvent('tabs-appearance-view', { detail: view }));
     positionTabsAppearance();
     tabsAppearanceFrame.hidden = false;
     syncTabsColor();
     tabsWin.classList.add('is-appearance-open');
-    (tabsFontOpen ? tabsFontTrigger : tabsAppearanceTrigger).setAttribute('aria-expanded', 'true');
-    tabsFontTrigger.classList.toggle('is-selected', tabsFontOpen);
+    (tabsFontOpener ?? tabsAppearanceTrigger).setAttribute('aria-expanded', 'true');
+    tabsFontTrigger.classList.toggle('is-selected', tabsFontOpener === tabsFontTrigger);
   }
 
-  function openTabsAppearance(fontOnly = false) {
-    tabsFontOpen = fontOnly;
+  function openTabsAppearance(fontOpener = null) {
+    tabsFontOpener = fontOpener;
     tabsPickers.forEach((picker) => picker.close());
     closeTabsColor();
     tabsAppearanceRequested = true;
@@ -3279,10 +3364,15 @@
         tabsAppearanceReady = true;
         showTabsAppearance();
       });
-      tabsAppearanceFrame.addEventListener('tabs-appearance-back', () => {
-        if (tabsFontOpen) {
-          closeTabsWin();
-          tabsFontTrigger.focus({ preventScroll: true });
+      tabsAppearanceFrame.addEventListener('tabs-appearance-back', ({ detail: action }) => {
+        if (tabsFontOpener === tabsFontTrigger) {
+          if (action === 'back') {
+            closeTabsAppearance();
+            showFontStyles(tabsFontTrigger);
+          } else {
+            closeTabsWin();
+            tabsFontTrigger.focus({ preventScroll: true });
+          }
         } else {
           closeTabsAppearance(true);
         }
@@ -3323,14 +3413,45 @@
     showTabsAppearance();
   }
   tabsAppearanceTrigger.addEventListener('click', () => openTabsAppearance());
+  twFont.addEventListener('click', () => {
+    if (fontStylesOpener === twFont) {
+      closeFontStyles(true);
+      return;
+    }
+    tabsPickers.forEach((picker) => picker.close());
+    closeTabsColor();
+    showFontStyles(twFont);
+  });
+  mainFontStyle.addEventListener('click', () => {
+    if (fontStylesOpener !== tabsFontTrigger) return;
+    closeTabsAppearance();
+    openTabsAppearance(tabsFontTrigger);
+    $('#socialList .pe__back', tabsAppearanceFrame.contentDocument)?.focus({ preventScroll: true });
+  });
   tabsFontTrigger.addEventListener('click', () => {
-    if (tabsFontOpen) { closeTabsWin(); return; }
+    if (tabsFontOpener === tabsFontTrigger || fontStylesOpener === tabsFontTrigger) { closeTabsWin(); return; }
     closeTabMenus();
     openTabsWin(tabsFontTrigger);
-    openTabsAppearance(true);
+    openTabsAppearance(tabsFontTrigger);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!fontStylesOpener || tabsFontStyles.contains(event.target) || fontStylesOpener.contains(event.target)) return;
+    if (fontStylesOpener === twFont) closeFontStyles();
+    else closeTabsWin();
+  });
+  tabsFontStyles.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (fontStylesOpener === twFont) {
+      closeFontStyles(true);
+      return;
+    }
+    closeTabsWin();
+    tabsFontTrigger.focus({ preventScroll: true });
   });
 
   function closeTabsWin() {
+    if (tabsColorTrigger === twColor) closeTabsColor();
     widgetProperties?.open();
     closeTabIconPick();
     closeTabsAppearance();
@@ -3400,6 +3521,7 @@
     const listTitle = tw.trigger.id === 'tabsItems' ? 'Пункты' : 'Навигация';
     $('#twTitle').textContent = listTitle;
     twReset.disabled = tabsSnapshot() === tw.start;
+    syncTabsDisplay();
     tabsPickers.forEach((picker) => picker.sync());
     twSizeDecrease.disabled = !tabsLarge;
     twSizeIncrease.disabled = tabsLarge;
@@ -4915,5 +5037,5 @@
   renderAccordion();
   applyView();
   resetHistory();
-  selectDemoScenario({ scenario: stage.dataset.scenario });
+  selectDemoScenario({ scenario: propertiesScenario.id });
 })();

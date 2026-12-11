@@ -17,10 +17,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/left-sidebar/left-sidebar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
   <link rel="stylesheet" href="https://mariesmi.github.io/ui-kit/components/tabs/tabs.css">
+  <link rel="stylesheet" href="scenarios/common-appearance/vendor/ui-kit/components/menu/menu.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/toolbar/toolbar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/button/button.css">
   <link rel="stylesheet" href="scenarios/common-appearance/color-dialog.css">
   <link rel="stylesheet" href="scenarios/common-appearance/appearance-controls.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/checkbox/checkbox.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -818,6 +820,34 @@
           </div>
         </div>
         <div class="tw-list" id="twList"></div>
+        <div class="pe__card tw-view" role="group" aria-labelledby="twViewTitle">
+          <div class="pe__title" id="twViewTitle">Вид</div>
+          <div class="tw-view__previews">
+            <span class="btn btn--outlined btn--style-primary btn--size-l tw-view__preview is-current" role="img" aria-label="Горизонтально, текущий вид"><span class="tw-view__horizontal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="btn btn--outlined btn--style-default btn--size-l tw-view__preview" role="img" aria-label="Вертикально"><span class="tw-view__vertical" aria-hidden="true"><i></i><i></i><i></i></span></span>
+            <span class="btn btn--outlined btn--style-default btn--size-l tw-view__preview" role="img" aria-label="Бургер"><span class="tw-view__burger" aria-hidden="true"><i></i><i></i><i></i></span></span>
+          </div>
+          <div class="tw-view__display" role="group" aria-label="Показывать на вкладках">
+            <label class="checkbox checkbox--outlined">
+              <input class="checkbox__input" type="checkbox" id="twDisplayText" checked disabled>
+              <span class="checkbox__box"></span><span class="checkbox__caption">Текст</span>
+            </label>
+            <label class="checkbox checkbox--outlined">
+              <input class="checkbox__input" type="checkbox" id="twDisplayIcon">
+              <span class="checkbox__box"></span><span class="checkbox__caption">Иконка</span>
+            </label>
+            <button type="button" class="btn btn--link btn--style-secondary btn--size-m btn--icon tw-icon-position" id="twIconPositionToggle" aria-label="Положение иконки" aria-haspopup="menu" aria-expanded="false" aria-controls="twIconPositionMenu" hidden>
+              <img width="20" height="20" alt="" src="scenarios/common-appearance/assets/social-settings/icon-position-right.svg">
+            </button>
+            <div class="lsb__pick" id="twIconPositionMenu" role="menu" aria-label="Положение иконки" hidden>
+              <div class="lsb__pick-list">
+                <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
+                <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="left"><img src="scenarios/common-appearance/assets/social-settings/icon-position-left-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Слева</span></button>
+                <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="right"><img src="scenarios/common-appearance/assets/social-settings/icon-position-right-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Справа</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="pe__card tw-style" role="group" aria-labelledby="twStyleLabel">
           <div class="pe__rows">
             <div class="pe__row">
@@ -835,34 +865,25 @@
               </div>
             </div>
             <div class="pe__row">
-              <span class="pe__label">Показывать</span>
+              <span class="pe__label">Цвет</span>
               <div class="pe__row-body tw-style__editor">
-              <button type="button" class="btn btn--link btn--style-link btn--size-m" id="twDisplayToggle" aria-haspopup="menu" aria-expanded="false" aria-controls="twDisplayMenu">Только название</button>
-              <div class="lsb__pick" id="twDisplayMenu" role="menu" aria-label="Показывать на вкладках" hidden>
-                <div class="lsb__pick-list">
-                  <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
-                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="icon"><span class="lsb__pick-text">Только иконку</span></button>
-                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="both"><span class="lsb__pick-text">Название и иконку</span></button>
-                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="name"><span class="lsb__pick-text">Только название</span></button>
-                </div>
+                <button type="button" class="pe__swatch tw-style__color" id="twColor" aria-label="Выбрать цвет вкладок" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false"></button>
               </div>
-              <button type="button" class="btn btn--link btn--style-secondary btn--size-m btn--icon tw-icon-position" id="twIconPositionToggle" aria-label="Положение иконки" aria-haspopup="menu" aria-expanded="false" aria-controls="twIconPositionMenu" hidden>
-                <img width="20" height="20" alt="" src="scenarios/common-appearance/assets/social-settings/icon-position-right.svg">
-              </button>
-              <div class="lsb__pick" id="twIconPositionMenu" role="menu" aria-label="Положение иконки" hidden>
-                <div class="lsb__pick-list">
-                  <button type="button" class="close-button close-button--external lsb__pick-close" aria-label="Закрыть"></button>
-                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="false" data-value="left"><img src="scenarios/common-appearance/assets/social-settings/icon-position-left-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Слева</span></button>
-                  <button type="button" class="lsb__pick-item" role="menuitemradio" aria-checked="true" data-value="right"><img src="scenarios/common-appearance/assets/social-settings/icon-position-right-menu.svg" width="32" height="24" alt=""><span class="lsb__pick-text">Справа</span></button>
-                </div>
-              </div>
+            </div>
+            <div class="pe__row">
+              <span class="pe__label">Шрифт</span>
+              <div class="pe__row-body tw-style__editor">
+                <button type="button" class="btn btn--link btn--style-link btn--size-m" id="twFont" aria-haspopup="dialog" aria-expanded="false">Основной текст</button>
               </div>
             </div>
             <div class="pe__row">
               <span class="pe__label">Размер</span>
-              <div class="tw-style__steps">
-                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeDecrease" aria-label="Уменьшить размер" disabled><span class="btn__icon" aria-hidden="true">&#xEAE5;</span></button>
-                <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeIncrease" aria-label="Увеличить размер"><span class="btn__icon" aria-hidden="true">&#xEADD;</span></button>
+              <div class="pe__row-body tw-style__editor">
+                <div class="tw-style__steps">
+                  <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeDecrease" aria-label="Уменьшить размер" disabled><span class="btn__icon" aria-hidden="true">&#xEAE5;</span></button>
+                  <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" id="twSizeIncrease" aria-label="Увеличить размер"><span class="btn__icon" aria-hidden="true">&#xEADD;</span></button>
+                </div>
+                <button type="button" class="arrow-button pe__arrow" data-pe-open="size" aria-label="Размер и отступы"></button>
               </div>
             </div>
           </div>
@@ -894,39 +915,6 @@
             </div>
           </div>
         </section>
-        <div class="pe__body tw-widget-properties">
-          <div class="pe__card pe__card--size">
-            <div class="pe__size-editor" data-pe-editor="size"></div>
-            <button type="button" class="arrow-button pe__arrow" data-pe-open="size" aria-label="Размер и отступы"></button>
-          </div>
-          <div class="pe__card">
-            <div class="pe__rows">
-              <div class="pe__row pe__row--style" data-pe-row="radius" hidden>
-                <span class="pe__label pe__label--style">Скругления</span>
-                <div class="pe__row-body" data-pe-editor="radius" data-pe-value='{"tl":8,"tr":8,"br":8,"bl":8}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="border" hidden>
-                <span class="pe__label pe__label--style">Границы</span>
-                <div class="pe__row-body" data-pe-editor="border" data-pe-value='{"color":"#000000","top":1,"right":1,"bottom":1,"left":1}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="shadow" hidden>
-                <span class="pe__label pe__label--style">Тень</span>
-                <div class="pe__row-body" data-pe-editor="shadow" data-pe-value='{"color":"#000000","opacity":14,"blur":8}'></div>
-              </div>
-              <div class="pe__row pe__row--style" data-pe-row="background" data-pe-also="shadow" hidden>
-                <span class="pe__label pe__label--style">Фон</span>
-                <div class="pe__row-body" data-pe-editor="background" data-pe-value='{"color":"#a39c97","opacity":100}'></div>
-              </div>
-            </div>
-          </div>
-          <div class="pe__chips">
-            <button type="button" class="chips chips--optional" data-pe-chip="radius"><span class="chips__caption">Скругления</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="border"><span class="chips__caption">Границы</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="shadow"><span class="chips__caption">Тень</span></button>
-            <button type="button" class="chips chips--optional" data-pe-chip="background"><span class="chips__caption">Фон</span></button>
-          </div>
-        </div>
-
         <!-- Провал по стрелке у размера: шапка Тип=Провал, размер с Min/Max и отступы -->
         <div class="pe__screen" data-pe-screen="size" hidden>
           <header class="pe__head">

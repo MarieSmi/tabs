@@ -2866,8 +2866,20 @@
     openSocialShape({ currentTarget: socialItemShapeToggle });
     $('socialListTitle').textContent = 'Оформление';
     socialShapeSettings.querySelector('[data-shape-state="active"]').textContent = 'Активный';
-    document.addEventListener('tabs-appearance-view', ({ detail: fontOnly }) => {
+    let mainShapeState = shapeState;
+    let toolbarFont = false;
+    document.addEventListener('tabs-appearance-view', ({ detail: view }) => {
+      const fontOnly = view !== 'appearance';
+      const fromToolbar = view === 'toolbar-font';
+      if (fromToolbar && !toolbarFont) {
+        mainShapeState = shapeState;
+        shapeState = 'rest';
+      } else if (!fromToolbar && toolbarFont) {
+        shapeState = mainShapeState;
+      }
+      toolbarFont = fromToolbar;
       document.documentElement.classList.toggle('embedded-font', fontOnly);
+      document.documentElement.classList.toggle('embedded-toolbar-font', toolbarFont);
       $('socialListTitle').textContent = fontOnly ? 'Стили текста' : 'Оформление';
     });
     document.addEventListener('tabs-appearance-values', ({ detail }) => {
@@ -2880,16 +2892,17 @@
       }
     });
     socialList.addEventListener('click', (event) => {
-      if (!event.target.closest('.pe__back, .pe__done, .pe__close')) return;
+      const command = event.target.closest('.pe__back, .pe__done, .pe__close');
+      if (!command) return;
       event.stopPropagation();
-      returnToTabsProperties();
+      returnToTabsProperties(command.classList.contains('pe__back') ? 'back' : 'close');
     }, true);
   } else if (scenarioTitle) {
     openSocialList({ currentTarget: socialGeneralToggle }, null, false);
   }
 
-  function returnToTabsProperties() {
+  function returnToTabsProperties(action) {
     closeSocialColor(false);
-    embeddedAppearance.dispatchEvent(new Event('tabs-appearance-back'));
+    embeddedAppearance.dispatchEvent(new CustomEvent('tabs-appearance-back', { detail: action }));
   }
 })();
