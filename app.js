@@ -155,7 +155,6 @@
     scenarios: [
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
-      { group: '', items: [propertiesScenario] },
     ],
     // сценарии «Аккордеон» и «Подменю» — в отдельном прототипе github.com/MarieSmi/accordion-setup;
     // сценарии «Добавление вкладки» (tab-toolbar, tab-dash-head) убраны с панели, код остался
@@ -168,7 +167,7 @@
         { title: 'Описание', href: 'https://project.sbis.ru/shared/disk/a5c11b62-0565-4c5b-9707-a3e7814bd7f3' },
       ] },
       { label: 'Develop', name: 'Зотов Андрей', links: [
-        { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
+        { title: 'Разработка макета', href: 'https://online.saby.ru/opendoc.html?guid=01a217f6-0b19-79d3-9558-f53c484444af&client=3' },
       ] },
     ],
     value: { scenario: stage.dataset.scenario },
