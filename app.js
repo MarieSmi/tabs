@@ -848,18 +848,37 @@
     w.onOpen();
   }
 
-  function startDrag(e, win) {
-    if (e.button !== 0 || e.target.closest('button, .sme-title, .sme-icon, .iw-title, .ae-brand')) return;
+  function startDrag(e, win, { frame, moveWindow } = {}) {
+    if (e.button !== 0 || e.target.closest('button, input, select, textarea, a, [role="button"], .sme-title, .sme-icon, .iw-title, .ae-brand')) return;
     e.preventDefault();
     closePopups();
-    const startX = e.clientX, startY = e.clientY;
-    const left0 = win.offsetLeft, top0 = win.offsetTop;
+    const pointerPosition = (event) => frame
+      ? [frame.offsetLeft + event.clientX, frame.offsetTop + event.clientY]
+      : [event.clientX / scale, event.clientY / scale];
+    const [startX, startY] = pointerPosition(e);
+    const left0 = win.offsetLeft + (frame?.offsetLeft ?? 0);
+    const top0 = win.offsetTop + (frame?.offsetTop ?? 0);
     const move = (ev) => {
-      const left = left0 + (ev.clientX - startX) / scale;
-      const top = top0 + (ev.clientY - startY) / scale;
-      win.style.left = Math.max(0, Math.min(1600 - win.offsetWidth, left)) + 'px';
-      win.style.top = Math.max(0, Math.min(900 - win.offsetHeight, top)) + 'px';
+      const [x, y] = pointerPosition(ev);
+      const left = Math.max(0, Math.min(stage.clientWidth - win.offsetWidth, left0 + x - startX));
+      const top = Math.max(0, Math.min(stage.clientHeight - win.offsetHeight, top0 + y - startY));
+      if (moveWindow) moveWindow(left, top);
+      else {
+        win.style.left = left + 'px';
+        win.style.top = top + 'px';
+      }
     };
+    const head = e.currentTarget;
+    if (frame) {
+      head.setPointerCapture(e.pointerId);
+      head.addEventListener('pointermove', move);
+      head.addEventListener('lostpointercapture', () => {
+        head.removeEventListener('pointermove', move);
+        win.classList.remove('is-dragging');
+      }, { once: true });
+      win.classList.add('is-dragging');
+      return;
+    }
     const up = () => {
       document.removeEventListener('mousemove', move);
       document.removeEventListener('mouseup', up);
@@ -2156,6 +2175,7 @@
     if (isTabPrivate(tab)) return true;
     const published = publishedTabs.get(tab.id);
     return published.tab.title !== tab.title ||
+      published.tab.tooltip !== tab.tooltip ||
       published.tab.icon !== tab.icon ||
       JSON.stringify(published.tab.roleGroups) !== JSON.stringify(tab.roleGroups) ||
       published.layoutChanged !== Boolean(tab.layoutChanged);
@@ -2233,6 +2253,7 @@
           tab.title = t.title;
           tab.setAttribute('aria-label', t.title);
         }
+        if (t.tooltip) tab.title = t.tooltip;
         const adminTab = scenario === 'editor-admin';
         const titleChanged = hasInheritedTitleChange(t);
         const layoutChanged = scenario === 'editor-user' && Boolean(t.layoutChanged) !== inheritedDashLayout(t);
@@ -2672,6 +2693,7 @@
 
   tabsColorToggle.addEventListener('click', openTabsColor);
   twColor.addEventListener('click', openTabsColor);
+  $('.pe__head', tabsColor).addEventListener('mousedown', (event) => startDrag(event, tabsColor));
   syncTabsColor();
 
   const tabsPalette = ['#F47745', '#6A6F79', '#000000', '#999999', '#8991A9', '#2562AA', '#5A49AB', '#CC3D00', '#C2140A', '#298E3C'];
@@ -2837,6 +2859,9 @@
   }
   const twList = $('#twList');
   const twInput = $('#twInput');
+  const twEditTitle = $('#twEditTitle');
+  const twEditNameField = $('#twEditNameField');
+  const twTooltip = $('#twTooltip');
   const twEditWindow = $('#twEditWindow');
   const twEditReset = $('#twEditReset');
   const twEditDone = $('#twEditDone');
@@ -3022,6 +3047,11 @@
       menu.style.top = '';
       opener.setAttribute('aria-expanded', 'true');
       const selected = options.find((option) => option.dataset.value === getValue());
+      if (toolbar && opener === toggle) {
+        positionBelowTabsToolbar(menu, opener);
+        selected.focus({ preventScroll: true });
+        return;
+      }
       const anchor = opener.firstElementChild.getBoundingClientRect();
       const menuAnchor = menu.querySelector('.social-style__option .btn__caption').getBoundingClientRect();
       const parent = menu.offsetParent;
@@ -3261,13 +3291,13 @@
   let tabsAppearanceRequested = false;
   let tabsAppearanceEntry;
 
-  function positionTabsAppearance() {
+  function positionTabsAppearance(position) {
     const windowStyle = getComputedStyle(tabsWin);
     const shadowMargin = parseFloat(windowStyle.getPropertyValue('--blur-shadow-blur_a2')) || 46;
     const anchor = stageRect(tabsFontTrigger);
     const fromToolbar = tabsFontOpener === tabsFontTrigger;
-    const panelLeft = fromToolbar ? Math.max(0, Math.min(anchor.left, stage.clientWidth - tabsWin.offsetWidth)) : tabsWin.offsetLeft;
-    const panelTop = fromToolbar ? anchor.top + anchor.height + 4 : tabsWin.offsetTop;
+    const panelLeft = position?.left ?? (fromToolbar ? Math.max(0, Math.min(anchor.left, stage.clientWidth - tabsWin.offsetWidth)) : tabsWin.offsetLeft);
+    const panelTop = position?.top ?? (fromToolbar ? anchor.top + anchor.height + 4 : tabsWin.offsetTop);
     const left = Math.max(0, Math.min(panelLeft - shadowMargin, stage.clientWidth - 480));
     const top = Math.max(0, fromToolbar ? panelTop - 4 : panelTop - shadowMargin);
     tabsAppearanceFrame.style.left = `${left}px`;
@@ -3361,6 +3391,19 @@
       tabsAppearanceFrame.hidden = true;
       tabsAppearanceFrame.src = 'scenarios/common-appearance/index.html?mode=advanced&panel=appearance';
       tabsAppearanceFrame.addEventListener('load', () => {
+        const panel = $('#socialList', tabsAppearanceFrame.contentDocument);
+        $('.pe__head', panel).addEventListener('pointerdown', (event) => {
+          startDrag(event, panel, {
+            frame: tabsAppearanceFrame,
+            moveWindow: (left, top) => {
+              positionTabsAppearance({ left, top });
+              if (tabsFontOpener !== tabsFontTrigger) {
+                tabsWin.style.left = left + 'px';
+                tabsWin.style.top = top + 'px';
+              }
+            },
+          });
+        });
         tabsAppearanceReady = true;
         showTabsAppearance();
       });
@@ -3481,16 +3524,18 @@
   }
 
   function showTabEdit(id, trigger) {
-    if (!canEditTabRoles(findTab(id))) return;
+    const tab = findTab(id);
+    if (!tab) return;
     closeTabMenus();
     tw.editTrigger = trigger;
     tw.screen = 'edit';
     tw.editId = id;
-    tw.draft = structuredClone(findTab(id));
-    twInput.value = tw.draft.title;
+    tw.draft = structuredClone(tab);
+    twEditNameField.hidden = true;
+    twEditTitle.hidden = false;
+    twTooltip.value = tab.tooltip ?? '';
     renderTabsWin();
-    twInput.focus();
-    twInput.setSelectionRange(twInput.value.length, twInput.value.length);
+    twEditWindow.focus({ preventScroll: true });
   }
 
   function appendTabsWinGroup(personal) {
@@ -3527,7 +3572,10 @@
     twSizeIncrease.disabled = tabsLarge;
     if (edit) {
       const tab = tabForRoleEditing();
+      twEditTitle.textContent = tab.title;
       twNameIcon.hidden = tabsDisplay === 'name';
+      $('#twIconField').hidden = twNameIcon.hidden;
+      $('.tw-access', twEditWindow).hidden = !canEditTabRoles(tab);
       if (!twNameIcon.hidden && tab) {
         const icon = createTabIcon(tab.id, tab.icon) ?? el('span', 'tabs__icon', '&#xEADD;');
         icon.setAttribute('aria-hidden', 'true');
@@ -3567,7 +3615,13 @@
         const row = el('div', 'tw-row');
         row.dataset.id = t.id;
         row.classList.toggle('is-off', isTabHidden(t));
-        const text = el('span', 'tw-row__text tabs__caption');
+        const text = el('button', 'tw-row__text tabs__caption');
+        text.type = 'button';
+        text.setAttribute('aria-haspopup', 'dialog');
+        text.setAttribute('aria-controls', 'twEditWindow');
+        text.addEventListener('click', (event) => {
+          if (event.detail === 0) showTabEdit(t.id, text);
+        });
         text.textContent = t.title;
         const hidden = isTabHidden(t);
         const visibilityButton = canToggleTabVisibility(t)
@@ -3575,8 +3629,7 @@
           : '';
         const cmds = el('span', 'tw-row__cmds',
           visibilityButton +
-          (canEditTabRoles(t) ? '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="settings" aria-label="Настроить" aria-haspopup="dialog" aria-controls="twEditWindow"><span class="btn__icon ico ico--20" aria-hidden="true">&#xEAA9;</span></button>' :
-            canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
+          (canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="btn__icon ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
         if (icon || (tabsDisplay !== 'name' && stage.dataset.scenario === 'editor-user')) {
@@ -3669,7 +3722,7 @@
     const id = +row.dataset.id;
     const shared = stage.dataset.scenario === 'editor-admin' && isTabPrivate(findTab(id))
       ? $('[data-group="shared"]', twList) : null;
-    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : editTabRow(id)), shared);
+    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : showTabEdit(id, $('.tw-row__text', row))), shared);
   });
 
   function closeTabRowMenu() {
@@ -3689,10 +3742,6 @@
     const button = e.target.closest('[data-cmd]');
     if (!button) return;
     const tab = findTab(+button.closest('.tw-row').dataset.id);
-    if (button.dataset.cmd === 'settings') {
-      showTabEdit(tab.id, button);
-      return;
-    }
     if (button.dataset.cmd === 'delete') {
       deleteTabRow(tab);
       return;
@@ -3752,19 +3801,20 @@
     if (action === 'copy' && tabs.length < maxTabs) {
       const copy = makeTab(nextTabId++, tab.title);
       if (tab.icon !== undefined) copy.icon = tab.icon;
+      if (tab.tooltip) copy.tooltip = tab.tooltip;
       tabs.splice(tabs.indexOf(tab) + 1, 0, copy);
       activeTab = copy.id;
       tabsChanged();
     }
   });
 
-  // Название применяется на лету; пустое поле у существующей вкладки не стирает её название.
   function syncTabEditCommands() {
     const changed = JSON.stringify(tw.draft) !== JSON.stringify(findTab(tw.editId));
-    twEditReset.disabled = !changed && twInput.value === tw.draft.title;
+    twEditReset.disabled = !changed;
   }
 
   function saveTabEdit() {
+    finishTabNameEdit(true);
     const index = tabs.findIndex((tab) => tab.id === tw.editId);
     if (index < 0) return;
     tabs[index] = tw.draft;
@@ -3777,25 +3827,51 @@
     const id = tw.editId;
     showTabList();
     tw.editTrigger = null;
-    if (trigger) $(`[data-id="${id}"] [data-cmd="${trigger.dataset.cmd}"]`, twList)?.focus();
+    if (trigger) {
+      const selector = trigger.dataset.cmd ? `[data-cmd="${trigger.dataset.cmd}"]` : '.tw-row__text';
+      $(`[data-id="${id}"] ${selector}`, twList)?.focus();
+    }
   }
 
-  twInput.addEventListener('input', () => {
+  function finishTabNameEdit(apply) {
+    if (twEditNameField.hidden) return;
     const title = twInput.value.replace(/\s+/g, ' ').trim();
-    if (title) renameTab(tw.draft, title);
+    if (apply && title && tw?.draft) renameTab(tw.draft, title);
+    twEditNameField.hidden = true;
+    twEditTitle.hidden = false;
+    if (!tw?.draft) return;
+    twEditTitle.textContent = tw.draft.title;
     syncTabEditCommands();
+  }
+  twEditTitle.addEventListener('click', () => {
+    twInput.value = tw.draft.title;
+    twEditTitle.hidden = true;
+    twEditNameField.hidden = false;
+    twInput.focus();
+    twInput.setSelectionRange(twInput.value.length, twInput.value.length);
   });
+  twInput.addEventListener('blur', () => finishTabNameEdit(true));
   twInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveTabEdit(); }
+    if (e.key !== 'Enter' && e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    finishTabNameEdit(e.key === 'Enter');
+    twEditTitle.focus();
+  });
+  twTooltip.addEventListener('input', () => {
+    const value = twTooltip.value.trim();
+    if (value) tw.draft.tooltip = value;
+    else delete tw.draft.tooltip;
+    syncTabEditCommands();
   });
 
   // The parent PropertyEditor delegates clicks on its header button classes.
   $('.pe__cmds', twEditWindow).addEventListener('click', (event) => event.stopPropagation());
   twEditReset.addEventListener('click', () => {
     tw.draft = structuredClone(findTab(tw.editId));
-    twInput.value = tw.draft.title;
+    twTooltip.value = tw.draft.tooltip ?? '';
     renderTabsWin();
-    twInput.focus();
+    twEditTitle.focus();
   });
   twEditDone.addEventListener('click', saveTabEdit);
   $('#twEditClose').addEventListener('click', finishTabEdit);
@@ -3823,7 +3899,9 @@
     else if (answer === 'no') { restoreTabs(tw.start); closeTabsWin(); renderTabs(); }
     else if (answer === 'cancel') smeConfirm.hidden = true;
   }
-  tabsWin.querySelector('.set-win__head').addEventListener('mousedown', (e) => startDrag(e, tabsWin));
+  tabsWin.querySelectorAll('.pe__head').forEach((head) => {
+    head.addEventListener('mousedown', (event) => startDrag(event, tabsWin));
+  });
 
   // Esc: подтверждение — «Отмена»; иначе снимает выделение виджета (если окно не открыто).
   document.addEventListener('keydown', (e) => {
@@ -4894,6 +4972,7 @@
     user.tabs = inheritList(adminTabs, baseTabs, personalTabs, (tab, before, after) => ({
       ...tab,
       title: before.title === after.title ? tab.title : after.title,
+      tooltip: before.tooltip === after.tooltip ? tab.tooltip : after.tooltip,
       layoutChanged: Boolean(before.layoutChanged) === Boolean(after.layoutChanged) ? tab.layoutChanged : after.layoutChanged,
       hiddenForUser: after.hiddenForUser,
     }));
@@ -4901,7 +4980,7 @@
     for (const tab of personalTabs) {
       const before = baseTabsById.get(tab.id);
       if (!before || !publishedDeletedTabIds.has(tab.id)) continue;
-      if (before.title === tab.title && Boolean(before.layoutChanged) === Boolean(tab.layoutChanged)) continue;
+      if (before.title === tab.title && before.tooltip === tab.tooltip && Boolean(before.layoutChanged) === Boolean(tab.layoutChanged)) continue;
       const { id, inheritedTitle, roleGroups, hiddenForUser, ...copy } = tab;
       user.tabs.push({ ...copy, id: nextTabId++, audience: 'mine' });
     }

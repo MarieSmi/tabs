@@ -2328,7 +2328,7 @@
   }
 
   socialListHead.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.target.closest('button, input, a') || activeListTrigger === socialListToggle) return;
+    if (embeddedAppearance || event.button !== 0 || event.target.closest('button, input, a') || activeListTrigger === socialListToggle) return;
     event.preventDefault();
     closeSocialStyle(false);
     closeSocialColor(false);
@@ -2854,6 +2854,9 @@
   setAppearanceScenario(scenarioTitle ? mode : 'grouped');
   if (embeddedAppearance) {
     document.documentElement.classList.add('embedded-appearance');
+    const family = socialShapeForm.elements.family;
+    family.disabled = true;
+    shapeFontPreset.disabled = true;
     for (const chip of shapeChips.children) {
       chip.className = 'chips chips--optional';
       const caption = document.createElement('span');
@@ -2870,6 +2873,8 @@
     let toolbarFont = false;
     document.addEventListener('tabs-appearance-view', ({ detail: view }) => {
       const fontOnly = view !== 'appearance';
+      family.disabled = !fontOnly;
+      shapeFontPreset.disabled = !fontOnly;
       const fromToolbar = view === 'toolbar-font';
       if (fromToolbar && !toolbarFont) {
         mainShapeState = shapeState;

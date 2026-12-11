@@ -472,15 +472,18 @@
                               </label>
                               <label class="pe__num"><input class="pe__num-value" type="number" min="1" step="1" name="fontSize" aria-label="Размер шрифта, пиксели"></label>
                             </div>
-                            <div class="social-shape__format" role="group" aria-label="Начертание">
-                              <label><input type="checkbox" name="bold" aria-label="Полужирный"><img src="assets/social-settings/shape-bold.svg" alt="" width="28" height="28"></label>
-                              <label><input type="checkbox" name="italic" aria-label="Курсив"><img src="assets/social-settings/shape-italic.svg" alt="" width="28" height="28"></label>
-                              <label><input type="checkbox" name="underline" aria-label="Подчёркнутый"><img src="assets/social-settings/shape-underline.svg" alt="" width="28" height="28"></label>
-                              <label><input type="checkbox" name="strike" aria-label="Зачёркнутый"><img src="assets/social-settings/shape-strike.svg" alt="" width="28" height="28"></label>
+                            <div class="social-shape__decoration">
+                              <div class="social-shape__format" role="group" aria-label="Начертание">
+                                <label><input type="checkbox" name="bold" aria-label="Полужирный"><img src="assets/social-settings/shape-bold.svg" alt="" width="28" height="28"></label>
+                                <label><input type="checkbox" name="italic" aria-label="Курсив"><img src="assets/social-settings/shape-italic.svg" alt="" width="28" height="28"></label>
+                                <label><input type="checkbox" name="underline" aria-label="Подчёркнутый"><img src="assets/social-settings/shape-underline.svg" alt="" width="28" height="28"></label>
+                                <label><input type="checkbox" name="strike" aria-label="Зачёркнутый"><img src="assets/social-settings/shape-strike.svg" alt="" width="28" height="28"></label>
+                              </div>
+                              <span class="tb__sep social-shape__decoration-divider" aria-hidden="true"></span>
+                              <button type="button" class="social-shape__swatch" data-shape-picker="text" aria-label="Цвет текста" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button>
                             </div>
                           </div>
-                          <div class="pe__card social-appearance__card social-appearance__card--aligned" data-requires-content="text">
-                            <div class="social-appearance__row"><span class="pe__label">Текст</span><button type="button" class="social-shape__swatch" data-shape-picker="text" aria-label="Цвет текста" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button></div>
+                          <div class="pe__card social-appearance__card social-shape__marker-card" data-requires-content="text">
                             <div class="social-appearance__row" data-shape-property="marker" hidden><span class="pe__label">Маркер</span><div class="social-shape__marker-editor"><button type="button" class="social-shape__swatch" data-shape-picker="marker" aria-label="Цвет маркера" aria-haspopup="dialog" aria-expanded="false" aria-controls="socialColor"><span class="pe__swatch social-shape__color" aria-hidden="true"></span></button><button type="button" class="pe__x" data-clear="marker" aria-label="Сбросить цвет маркера">&#xE66C;</button></div></div>
                           </div>
                           <div class="pe__card social-appearance__card" data-requires-content="icon">

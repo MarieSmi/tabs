@@ -888,9 +888,12 @@
             </div>
           </div>
         </div>
-        <section class="set-win tw-edit-window" id="twEditWindow" role="dialog" aria-labelledby="twEditTitle" hidden>
+        <section class="set-win tw-edit-window" id="twEditWindow" role="dialog" aria-labelledby="twEditTitle" tabindex="-1" hidden>
           <div class="set-win__head pe__head">
-            <span class="set-win__title" id="twEditTitle">Вкладка</span>
+            <button type="button" class="pe__name" id="twEditTitle"></button>
+            <label class="pe__name pe__name--edit" id="twEditNameField" hidden>
+              <input class="pe__name-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
+            </label>
             <div class="pe__cmds">
               <button class="sw-reset pe__reset btn btn--link btn--style-label btn--icon" type="button" id="twEditReset" aria-label="Сбросить настройки" disabled><span class="btn__icon">&#xE629;</span></button>
               <button class="sw-done pe__done btn btn--filled btn--style-success btn--icon btn--size-l" type="button" id="twEditDone" aria-label="Сохранить и закрыть"><span class="btn__icon">&#xE75E;</span></button>
@@ -898,10 +901,11 @@
             </div>
           </div>
           <div class="set-win__body tw-edit" id="twEdit">
-            <div class="tw-name-field">
+            <div class="tw-name-field" id="twIconField">
+              <span class="pe__label">Иконка</span>
               <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon tw-name-icon" id="twNameIcon" aria-label="Выбрать иконку вкладки" aria-haspopup="dialog" aria-controls="iconPick" aria-expanded="false" hidden></button>
-              <input class="tw-input" type="text" id="twInput" aria-label="Название вкладки" spellcheck="false" autocomplete="off">
             </div>
+            <label class="tw-name-field"><span class="pe__label">Тултип</span><input class="tw-input" type="text" id="twTooltip" placeholder="Введите текст" autocomplete="off"></label>
             <div class="tw-access">
               <button class="btn btn--link btn--style-link btn--size-m" type="button" id="twAccess" aria-haspopup="dialog" aria-controls="tabRoles" aria-expanded="false">Доступна всем пользователям</button>
               <div class="tw-access__selection" id="twRoleSelection" hidden>
