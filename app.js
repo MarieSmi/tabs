@@ -171,7 +171,7 @@
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a0b8a6-0896-7495-b6ef-bb87253c728a&client=3' },
       ] },
     ],
-    value: { scenario: propertiesScenario.id },
+    value: { scenario: stage.dataset.scenario },
     onScale: (s) => { scale = s; },
     onChange: selectDemoScenario,
   });
@@ -5116,5 +5116,4 @@
   renderAccordion();
   applyView();
   resetHistory();
-  selectDemoScenario({ scenario: propertiesScenario.id });
 })();
