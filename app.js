@@ -3534,6 +3534,8 @@
     twEditNameField.hidden = true;
     twEditTitle.hidden = false;
     twTooltip.value = tab.tooltip ?? '';
+    const row = trigger.closest('.tw-row');
+    twEditWindow.style.top = `${stageRect(row).top - stageRect(tabsWin).top - tabsWin.clientTop}px`;
     renderTabsWin();
     twEditWindow.focus({ preventScroll: true });
   }
