@@ -2488,6 +2488,11 @@
   function openDotsMenu(trigger, contextEvent) {
     if (tw && !tabsWin.contains(trigger)) closeTabsWin(); // меню виджета и окно «Вкладки» вместе не открыты
     closeTabMenus();
+    for (const item of tabDotsMenu.querySelectorAll('[data-toolbar-command]')) {
+      const command = document.getElementById(item.dataset.toolbarCommand);
+      item.hidden = command.hidden;
+      item.disabled = command.disabled;
+    }
     tabDotsMenu.hidden = false;
     if (contextEvent) {
       const bounds = stage.getBoundingClientRect();
@@ -2790,6 +2795,14 @@
     else addBlankTab();
   });
   tabDotsMenu.addEventListener('click', (e) => {
+    const toolbarItem = e.target.closest('[data-toolbar-command]');
+    if (toolbarItem) {
+      const command = document.getElementById(toolbarItem.dataset.toolbarCommand);
+      if (command.hidden || command.disabled) return;
+      closeTabMenus();
+      command.click();
+      return;
+    }
     const scopeItem = e.target.closest('#tabDotsScope button');
     if (scopeItem && tabDotsScopeTrigger) {
       const trigger = tabDotsScopeTrigger;
@@ -2799,10 +2812,7 @@
     }
     const trigger = e.target.closest('[data-act]');
     const act = trigger?.dataset.act;
-    if (act === 'add') openAddMenu($('#tabsDots'));
-    else if (act === 'settings') { closeTabMenus(); openTabsWin(); }
-    else if (act === 'delete') tabsDel.click();
-    else if (act === 'publish') confirmAllPublication($('#tabsDots'));
+    if (act === 'publish') confirmAllPublication($('#tabsDots'));
     else if (act === 'download') {
       const wasOpen = tabDotsScopeTrigger === trigger;
       closeTabDotsScope();
@@ -3540,6 +3550,11 @@
     twEditWindow.focus({ preventScroll: true });
   }
 
+  function activateTabRow(id, trigger) {
+    if (stage.dataset.scenario === 'editor-user') editTabRow(id);
+    else showTabEdit(id, trigger);
+  }
+
   function appendTabsWinGroup(personal) {
     const group = el('div', 'tw-group');
     group.dataset.group = personal ? 'mine' : 'shared';
@@ -3619,10 +3634,12 @@
         row.classList.toggle('is-off', isTabHidden(t));
         const text = el('button', 'tw-row__text tabs__caption');
         text.type = 'button';
-        text.setAttribute('aria-haspopup', 'dialog');
-        text.setAttribute('aria-controls', 'twEditWindow');
+        if (stage.dataset.scenario !== 'editor-user') {
+          text.setAttribute('aria-haspopup', 'dialog');
+          text.setAttribute('aria-controls', 'twEditWindow');
+        }
         text.addEventListener('click', (event) => {
-          if (event.detail === 0) showTabEdit(t.id, text);
+          if (event.detail === 0) activateTabRow(t.id, text);
         });
         text.textContent = t.title;
         const hidden = isTabHidden(t);
@@ -3724,7 +3741,7 @@
     const id = +row.dataset.id;
     const shared = stage.dataset.scenario === 'editor-admin' && isTabPrivate(findTab(id))
       ? $('[data-group="shared"]', twList) : null;
-    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : showTabEdit(id, $('.tw-row__text', row))), shared);
+    startReorder(e, row, 'y', (moved) => (moved ? tabsChanged() : activateTabRow(id, $('.tw-row__text', row))), shared);
   });
 
   function closeTabRowMenu() {

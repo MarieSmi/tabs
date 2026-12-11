@@ -658,7 +658,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
 /* Наведение — рамка info 60%, выделение — сплошная рамка и тулбар над виджетом (40px вверх). */
-.stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabDotsMenu [data-act="add"], #tabAddMenu) { display: none !important; }
+.stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
@@ -2032,6 +2032,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tab-dots__list { display: flex; flex-direction: column; gap: 6px; padding: 12px 8px; background: #fff; border-radius: 8px; box-shadow: var(--win-shadow); }
 .tab-dots .icon-menu__item { padding: 0 24px 0 12px; }
 .tab-dots .icon-menu__item[hidden] { display: none; }
+.tab-dots .tabs-color__dot { border: 1px solid currentColor; background: transparent; }
 .tab-dots .icon-menu__item .tab-dots__delete { color: #c2140a; }
 #tabDotsDownload[aria-expanded="true"] { background: var(--menu-item-hover); }
 #tabDotsDownload .rp-more-item__arrow { margin-left: auto; }

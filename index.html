@@ -1045,11 +1045,15 @@
       <!-- Меню «⋯» виджета вкладок -->
       <div class="tab-dots" id="tabDotsMenu" hidden>
         <div class="tab-dots__list">
-          <button class="icon-menu__item" type="button" data-act="add"><span class="ico24">&#xE95D;</span><span class="icon-menu__text">Добавить</span></button>
-          <button class="icon-menu__item" type="button" data-act="settings"><span class="ico24">&#xEAA9;</span><span class="icon-menu__text">Настроить</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsItems"><span class="ico24" aria-hidden="true"><span class="ico">&#xEA90;</span></span><span class="icon-menu__text">Пункты меню</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsStyleToggle"><span class="ico24" aria-hidden="true"><span class="ico">&#xEBBB;</span></span><span class="icon-menu__text">Стиль</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsColorToggle"><span class="ico24" aria-hidden="true"><span class="tabs-color__dot"></span></span><span class="icon-menu__text">Цвет</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsFont"><span class="ico24" aria-hidden="true">&#xE764;</span><span class="icon-menu__text">Шрифт</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsPosition"><span class="ico24" aria-hidden="true">&#xE63E;</span><span class="icon-menu__text">Положение</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsGear"><span class="ico24" aria-hidden="true">&#xE75D;</span><span class="icon-menu__text">Настроить</span></button>
+          <button class="icon-menu__item" type="button" data-toolbar-command="tabsDel" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
           <button class="icon-menu__item" type="button" data-act="download" id="tabDotsDownload" aria-controls="tabDotsScope" aria-expanded="false"><span class="ico24" aria-hidden="true">&#xE628;</span><span class="icon-menu__text">Скачать</span><span class="rp-more-item__arrow" aria-hidden="true"><span class="ico">&#xE9AB;</span></span></button>
           <button class="icon-menu__item rp-more-item--admin" type="button" data-act="publish" id="tabDotsPublish" aria-haspopup="dialog"><span class="ico24" aria-hidden="true">&#xE631;</span><span class="icon-menu__text">Опубликовать</span></button>
-          <button class="icon-menu__item" type="button" data-act="delete" hidden><span class="ico24 tab-dots__delete" aria-hidden="true">&#xEB72;</span><span class="icon-menu__text">Удалить</span></button>
         </div>
         <button class="mw-menu__close" type="button" id="tabDotsClose" aria-label="Закрыть"><img src="assets/img/close-menu.svg" width="12" height="12" alt=""></button>
       </div>
