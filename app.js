@@ -1967,7 +1967,8 @@
 
   // ---------- Виджет «Вкладки» на Главной (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ----------
   // Клик по вкладке переключает содержимое дашборда и выделяет виджет (рамка + тулбар «+ ⚙ ⋯»), клик мимо снимает
-  // выделение. Второй клик по активной вкладке — переименование на месте; вкладки перетаскиваются мышью. pane — что показывает вкладка:
+  // выделение. Повторный клик по активной вкладке открывает редактор названия или иконки; вкладки перетаскиваются мышью.
+  // pane — что показывает вкладка:
   // 'main' — дашборд Главной, 'managers' — «Для менеджеров», 'empty' — пустая ячейка (новые и дублированные вкладки).
   // После перезагрузки страницы всё возвращается к исходному.
   const mainTab = { id: 1, title: 'Главный', pane: 'main' };
@@ -1982,19 +1983,29 @@
   let tabsIconPosition = 'left';
   let tabsStyle = 'primary';
   let tabsLarge = false;
+  let pick = null;
   const tabDisplayIcons = ['\uE91B', '\uE632', '\uE735', '\uE66A', '\uE637', '\uE9D9', '\uE9E2'];
   function tabIconValue(id, customIcon) {
     return customIcon === undefined
       ? { ch: tabDisplayIcons[((id ?? nextTabId) - 1) % tabDisplayIcons.length], font: 'cbuc' }
       : customIcon;
   }
-  function createTabIcon(id, customIcon) {
+  function createTabIcon(id, customIcon, editable = false) {
     const value = tabIconValue(id, customIcon);
     if (!value) return null;
-    const icon = el('span', 'tabs__icon');
+    const icon = el(editable ? 'button' : 'span', 'tabs__icon');
     icon.textContent = value.ch;
     icon.classList.toggle('tabs__icon--font24', value.font === 'cbuc24');
-    icon.setAttribute('aria-hidden', 'true');
+    if (editable) {
+      icon.type = 'button';
+      icon.classList.add('pg-tab__icon-button');
+      icon.setAttribute('aria-label', 'Выбрать иконку вкладки');
+      icon.setAttribute('aria-haspopup', 'dialog');
+      icon.setAttribute('aria-controls', 'iconPick');
+      icon.setAttribute('aria-expanded', 'false');
+    } else {
+      icon.setAttribute('aria-hidden', 'true');
+    }
     return icon;
   }
   const publishedTabs = new Map(tabs.map((tab) => [tab.id, { tab: { ...tab }, layoutChanged: false }]));
@@ -2120,8 +2131,12 @@
     return !isInstallationTab(tab);
   }
 
+  function canConfigureTab(tab) {
+    return Boolean(tab && stage.dataset.scenario !== 'editor-user');
+  }
+
   function canEditTabRoles(tab) {
-    return Boolean(tab && stage.dataset.scenario !== 'editor-user' && canLeaveSharedGroup(tab));
+    return canConfigureTab(tab) && canLeaveSharedGroup(tab);
   }
 
   function hasOtherVisibleTab(tab) {
@@ -2220,6 +2235,7 @@
   }
 
   function renderTabs() {
+    if (pick?.anchor.matches('.pg-tab__icon-button')) closeIconPick();
     ensurePublicTab();
     setDashResetOpen();
     const ordered = orderedTabs();
@@ -2253,7 +2269,7 @@
         text.textContent = t.title;
         text.dataset.text = t.title;
         tab.append(text);
-        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
+        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon, t.id === activeTab);
         text.hidden = tabsDisplay === 'icon' && Boolean(icon);
         if (icon) {
           if (tabsDisplay === 'both' && tabsIconPosition === 'left') text.before(icon);
@@ -2393,6 +2409,7 @@
   function selectTabs(on) {
     tabsW.classList.toggle('is-selected', on);
     if (!on) {
+      if (pick?.anchor.matches('.pg-tab__icon-button')) closeIconPick();
       closeTabsColor();
       closeTabMenus();
     }
@@ -2400,21 +2417,32 @@
 
   tabsW.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.target.closest('.is-editing, .tabs-w__bar, .dash-tab-reset')) return;
-    // второй клик по активной вкладке (виджет уже выделен) — переименование на месте
+    // Повторный клик редактирует вкладку, если виджет уже выделен.
     const wasSelected = tabsW.classList.contains('is-selected');
     selectTabs(true);
     const tab = e.target.closest('.pg-tab');
     if (!tab) return;
     const id = +tab.dataset.id;
-    const rename = wasSelected && id === activeTab;
+    const edit = wasSelected && id === activeTab;
+    const icon = edit ? e.target.closest('.pg-tab__icon-button') : null;
     startReorder(e, tab, 'x', (moved) => {
-      if (moved) { renderTabs(); renderTabsWin(); } else if (rename) startTabRename(tab, e.clientX, e.clientY); else setActiveTab(id);
+      if (moved) tabsChanged();
+      else if (icon) openInlineTabIconPick(id);
+      else if (edit) startTabRename(tab, e.clientX, e.clientY);
+      else setActiveTab(id);
     });
+  });
+
+  tabsList.addEventListener('click', (event) => {
+    const icon = event.target.closest('.pg-tab__icon-button');
+    if (!icon || event.detail !== 0) return;
+    selectTabs(true);
+    openInlineTabIconPick(Number(icon.closest('.pg-tab').dataset.id));
   });
 
   // Клик мимо виджета, его меню и окна снимает выделение; пока открыто окно «Вкладки», виджет остаётся выделенным.
   stage.addEventListener('mousedown', (e) => {
-    if (tw || e.target.closest('#tabsWidget, #socialColor, #tabsStyleMenu, #tabAddMenu, #tabDotsMenu, #tabsWin, #smeConfirm, #tabsDelConfirm')) return;
+    if (tw || e.target.closest('#tabsWidget, .icon-pick--tab, #socialColor, #tabsStyleMenu, #tabAddMenu, #tabDotsMenu, #tabsWin, #smeConfirm, #tabsDelConfirm')) return;
     selectTabs(false);
   });
 
@@ -2649,10 +2677,10 @@
 
   function editTabsAppearance(state, changes) {
     const appearance = tabsAppearance[tabsStyle] ?? {};
-    tabsAppearance[tabsStyle] = {
-      ...appearance,
-      [state]: { ...appearance[state], ...changes },
-    };
+    for (const target of state === 'all' ? ['rest', 'hover', 'active'] : [state]) {
+      appearance[target] = { ...appearance[target], ...changes };
+    }
+    tabsAppearance[tabsStyle] = appearance;
     syncTabsColor();
   }
 
@@ -3141,7 +3169,7 @@
   for (const option of toolbarStyleGroup.querySelectorAll('[data-value]')) {
     option.className = 'social-style__option social-style__tile';
     option.setAttribute('aria-label', option.textContent.trim());
-    const sample = el('span', 'pg-tab is-active tabs-style-sample', 'Вкладка');
+    const sample = el('span', 'pg-tab is-active tabs-style-sample', 'Пункт');
     sample.setAttribute('aria-hidden', 'true');
     option.replaceChildren(sample);
   }
@@ -3163,7 +3191,7 @@
     }
   }
   stylePreviews.append(el('div', 'social-style__heading', 'Ссылка'));
-  appendStylePreview('btn--link btn--underline');
+  appendStylePreview('btn--link');
   appendStylePreview('btn--link btn--underline');
   toolbarStyleGroup.before(stylePreviews);
   stage.append(toolbarStyleMenu);
@@ -3489,7 +3517,7 @@
     if (fontStylesOpener !== tabsFontTrigger) return;
     closeTabsAppearance();
     openTabsAppearance(tabsFontTrigger);
-    $('#socialList .pe__back', tabsAppearanceFrame.contentDocument)?.focus({ preventScroll: true });
+    $('#socialTextStyleBack', tabsAppearanceFrame.contentDocument)?.focus({ preventScroll: true });
   });
   tabsFontTrigger.addEventListener('click', () => {
     if (tabsFontOpener === tabsFontTrigger || fontStylesOpener === tabsFontTrigger) { closeTabsWin(); return; }
@@ -3602,14 +3630,15 @@
       twEditTitle.textContent = tab.title;
       twNameIcon.hidden = tabsDisplay === 'name';
       $('#twIconField').hidden = twNameIcon.hidden;
-      $('.tw-access', twEditWindow).hidden = !canEditTabRoles(tab);
+      $('.tw-access', twEditWindow).hidden = !canConfigureTab(tab);
+      twAccess.disabled = !canEditTabRoles(tab);
       if (!twNameIcon.hidden && tab) {
         const icon = createTabIcon(tab.id, tab.icon) ?? el('span', 'tabs__icon', '&#xEADD;');
         icon.setAttribute('aria-hidden', 'true');
         twNameIcon.replaceChildren(icon);
       }
       syncTabEditCommands();
-      const roles = tab.roleGroups ?? [];
+      const roles = twAccess.disabled ? [] : (tab.roleGroups ?? []);
       twAccess.textContent = isTabPrivate(tab) ? 'Доступна только мне' : 'Доступна всем пользователям';
       twAccess.hidden = roles.length > 0;
       twRoleSelection.hidden = roles.length === 0;
@@ -3788,7 +3817,7 @@
     if (wasOpen) return;
     tabRowTrigger = button;
     button.setAttribute('aria-expanded', 'true');
-    $('[data-act="settings"]', tabRowMenu).hidden = !canEditTabRoles(tab);
+    $('[data-act="settings"]', tabRowMenu).hidden = !canConfigureTab(tab);
     $('[data-act="publish"]', tabRowMenu).hidden = stage.dataset.scenario !== 'editor-admin' || !isTabPrivate(tab);
     $('[data-act="copy"]', tabRowMenu).hidden = tabs.length >= maxTabs;
     const visibility = $('[data-act="visibility"]', tabRowMenu);
@@ -3973,9 +4002,8 @@
   const iconPickList = $('#iconPickList');
   const iconPickTabs = $('#iconPickTabs');
 
-  // Выбор иконки открывает редактор подменю (иконка в шапке) и редактор аккордеона (иконка пункта):
+  // Общий выбор иконки для вкладок, подменю и аккордеона:
   // pick — { anchor — что нажато, cur — текущая иконка, apply(icon) — выбор }.
-  let pick = null;
   function renderIconPick() {
     const cur = pick.cur;
     iconPickList.innerHTML = '';
@@ -4023,6 +4051,7 @@
   });
 
   function openIconPick(anchor = smeIcon, cur, apply, tabIcon = false) {
+    if (pick && pick.anchor !== anchor) closeIconPick();
     if (anchor === smeIcon) {
       stopTitleEdit(true);
       ed.selected = null;
@@ -4040,10 +4069,11 @@
     const r = stageRect(anchor);
     let { left, top } = r;
     if (tabIcon) {
-      const trigger = stageRect(anchor.querySelector('.tabs__icon'));
+      const trigger = stageRect(anchor.matches('.tabs__icon') ? anchor : anchor.querySelector('.tabs__icon'));
       const first = stageRect(iconPickList.querySelector('.icon-pick__btn > span'));
       const panel = stageRect(iconPick);
-      left = panel.left + trigger.left + trigger.width / 2 - first.left - first.width / 2;
+      const firstIconCenter = first.left - panel.left + first.width / 2;
+      left = trigger.left + trigger.width / 2 - firstIconCenter;
       top = r.top + r.height;
     }
     iconPick.style.left = Math.round(Math.max(0, Math.min(left, stage.clientWidth - iconPick.offsetWidth))) + 'px';
@@ -4071,10 +4101,25 @@
     if (!tab) return;
     openIconPick(anchor, tabIconValue(tab.id, tab.icon), (icon) => {
       tab.icon = icon;
-      update();
-      anchor.focus({ preventScroll: true });
+      const focusTarget = update() ?? anchor;
+      focusTarget.focus({ preventScroll: true });
     }, true);
     anchor.setAttribute('aria-expanded', 'true');
+  }
+
+  function openInlineTabIconPick(id) {
+    closeTabMenus();
+    closeTabsColor();
+    const iconSelector = `.pg-tab[data-id="${id}"] .pg-tab__icon-button`;
+    $(iconSelector, tabsList)?.focus({ preventScroll: true });
+    // Завершение редактирования при потере фокуса может перерисовать панель.
+    const anchor = $(iconSelector, tabsList);
+    if (!anchor?.getClientRects().length) return;
+    openTabIconPick(anchor, findTab(id), () => {
+      tabsChanged();
+      return $(iconSelector, tabsList) ?? $('#tabsGear');
+    });
+    if (!iconPick.hidden) $('#iconPickSearch').focus({ preventScroll: true });
   }
 
   twNameIcon.addEventListener('click', () => openTabIconPick(twNameIcon, tabForRoleEditing(), renderTabsWin));

@@ -29,9 +29,10 @@ html{overflow:auto}
 }
 .embedded-appearance #socialColor { position: fixed; }
 .embedded-appearance #socialList > .pe__head { cursor: grab; touch-action: none; user-select: none; }
+.embedded-appearance #socialList > .pe__head > .pe__back[hidden] { display: none; }
 .embedded-appearance #socialList.is-dragging > .pe__head { cursor: grabbing; }
-.embedded-font #socialShapeSettings .social-shape__chips { display: none; }
-.embedded-toolbar-font #socialShapeSettings .social-shape__states { display: none; }
+.embedded-font #socialShapeSettings :is(.social-shape__chips, .social-shape__states, .social-shape__font-preset) { display: none; }
+.embedded-font #socialTextStyleBack { align-items: center; --bk-btn: var(--inline_height-inline_height_l); }
 .embedded-appearance:not(.embedded-font) #socialShapeForm[data-tabs-display="icon"] [data-requires-content="text"],
 .embedded-appearance #socialShapeForm[data-tabs-display="name"] [data-requires-content="icon"],
 .embedded-appearance #socialShapeForm:not([data-tabs-display="both"]) [data-requires-content="caption"] {

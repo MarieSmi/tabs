@@ -151,6 +151,7 @@
   let draftItemShapes = null;
   let shapeState = 'rest';
   let tabsAppearanceValues;
+  let tabsFontOnly = false;
   let shapeEntry;
   let shapeLayoutEntry;
   let activeShapeTrigger = socialItemShapeToggle;
@@ -1138,14 +1139,15 @@
   function openSocialColor({ currentTarget: trigger }) {
     const shapeProperty = trigger.dataset.shapePicker;
     if (embeddedAppearance && shapeProperty) {
-      const base = tabsAppearanceValues?.defaults[shapeState][shapeProperty];
+      const state = tabsFontOnly && shapeProperty === 'text' ? 'active' : shapeState;
+      const base = tabsAppearanceValues?.defaults[state][shapeProperty];
       const defaultColor = (typeof base === 'string' ? readShapeColor(base) : base)
         ?? { hex: defaultSocialColor, opacity: 100 };
       if (!defaultColor) return;
       embeddedAppearance.dispatchEvent(new CustomEvent('tabs-appearance-color', {
         detail: {
           trigger,
-          state: shapeState,
+          state,
           property: shapeProperty,
           defaultColor,
           color: {
@@ -1704,7 +1706,7 @@
 
   function renderTabsAppearanceFields() {
     const { states, display } = tabsAppearanceValues;
-    const values = states[shapeState];
+    const values = states[tabsFontOnly ? 'rest' : shapeState];
     for (const field of socialShapeForm.elements) {
       if (!Object.hasOwn(values, field.name)) continue;
       if (field.type === 'checkbox') field.checked = values[field.name];
@@ -1712,7 +1714,7 @@
     }
     for (const property of ['text', 'icon', 'marker', 'background', 'border', 'shadow']) {
       const swatch = socialShapeForm.querySelector(`[data-shape-picker="${property}"]`);
-      const value = values[property];
+      const value = tabsFontOnly && property === 'text' ? states.active.text : values[property];
       const color = typeof value === 'string' ? readShapeColor(value) : value;
       swatch.classList.toggle('is-empty', !color);
       swatch.style.setProperty('--pe-color', socialColorValue(color));
@@ -1943,7 +1945,7 @@
   function editShapeFields(changes) {
     if (embeddedAppearance) {
       embeddedAppearance.dispatchEvent(new CustomEvent('tabs-appearance-edit', {
-        detail: { state: shapeState, changes },
+        detail: { state: tabsFontOnly ? 'all' : shapeState, changes },
       }));
       return;
     }
@@ -2869,23 +2871,16 @@
     openSocialShape({ currentTarget: socialItemShapeToggle });
     $('socialListTitle').textContent = 'Оформление';
     socialShapeSettings.querySelector('[data-shape-state="active"]').textContent = 'Активный';
-    let mainShapeState = shapeState;
-    let toolbarFont = false;
+    const title = $('socialListTitle');
+    const textStyleBack = $('socialTextStyleBack');
     document.addEventListener('tabs-appearance-view', ({ detail: view }) => {
-      const fontOnly = view !== 'appearance';
-      family.disabled = !fontOnly;
-      shapeFontPreset.disabled = !fontOnly;
-      const fromToolbar = view === 'toolbar-font';
-      if (fromToolbar && !toolbarFont) {
-        mainShapeState = shapeState;
-        shapeState = 'rest';
-      } else if (!fromToolbar && toolbarFont) {
-        shapeState = mainShapeState;
-      }
-      toolbarFont = fromToolbar;
-      document.documentElement.classList.toggle('embedded-font', fontOnly);
-      document.documentElement.classList.toggle('embedded-toolbar-font', toolbarFont);
-      $('socialListTitle').textContent = fontOnly ? 'Стили текста' : 'Оформление';
+      tabsFontOnly = view !== 'appearance';
+      family.disabled = !tabsFontOnly;
+      socialListBack.hidden = tabsFontOnly;
+      title.hidden = tabsFontOnly;
+      textStyleBack.hidden = !tabsFontOnly;
+      socialList.setAttribute('aria-labelledby', tabsFontOnly ? 'socialTextStyleTitle' : title.id);
+      document.documentElement.classList.toggle('embedded-font', tabsFontOnly);
     });
     document.addEventListener('tabs-appearance-values', ({ detail }) => {
       tabsAppearanceValues = detail;
