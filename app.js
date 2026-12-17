@@ -2139,25 +2139,19 @@
     return canConfigureTab(tab) && canLeaveSharedGroup(tab);
   }
 
-  function hasOtherVisibleTab(tab) {
-    return tabs.some((item) => item !== tab && !isTabHidden(item));
-  }
-
   function canLeaveSharedGroup(tab) {
     return isTabPrivate(tab) || tabs.some((item) => item.id !== tab.id && !isTabPrivate(item));
   }
 
   function canDeleteTab(tab) {
-    return hasOtherVisibleTab(tab) && canLeaveSharedGroup(tab) &&
-      (stage.dataset.scenario !== 'editor-user' || isTabPrivate(tab));
+    return tabs.length > 1 && (stage.dataset.scenario === 'editor-user' || canLeaveSharedGroup(tab));
   }
 
   function tabsAfterBulkDeletion() {
     const shared = tabs.find((tab) => !isTabPrivate(tab));
-    const retained = tabs.filter((tab) => tab === shared || !canDeleteTab(tab));
-    if (retained.some((tab) => !isTabHidden(tab))) return retained;
-    const firstVisible = orderedTabs().find((tab) => !isTabHidden(tab));
-    return firstVisible ? tabs.filter((tab) => tab === firstVisible || retained.includes(tab)) : retained;
+    const retained = tabs.filter((tab) => tab === shared || !canDeleteTab(tab) ||
+      (stage.dataset.scenario === 'editor-user' && !isTabPrivate(tab)));
+    return retained.length ? retained : tabs.slice(0, 1);
   }
 
   function hasInheritedTitleChange(tab) {
@@ -2172,28 +2166,8 @@
     return tab.audience === 'mine' || !publishedTabs.has(tab.id) || Boolean(tab.publicationWithdrawn);
   }
 
-  function isTabHidden(tab) {
-    return stage.dataset.scenario === 'editor-user' && !isTabPrivate(tab) && Boolean(tab.hiddenForUser);
-  }
-
   function orderedTabs() {
     return [...tabs.filter((tab) => !isTabPrivate(tab)), ...tabs.filter(isTabPrivate)];
-  }
-
-  function canToggleTabVisibility(tab) {
-    return stage.dataset.scenario === 'editor-user' && !isTabPrivate(tab) &&
-      (isTabHidden(tab) || hasOtherVisibleTab(tab));
-  }
-
-  function toggleTabVisibility(tab) {
-    if (!canToggleTabVisibility(tab)) return;
-    if (isTabHidden(tab)) delete tab.hiddenForUser;
-    else {
-      const visible = orderedTabs().filter((item) => !isTabHidden(item));
-      if (activeTab === tab.id) activeTab = (visible[visible.indexOf(tab) + 1] ?? visible[0]).id;
-      tab.hiddenForUser = true;
-    }
-    tabsChanged();
   }
 
   function hasUnpublishedTabChanges(tab) {
@@ -2238,13 +2212,9 @@
     if (pick?.anchor.matches('.pg-tab__icon-button')) closeIconPick();
     ensurePublicTab();
     setDashResetOpen();
-    const ordered = orderedTabs();
-    const visible = ordered.filter((tab) => !isTabHidden(tab));
-    if (!visible.length && ordered.length) {
-      delete ordered[0].hiddenForUser;
-      visible.push(ordered[0]);
-    }
+    const visible = orderedTabs();
     if (!visible.some((tab) => tab.id === activeTab)) activeTab = visible[0]?.id ?? null;
+    tabsW.classList.toggle('has-single-tab', visible.length <= 1);
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
@@ -2396,8 +2366,7 @@
         const order = siblings().map((node) => findTab(+node.dataset.id));
         const reordered = new Set(order);
         tabs = tabs.map((tab) => reordered.has(tab) ? order.shift() : tab);
-        const movedTab = findTab(Number(item.dataset.id));
-        if (!isTabHidden(movedTab)) activeTab = movedTab.id;
+        activeTab = Number(item.dataset.id);
       }
       onEnd(moved);
     };
@@ -3596,7 +3565,7 @@
   function appendTabsWinGroup(personal) {
     const group = el('div', 'tw-group');
     group.dataset.group = personal ? 'mine' : 'shared';
-    if (personal) {
+    if (personal && tabs.some((tab) => !isTabPrivate(tab))) {
       const heading = el('h3', 'ml__group tw-group__heading');
       const label = el('span', 'ml__group-header');
       const caption = el('span', 'ml__group-caption');
@@ -3670,7 +3639,6 @@
       for (const t of items) {
         const row = el('div', 'tw-row');
         row.dataset.id = t.id;
-        row.classList.toggle('is-off', isTabHidden(t));
         const text = el('button', 'tw-row__text tabs__caption');
         text.type = 'button';
         if (stage.dataset.scenario !== 'editor-user') {
@@ -3681,12 +3649,7 @@
           if (event.detail === 0) activateTabRow(t.id, text);
         });
         text.textContent = t.title;
-        const hidden = isTabHidden(t);
-        const visibilityButton = canToggleTabVisibility(t)
-          ? `<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="visibility" aria-label="${hidden ? 'Показать' : 'Скрыть'}" title="${hidden ? 'Показать' : 'Скрыть'}"><span class="btn__icon ico24" aria-hidden="true">${hidden ? '&#xE619;' : '&#xE651;'}</span></button>`
-          : '';
         const cmds = el('span', 'tw-row__cmds',
-          visibilityButton +
           (canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="btn__icon ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
@@ -3804,14 +3767,6 @@
       deleteTabRow(tab);
       return;
     }
-    if (button.dataset.cmd === 'visibility') {
-      closeTabMenus();
-      toggleTabVisibility(tab);
-      if (e.detail === 0) {
-        $(`[data-id="${tab.id}"] [data-cmd="visibility"]`, twList)?.focus();
-      }
-      return;
-    }
     const wasOpen = tabRowTrigger === button;
     closeTabMenus();
     if (wasOpen) return;
@@ -3820,11 +3775,6 @@
     $('[data-act="settings"]', tabRowMenu).hidden = !canConfigureTab(tab);
     $('[data-act="publish"]', tabRowMenu).hidden = stage.dataset.scenario !== 'editor-admin' || !isTabPrivate(tab);
     $('[data-act="copy"]', tabRowMenu).hidden = tabs.length >= maxTabs;
-    const visibility = $('[data-act="visibility"]', tabRowMenu);
-    const hidden = isTabHidden(tab);
-    visibility.hidden = !canToggleTabVisibility(tab);
-    $('.ico24', visibility).textContent = hidden ? '\uE619' : '\uE651';
-    $('.icon-menu__text', visibility).textContent = hidden ? 'Показать' : 'Скрыть';
     $('[data-act="delete"]', tabRowMenu).hidden = !canDeleteTab(tab);
     tabRowMenu.hidden = false;
     const r = stageRect(button);
@@ -3852,10 +3802,6 @@
     if (action === 'settings') showTabEdit(tab.id, trigger);
     if (action === 'rename') editTabRow(tab.id);
     if (action === 'delete') deleteTabRow(tab);
-    if (action === 'visibility') {
-      toggleTabVisibility(tab);
-      $(`[data-id="${tab.id}"] [data-cmd="more"]`, twList)?.focus();
-    }
     if (action === 'copy' && tabs.length < maxTabs) {
       const copy = makeTab(nextTabId++, tab.title);
       if (tab.icon !== undefined) copy.icon = tab.icon;
@@ -5000,7 +4946,7 @@
       ? inheritSettings(admin, JSON.parse(personalBase), JSON.parse(personalSettings))
       : admin;
     personalBase = JSON.stringify(admin);
-    const personalSlots = maxTabs - admin.tabs.length;
+    const personalSlots = maxTabs - user.tabs.filter((tab) => !isTabPrivate(tab)).length;
     overflowPersonalTabs = user.tabs.filter(({ inheritedTitle }) => inheritedTitle === undefined).slice(personalSlots);
     const overflowIds = new Set(overflowPersonalTabs.map(({ id }) => id));
     user.tabs = user.tabs.filter(({ id }) => !overflowIds.has(id));
@@ -5048,16 +4994,16 @@
       title: before.title === after.title ? tab.title : after.title,
       tooltip: before.tooltip === after.tooltip ? tab.tooltip : after.tooltip,
       layoutChanged: Boolean(before.layoutChanged) === Boolean(after.layoutChanged) ? tab.layoutChanged : after.layoutChanged,
-      hiddenForUser: after.hiddenForUser,
     }));
     const baseTabsById = new Map(baseTabs.map((tab) => [tab.id, tab]));
     for (const tab of personalTabs) {
       const before = baseTabsById.get(tab.id);
       if (!before || !publishedDeletedTabIds.has(tab.id)) continue;
       if (before.title === tab.title && before.tooltip === tab.tooltip && Boolean(before.layoutChanged) === Boolean(tab.layoutChanged)) continue;
-      const { id, inheritedTitle, roleGroups, hiddenForUser, ...copy } = tab;
+      const { id, inheritedTitle, roleGroups, ...copy } = tab;
       user.tabs.push({ ...copy, id: nextTabId++, audience: 'mine' });
     }
+    if (!user.tabs.length && adminTabs.length) user.tabs.push(adminTabs[0]);
     if (!admin.tabsAdded && personal.tabsAdded && user.tabs.length > 1 &&
         user.tabs.some((tab) => tab.audience === 'mine')) user.tabsAdded = true;
     user.sections = inheritList(adminSections, baseSections, personalSections, applyOverrides);

@@ -661,6 +661,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
 .tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
+.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w.has-single-tab { display: none; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
 .stage .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
@@ -1878,7 +1879,6 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-row > :is(.tabs__icon, .tw-row__icon-button) { margin-inline-end: var(--offset-offset_s); }
 .tw-row__icon-button { display: inline-flex; flex: none; padding: 0; border-radius: var(--border-radius-border-radius_2xs); }
 .tw-row__icon-button:is(:hover, .is-active) { background: var(--background-unaccented_hover_background-color); }
-.tw-row.is-off .tw-row__text { color: var(--text-unaccented_text-color, #999); }
 .tw-row:has(.tw-row__roles) .tw-row__text { flex: none; max-width: 50%; }
 .tw-row__roles { min-width: 0; margin-left: 6px; font-size: 14px; letter-spacing: -.1974px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tw-row__cmds { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .12s; }
