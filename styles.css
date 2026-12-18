@@ -117,7 +117,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 
 .df-group:empty { padding: 3px 0; }
-.appearance-demo {
+.appearance-demo, .dashboard-file-frame {
   position: absolute;
   inset: 0;
   z-index: 100;
@@ -125,6 +125,9 @@ ul { list-style: none; margin: 0; padding: 0; }
   height: 100%;
   border: 0;
 }
+.dashboard-file-frame { z-index: 1; border-radius: inherit; }
+.stage.is-dashboard-file > :is(.ctor-header, .accordion, .content, .right-panel) { display: none; }
+.stage.is-dashboard-file > .tabs-w { position: absolute; top: 52px; right: 62px; font-family: var(--font); }
 
 /* ---------- Шапка конструктора: из проекта popups ---------- */
 .ch { position: absolute; left: 0; top: 0; width: 1600px; height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
@@ -660,16 +663,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* Наведение — рамка info 60%, выделение — сплошная рамка и тулбар над виджетом (40px вверх). */
 .stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
-.tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; }
-.stage:not(:has(#tabsWin:not([hidden]))) .tabs-w.has-single-tab { display: none; }
+.tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; anchor-name: --tabs-widget; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
 .stage .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
 .tabs-w .pg-tab { cursor: pointer; }
-.tabs-w .pg-tab.is-dragging { opacity: .6; }
-.tabs-w__toolbar { position: absolute; left: 0; right: 0; top: -40px; display: none; pointer-events: none; }
-/* У правого края короткого виджета тулбар растёт влево, в пределах колонки. */
-.stage:not(.properties-comparison) .tabs-w__toolbar { left: auto; width: max-content; min-width: 100%; }
+/* Тулбар выравнивается по левой грани виджета и сдвигается, если не помещается во фрейм. */
+.tabs-w__toolbar { position: fixed; position-anchor: --tabs-widget; left: clamp(0px, anchor(left), calc(100% - var(--tabs-toolbar-width, 0px) - var(--offset-offset_s, 8px))); bottom: calc(anchor(top) + var(--offset-offset_s, 8px)); width: max-content; display: none; pointer-events: none; }
 .tabs-w.is-selected .tabs-w__toolbar { display: flex; }
 .tabs-w__bar { flex: none; direction: ltr; pointer-events: auto; }
 #tabsItems .tb__icon,

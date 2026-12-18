@@ -141,6 +141,7 @@
   let scale = 1;
   const propertiesScenario = { id: 'properties-editor', title: 'Окно редактора свойств' };
   let propertiesReference;
+  let dashboardFileReference;
   const frame = window.DemoFrame?.mount({
     stage,
     head: {
@@ -155,6 +156,9 @@
     scenarios: [
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
+      { group: '', items: [
+        { id: 'dashboard-as-file', title: 'Дашборд как файл на диске' },
+      ] },
     ],
     // сценарии «Аккордеон» и «Подменю» — в отдельном прототипе github.com/MarieSmi/accordion-setup;
     // сценарии «Добавление вкладки» (tab-toolbar, tab-dash-head) убраны с панели, код остался
@@ -185,6 +189,32 @@
       stage.classList.remove('properties-comparison');
       updatePage();
       if (selection.scenario === stage.dataset.scenario) return;
+    }
+
+    if (selection.scenario === 'dashboard-as-file') {
+      if (!dashboardFileReference) {
+        changeScenario(selection);
+        dashboardFileReference = el('iframe', 'dashboard-file-frame');
+        dashboardFileReference.title = 'Дашборд как файл на диске';
+        dashboardFileReference.addEventListener('load', (event) => {
+          syncDashboardFilePage();
+          event.currentTarget.contentDocument?.addEventListener('mousedown', () => {
+            if (!tw) selectTabs(false);
+          });
+        });
+        dashboardFileReference.src = 'scenarios/dashboard-as-file/index.html';
+        stage.append(dashboardFileReference);
+        stage.append(tabsW);
+        stage.classList.add('is-dashboard-file');
+      }
+      return;
+    }
+
+    if (dashboardFileReference) {
+      dashboardFileReference.remove();
+      dashboardFileReference = null;
+      pageMain.insertBefore(tabsW, dashPanes[0]);
+      stage.classList.remove('is-dashboard-file');
     }
 
     if (compareProperties) {
@@ -228,7 +258,7 @@
     else delete stage.dataset.variant;
     if (nextState) restore(nextState);
     else if (!isLinkedScenario(scenario)) {
-      resetTabs(scenario.startsWith('tab-'));
+      resetTabs(scenario.startsWith('tab-') || scenario === 'dashboard-as-file');
       removeAddedSections();
     }
     resetHistory(); // смена сценария — не правка: история начинается заново
@@ -2019,6 +2049,11 @@
   let nextTabId = 3;
 
   const tabsW = $('#tabsWidget');
+  const tabsBar = $('#tabsBar');
+  new ResizeObserver(([entry]) => {
+    const width = entry.borderBoxSize[0].inlineSize;
+    if (width > 0) tabsW.style.setProperty('--tabs-toolbar-width', `${width}px`);
+  }).observe(tabsBar, { box: 'border-box' });
   const tabsList = $('#tabsList');
   const tabsDel = $('#tabsDel');
   const rpScopeTabs = $('#rpScopeTabs');
@@ -2117,7 +2152,8 @@
   }
 
   function makeTab(id, title, pane = 'empty') {
-    const tab = { id, title, pane, audience: 'mine' };
+    const tab = { id, title, pane };
+    if (stage.dataset.scenario !== 'dashboard-as-file') tab.audience = 'mine';
     if (stage.dataset.scenario === 'editor-admin') tab.inheritedTitle = title;
     return tab;
   }
@@ -2132,7 +2168,8 @@
   }
 
   function canConfigureTab(tab) {
-    return Boolean(tab && stage.dataset.scenario !== 'editor-user');
+    const scenario = stage.dataset.scenario;
+    return Boolean(tab && scenario !== 'editor-user' && scenario !== 'dashboard-as-file');
   }
 
   function canEditTabRoles(tab) {
@@ -2144,7 +2181,8 @@
   }
 
   function canDeleteTab(tab) {
-    return tabs.length > 1 && (stage.dataset.scenario === 'editor-user' || canLeaveSharedGroup(tab));
+    const scenario = stage.dataset.scenario;
+    return tabs.length > 1 && (scenario === 'editor-user' || scenario === 'dashboard-as-file' || canLeaveSharedGroup(tab));
   }
 
   function tabsAfterBulkDeletion() {
@@ -2163,6 +2201,11 @@
   }
 
   function isTabPrivate(tab) {
+    if (stage.dataset.scenario === 'dashboard-as-file') return false;
+    return isAccountTabPrivate(tab);
+  }
+
+  function isAccountTabPrivate(tab) {
     return tab.audience === 'mine' || !publishedTabs.has(tab.id) || Boolean(tab.publicationWithdrawn);
   }
 
@@ -2214,7 +2257,6 @@
     setDashResetOpen();
     const visible = orderedTabs();
     if (!visible.some((tab) => tab.id === activeTab)) activeTab = visible[0]?.id ?? null;
-    tabsW.classList.toggle('has-single-tab', visible.length <= 1);
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
     tabsList.innerHTML = '';
@@ -2229,7 +2271,7 @@
       if (!items.length) continue;
       const group = el('div', 'pg-tabs__group');
       group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', personal ? 'Мои страницы' : 'Общие страницы');
+      group.setAttribute('aria-label', scenario === 'dashboard-as-file' ? 'Страницы' : personal ? 'Мои страницы' : 'Общие страницы');
       tabsList.append(group);
       for (const t of items) {
         const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
@@ -2271,6 +2313,14 @@
       const changed = $('[data-layout="changed"]', pane);
       if (changed) changed.hidden = !layoutChanged;
     }
+    syncDashboardFilePage();
+  }
+
+  function syncDashboardFilePage() {
+    const body = dashboardFileReference?.contentDocument?.body;
+    if (!body) return;
+    body.classList.add('with-tabs');
+    body.classList.toggle('empty-tab', findTab(activeTab)?.pane !== 'main');
   }
 
   // single — сценарии «Добавление вкладки»: изначально доступна только вкладка «Главный».
@@ -2320,7 +2370,7 @@
     renderTabs();
   }
 
-  // Перестановка мышью (вкладки в виджете — по X, строки в окне — по Y): элемент едет за курсором через соседей,
+  // Перестановка строк в окне свойств: элемент едет за курсором через соседей,
   // порядок применяется по отпусканию. Без сдвига (меньше 4px) это просто клик — onEnd(false).
   function startReorder(e, item, axis, onEnd, sharedBox) {
     if (e.button !== 0) return;
@@ -2394,12 +2444,14 @@
     const id = +tab.dataset.id;
     const edit = wasSelected && id === activeTab;
     const icon = edit ? e.target.closest('.pg-tab__icon-button') : null;
-    startReorder(e, tab, 'x', (moved) => {
-      if (moved) tabsChanged();
-      else if (icon) openInlineTabIconPick(id);
+    e.preventDefault();
+    document.addEventListener('mouseup', (up) => {
+      if (up.button !== 0 || up.target.closest('.pg-tab') !== tab ||
+          Math.abs(up.clientX - e.clientX) >= 4 || Math.abs(up.clientY - e.clientY) >= 4) return;
+      if (icon) openInlineTabIconPick(id);
       else if (edit) startTabRename(tab, e.clientX, e.clientY);
       else setActiveTab(id);
-    });
+    }, { once: true });
   });
 
   tabsList.addEventListener('click', (event) => {
@@ -2501,18 +2553,23 @@
       item.disabled = command.disabled;
     }
     tabDotsMenu.hidden = false;
+    const close = $('.mw-menu__close', tabDotsMenu);
+    const menuWidth = Math.max(tabDotsMenu.offsetWidth, close.offsetLeft + close.offsetWidth);
+    const maxLeft = Math.max(0, stage.clientWidth - menuWidth - 8);
+    const maxTop = Math.max(0, stage.clientHeight - tabDotsMenu.offsetHeight - 8);
+    let left, top;
     if (contextEvent) {
       const bounds = stage.getBoundingClientRect();
-      const x = (contextEvent.clientX - bounds.left) / scale;
-      const y = (contextEvent.clientY - bounds.top) / scale;
-      tabDotsMenu.style.left = Math.round(Math.max(0, Math.min(x, stage.clientWidth - tabDotsMenu.offsetWidth))) + 'px';
-      tabDotsMenu.style.top = Math.round(Math.max(0, Math.min(y, stage.clientHeight - tabDotsMenu.offsetHeight))) + 'px';
-      return;
+      left = (contextEvent.clientX - bounds.left) / scale;
+      top = (contextEvent.clientY - bounds.top) / scale;
+    } else {
+      trigger.classList.add('is-selected');
+      const r = stageRect(trigger);
+      left = r.left + r.width / 2 - 8 - 12 - 12;
+      top = r.top + r.height + 4;
     }
-    trigger.classList.add('is-selected');
-    const r = stageRect(trigger);
-    tabDotsMenu.style.left = Math.round(r.left + r.width / 2 - 8 - 12 - 12) + 'px';
-    tabDotsMenu.style.top = Math.round(r.top + r.height + 4) + 'px';
+    tabDotsMenu.style.left = Math.round(Math.max(0, Math.min(left, maxLeft))) + 'px';
+    tabDotsMenu.style.top = Math.round(Math.max(0, Math.min(top, maxTop))) + 'px';
   }
   function closeTabDotsScope() {
     tabDotsScope.hidden = true;
@@ -3542,7 +3599,7 @@
 
   function showTabEdit(id, trigger) {
     const tab = findTab(id);
-    if (!tab) return;
+    if (!canConfigureTab(tab)) return;
     closeTabMenus();
     tw.editTrigger = trigger;
     tw.screen = 'edit';
@@ -3558,13 +3615,13 @@
   }
 
   function activateTabRow(id, trigger) {
-    if (stage.dataset.scenario === 'editor-user') editTabRow(id);
-    else showTabEdit(id, trigger);
+    if (canConfigureTab(findTab(id))) showTabEdit(id, trigger);
+    else editTabRow(id);
   }
 
   function appendTabsWinGroup(personal) {
     const group = el('div', 'tw-group');
-    group.dataset.group = personal ? 'mine' : 'shared';
+    group.dataset.group = stage.dataset.scenario === 'dashboard-as-file' ? 'all' : personal ? 'mine' : 'shared';
     if (personal && tabs.some((tab) => !isTabPrivate(tab))) {
       const heading = el('h3', 'ml__group tw-group__heading');
       const label = el('span', 'ml__group-header');
@@ -3641,7 +3698,7 @@
         row.dataset.id = t.id;
         const text = el('button', 'tw-row__text tabs__caption');
         text.type = 'button';
-        if (stage.dataset.scenario !== 'editor-user') {
+        if (canConfigureTab(t)) {
           text.setAttribute('aria-haspopup', 'dialog');
           text.setAttribute('aria-controls', 'twEditWindow');
         }
@@ -3653,7 +3710,7 @@
           (canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xEB72;</span></button>' : '') +
           '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="btn__icon ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
-        if (icon || (tabsDisplay !== 'name' && stage.dataset.scenario === 'editor-user')) {
+        if (icon || (tabsDisplay !== 'name' && !canConfigureTab(t))) {
           const button = el('button', 'tw-row__icon-button');
           button.type = 'button';
           button.setAttribute('aria-label', 'Выбрать иконку вкладки');
@@ -3699,7 +3756,11 @@
     const tab = findTab(id);
     renderTabsWin();
     const row = id == null ? el('div', 'tw-row') : $(`.tw-row[data-id="${id}"]`, twList);
-    if (id == null) ($('[data-group="mine"]', twList) ?? appendTabsWinGroup(true)).append(row);
+    if (id == null) {
+      const personal = stage.dataset.scenario !== 'dashboard-as-file';
+      const group = $(personal ? '[data-group="mine"]' : '[data-group="all"]', twList) ?? appendTabsWinGroup(personal);
+      group.append(row);
+    }
     const form = el('form', 'tw-row__rename', `
       <input type="text" class="tw-row__input" aria-label="Название вкладки" autocomplete="off" spellcheck="false">
       <button class="tw-row__cmd tw-row__cmd--save" type="submit" aria-label="Сохранить название"><span class="ico" aria-hidden="true">&#xE75E;</span></button>
@@ -4918,7 +4979,7 @@
   const undoBtn = $('#undoBtn'), redoBtn = $('#redoBtn');
   const INPUT_PAUSE = 500;
   let hist = [], histAt = 0, inputTimer = null;
-  let adminSettings = null, personalSettings = null, personalBase = null;
+  let adminSettings = null, personalSettings = null, personalBase = null, dashboardFileSettings = null;
   let overflowPersonalTabs = [];
 
   // Снимок хранит настройки. Активная вкладка, выделение и открытые окна в него не входят.
@@ -4932,12 +4993,14 @@
 
   function switchScenarioSettings(previous, next) {
     if (previous === 'editor-admin') adminSettings = snapshot();
+    if (previous === 'dashboard-as-file') dashboardFileSettings = snapshot();
     if (previous === 'editor-user') {
       const personal = JSON.parse(snapshot());
       personal.tabs.push(...overflowPersonalTabs);
       personalSettings = JSON.stringify(personal);
     }
     if (next === 'editor-admin') return adminSettings;
+    if (next === 'dashboard-as-file') return dashboardFileSettings;
     if (next !== 'editor-user' || !adminSettings) return null;
 
     const admin = JSON.parse(adminSettings);
@@ -4946,7 +5009,7 @@
       ? inheritSettings(admin, JSON.parse(personalBase), JSON.parse(personalSettings))
       : admin;
     personalBase = JSON.stringify(admin);
-    const personalSlots = maxTabs - user.tabs.filter((tab) => !isTabPrivate(tab)).length;
+    const personalSlots = maxTabs - user.tabs.filter((tab) => !isAccountTabPrivate(tab)).length;
     overflowPersonalTabs = user.tabs.filter(({ inheritedTitle }) => inheritedTitle === undefined).slice(personalSlots);
     const overflowIds = new Set(overflowPersonalTabs.map(({ id }) => id));
     user.tabs = user.tabs.filter(({ id }) => !overflowIds.has(id));

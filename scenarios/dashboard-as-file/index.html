@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дашборд</title>
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    @font-face { font-family: Inter; src: url('../../assets/fonts/Inter/Inter-roman.var.woff2'); font-weight: 100 900; }
+    @font-face { font-family: Cbuc; src: url('../../assets/fonts/cbuc-icons.ttf'); }
+    @font-face { font-family: CbucLarge; src: url('../../assets/fonts/cbuc-icons24.ttf'); }
+    * { box-sizing: border-box; }
+    html { font: 14px Inter, Arial, sans-serif; color: #000; background: #eae9ee; --muted: #8991a9; --toolbar: #656c87; --accent: #0085f2; --orange: #db4200; }
+    body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .icon { display: inline-block; font: var(--icon-size, 16px)/1 Cbuc; }
+    .icon-large { font-family: CbucLarge; }
+  </style>
+</head>
+<body class="editing">
+  <script type="module">
+    import { renderDashboard, icon } from './dashboard.js';
+    import { bindViewerMenu } from './menu.js';
+
+    function iconButton(label, code, size = 16, attributes = '', className = '') {
+      return `<button type="button" class="icon-button ${className}" aria-label="${label}" title="${label}" ${attributes}>${icon(code, size)}</button>`;
+    }
+
+    const header = `<header class="viewer-header">
+      <div class="viewer-title"><span>Дашборд</span></div>
+      <div class="viewer-center">
+        <div class="device-switch" aria-label="Размер экрана">
+          ${iconButton('Компьютер', 'E730', 14, 'aria-pressed="true"')}
+          ${iconButton('Планшет', 'E637', 14)}
+          ${iconButton('Другие размеры', 'EAB4', 14)}
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="editor-history">
+          ${iconButton('Отменить', 'E6CF', 20)}
+          ${iconButton('Повторить', 'E6CA', 20)}
+          ${iconButton('Сбросить', 'E629', 20, 'disabled')}
+        </div>
+        <div class="zoom">
+          ${iconButton('Уменьшить масштаб', 'E6EA', 24)}
+          <button type="button" class="zoom-value" aria-label="Масштаб 100%">100%</button>
+          ${iconButton('Увеличить масштаб', 'E6E9', 24)}
+        </div>
+        <button type="button" class="header-pill save">Сохранить <span>${icon('E75E')}</span></button>
+        <button type="button" class="viewer-close" aria-label="Закрыть окно конструктора"><img src="assets/da5ab.svg" alt=""></button>
+      </div>
+    </header>`;
+
+    const tools = [
+      ['Добавить', 'EADD', 'add-tool'],
+      ['Данные', 'EBBC'],
+      ['Структура', 'EBF9'],
+      ['Фильтр', 'E94C'],
+      ['Настройки', 'EAA9'],
+    ];
+    const toolbar = `<aside class="viewer-toolbar" aria-label="Инструменты файла">
+      <div class="viewer-tools editor-tools">
+        ${tools.map(([label, code, className = '']) => iconButton(label, code, 24, '', 'viewer-nav-button ' + className)).join('')}
+        ${iconButton('Меню файла', 'E9D9', 20, 'data-action="viewer-menu" aria-haspopup="dialog" aria-expanded="false"', 'viewer-more')}
+      </div>
+      <div class="support">
+        <button type="button" class="icon-button" aria-label="Помощь" title="Помощь" data-help><img src="assets/5c691.svg" alt=""></button>
+      </div>
+    </aside>`;
+
+    document.body.insertAdjacentHTML('beforeend', header + `<div class="viewer-main">${renderDashboard(true)}${toolbar}</div>`);
+    bindViewerMenu(document.querySelector('[data-action="viewer-menu"]'));
+  </script>
+</body>
+</html>
