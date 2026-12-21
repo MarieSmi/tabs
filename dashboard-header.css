@@ -1,0 +1,20 @@
+/* Строка поиска и фильтра над навигацией дашборда. */
+.pg-head {
+  flex: none;
+  height: 42px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 8px 4px;
+}
+
+:is(.stage, .editing) .pg-head {
+  height: var(--inline_height-inline_height_2xl, 36px);
+  padding-block: var(--offset-offset_xs, 6px);
+}
+
+.pg-filters { display: flex; align-items: baseline; }
+.pg-filter { height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 100px; background: var(--background-same-secondary_same_background-color, #ebf4ff); font-size: 14px; line-height: 18px; letter-spacing: -.1974px; color: var(--text-text-color, #000); white-space: nowrap; }
+.pg-filter-btn { align-self: center; width: 32px; height: 32px; margin: -4px 0; padding-top: 1px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
+.pg-filter-btn :is(.ico, .icon) { color: var(--icon-secondary_icon-color, #656c87); }

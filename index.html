@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="scenarios/common-appearance/color-dialog.css">
   <link rel="stylesheet" href="scenarios/common-appearance/appearance-controls.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/checkbox/checkbox.css">
+  <link rel="stylesheet" href="dashboard-header.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -108,19 +109,21 @@
                 </div>
               </div>
             </div>
-            <!-- Виджет «Навигация» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134): вкладки рисует app.js -->
-            <div class="tabs-w" id="tabsWidget">
-              <div class="pg-tabs" id="tabsList"></div>
-              <div class="tabs-w__toolbar">
-                <div class="tabs-w__bar tb tb--style-info" id="tabsBar" role="toolbar" aria-label="Навигация">
-                  <button class="tb__btn" type="button" id="tabsItems" aria-label="Настроить пункты"><span class="tb__icon" aria-hidden="true">&#xEA90;</span></button>
-                  <button class="tb__btn" type="button" id="tabsStyleToggle" aria-label="Выбрать стиль вкладок" aria-haspopup="menu" aria-expanded="false" aria-controls="tabsStyleMenu"><span class="tb__icon" aria-hidden="true">&#xEBBB;</span></button>
-                  <button class="tb__btn" type="button" id="tabsColorToggle" aria-label="Выбрать цвет вкладок" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false"><span class="tb__icon" aria-hidden="true"><span class="tabs-color__dot"></span></span></button>
-                  <button class="tb__btn" type="button" id="tabsFont" aria-label="Стили текста" aria-haspopup="dialog" aria-expanded="false"><span class="tb__icon" aria-hidden="true">&#xE764;</span></button>
-                  <button class="tb__btn" type="button" id="tabsPosition" aria-label="Положение" title="Положение" aria-controls="tabsWin"><span class="tb__icon" aria-hidden="true">&#xE63E;</span></button>
-                  <button class="tb__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="tb__icon" aria-hidden="true">&#xE75D;</span></button>
-                  <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки" hidden><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
-                  <button class="tb__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="tb__icon" aria-hidden="true">&#xEAB4;</span></button>
+            <div class="pg-navigation">
+              <!-- Виджет «Навигация» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134): вкладки рисует app.js -->
+              <div class="tabs-w" id="tabsWidget">
+                <div class="pg-tabs" id="tabsList"></div>
+                <div class="tabs-w__toolbar">
+                  <div class="tabs-w__bar tb tb--style-info" id="tabsBar" role="toolbar" aria-label="Навигация">
+                    <button class="tb__btn" type="button" id="tabsItems" aria-label="Настроить пункты"><span class="tb__icon" aria-hidden="true">&#xEA90;</span></button>
+                    <button class="tb__btn" type="button" id="tabsStyleToggle" aria-label="Выбрать стиль вкладок" aria-haspopup="menu" aria-expanded="false" aria-controls="tabsStyleMenu"><span class="tb__icon" aria-hidden="true">&#xEBBB;</span></button>
+                    <button class="tb__btn" type="button" id="tabsColorToggle" aria-label="Выбрать цвет вкладок" aria-haspopup="dialog" aria-controls="socialColor" aria-expanded="false"><span class="tb__icon" aria-hidden="true"><span class="tabs-color__dot"></span></span></button>
+                    <button class="tb__btn" type="button" id="tabsFont" aria-label="Стили текста" aria-haspopup="dialog" aria-expanded="false"><span class="tb__icon" aria-hidden="true">&#xE764;</span></button>
+                    <button class="tb__btn" type="button" id="tabsPosition" aria-label="Положение" title="Положение" aria-controls="tabsWin"><span class="tb__icon" aria-hidden="true">&#xE63E;</span></button>
+                    <button class="tb__btn" type="button" id="tabsGear" aria-label="Настроить вкладки"><span class="tb__icon" aria-hidden="true">&#xE75D;</span></button>
+                    <button class="tb__btn tb__btn--delete" type="button" id="tabsDel" aria-label="Удалить вкладки" hidden><span class="tb__icon" aria-hidden="true">&#xEB72;</span></button>
+                    <button class="tb__btn" type="button" id="tabsDots" aria-label="Ещё"><span class="tb__icon" aria-hidden="true">&#xEAB4;</span></button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -328,10 +331,12 @@
               <span class="sk-search"></span>
               <span class="sk-bar sk-bar--right"></span>
             </div>
-            <div class="pg-tabs">
-              <span class="pg-tab is-active"><span class="sk-bar sk-bar--tab sk-bar--accent"></span></span>
-              <span class="pg-tab"><span class="sk-bar sk-bar--tab"></span></span>
-              <span class="pg-tab"><span class="sk-bar sk-bar--tab"></span></span>
+            <div class="pg-navigation">
+              <div class="pg-tabs">
+                <span class="pg-tab is-active"><span class="sk-bar sk-bar--tab sk-bar--accent"></span></span>
+                <span class="pg-tab"><span class="sk-bar sk-bar--tab"></span></span>
+                <span class="pg-tab"><span class="sk-bar sk-bar--tab"></span></span>
+              </div>
             </div>
             <div class="sk-registry">
               <div class="sk-filters"><span style="--w:64px"></span><span style="--w:100px"></span><span style="--w:140px"></span><span style="--w:100px"></span><span style="--w:140px"></span></div>

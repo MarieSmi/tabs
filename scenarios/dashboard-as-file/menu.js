@@ -72,4 +72,5 @@ export function bindViewerMenu(trigger) {
       closeMenu();
     }
   });
+  return () => { if (menu.isConnected) closeMenu(); };
 }

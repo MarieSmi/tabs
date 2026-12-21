@@ -4,14 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Дашборд</title>
+  <link rel="preload" href="../../assets/fonts/Inter/Inter-roman.var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/cbuc-icons.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="../../assets/fonts/cbuc-icons24.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../common-appearance/vendor/ui-kit/tokens.css">
+  <link rel="stylesheet" href="../common-appearance/vendor/ui-kit/components/button/button.css">
+  <link rel="stylesheet" href="../common-appearance/vendor/ui-kit/components/close-button/close-button.css">
+  <link rel="stylesheet" href="../common-appearance/vendor/ui-kit/components/builder-header/builder-header.css">
+  <link rel="stylesheet" href="../../dashboard-header.css">
   <link rel="stylesheet" href="editor.css">
   <link rel="stylesheet" href="dashboard.css">
   <style>
-    @font-face { font-family: Inter; src: url('../../assets/fonts/Inter/Inter-roman.var.woff2'); font-weight: 100 900; }
-    @font-face { font-family: Cbuc; src: url('../../assets/fonts/cbuc-icons.ttf'); }
-    @font-face { font-family: CbucLarge; src: url('../../assets/fonts/cbuc-icons24.ttf'); }
+    @font-face { font-family: Inter; src: url('../../assets/fonts/Inter/Inter-roman.var.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+    @font-face { font-family: Cbuc; src: url('../../assets/fonts/cbuc-icons.ttf') format('truetype'); font-display: block; }
+    @font-face { font-family: CbucLarge; src: url('../../assets/fonts/cbuc-icons24.ttf') format('truetype'); font-display: block; }
     * { box-sizing: border-box; }
-    html { font: 14px Inter, Arial, sans-serif; color: #000; background: #eae9ee; --muted: #8991a9; --toolbar: #656c87; --accent: #0085f2; --orange: #db4200; }
+    html { font: 14px Inter, Arial, sans-serif; color: #000; background: var(--components-constructor-constructor_background-color, #eae9ee); --muted: #8991a9; --toolbar: var(--icon-secondary_icon-color, #656c87); --accent: #0085f2; --orange: #db4200; }
     body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     button { font: inherit; cursor: pointer; }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -28,7 +36,7 @@
       return `<button type="button" class="icon-button ${className}" aria-label="${label}" title="${label}" ${attributes}>${icon(code, size)}</button>`;
     }
 
-    const header = `<header class="viewer-header">
+    const editorHeader = `<header class="viewer-header">
       <div class="viewer-title"><span>Дашборд</span></div>
       <div class="viewer-center">
         <div class="device-switch" aria-label="Размер экрана">
@@ -48,21 +56,40 @@
           <button type="button" class="zoom-value" aria-label="Масштаб 100%">100%</button>
           ${iconButton('Увеличить масштаб', 'E6E9', 24)}
         </div>
-        <button type="button" class="header-pill save">Сохранить <span>${icon('E75E')}</span></button>
+        <button type="button" class="header-pill save" data-action="save">Сохранить <span>${icon('E75E')}</span></button>
         <button type="button" class="viewer-close" aria-label="Закрыть окно конструктора"><img src="assets/da5ab.svg" alt=""></button>
       </div>
     </header>`;
 
-    const tools = [
+    const readingHeader = `<header class="bhd viewer-header">
+      <div class="bhd__title"><span class="bhd__name">Дашборд</span></div>
+      <div class="bhd__actions">
+        <span class="pg-filter viewer-header-filter">За месяц</span>
+        <button type="button" class="close-button close-button--functional-button close-button--size-l" aria-label="Закрыть окно конструктора"></button>
+      </div>
+    </header>`;
+
+    const editTools = [
       ['Добавить', 'EADD', 'add-tool'],
       ['Данные', 'EBBC'],
       ['Структура', 'EBF9'],
       ['Фильтр', 'E94C'],
       ['Настройки', 'EAA9'],
     ];
+    const readTools = [
+      ['Перейти в редактор', 'E747', 'edit'],
+      ['Ссылка/Поделиться', 'E6A7', 'share'],
+      ['Скачать', 'E628', 'download'],
+      ['Доступ', 'E654', 'access'],
+      ['Изменения', 'E9C3', 'history'],
+    ];
+    const renderTools = editing => editing
+      ? editTools.map(([label, code, className = '']) => iconButton(label, code, 24, '', 'viewer-nav-button ' + className)).join('')
+      : readTools.map(([label, code, action]) => iconButton(label, code, 24, `data-action="${action}"`, 'btn btn--ghost btn--style-secondary btn--size-xl btn--icon')).join('');
+
     const toolbar = `<aside class="viewer-toolbar" aria-label="Инструменты файла">
       <div class="viewer-tools editor-tools">
-        ${tools.map(([label, code, className = '']) => iconButton(label, code, 24, '', 'viewer-nav-button ' + className)).join('')}
+        ${renderTools(true)}
         ${iconButton('Меню файла', 'E9D9', 20, 'data-action="viewer-menu" aria-haspopup="dialog" aria-expanded="false"', 'viewer-more')}
       </div>
       <div class="support">
@@ -70,8 +97,28 @@
       </div>
     </aside>`;
 
-    document.body.insertAdjacentHTML('beforeend', header + `<div class="viewer-main">${renderDashboard(true)}${toolbar}</div>`);
-    bindViewerMenu(document.querySelector('[data-action="viewer-menu"]'));
+    document.body.insertAdjacentHTML('beforeend', editorHeader + `<div class="viewer-main">${renderDashboard(true)}${toolbar}</div>`);
+    const menuTrigger = document.querySelector('[data-action="viewer-menu"]');
+    const toolsContainer = menuTrigger.parentElement;
+    const closeMenu = bindViewerMenu(menuTrigger);
+
+    function setMode(editing) {
+      closeMenu();
+      document.body.classList.toggle('editing', editing);
+      document.body.classList.toggle('reading', !editing);
+      document.querySelector('.viewer-header').outerHTML = editing ? editorHeader : readingHeader;
+      document.querySelector('.dashboard-workspace').outerHTML = renderDashboard(editing);
+      toolsContainer.classList.toggle('editor-tools', editing);
+      while (toolsContainer.firstElementChild !== menuTrigger) toolsContainer.firstElementChild.remove();
+      menuTrigger.insertAdjacentHTML('beforebegin', renderTools(editing));
+      document.dispatchEvent(new CustomEvent('dashboard-mode-change', { detail: { editing } }));
+    }
+
+    document.body.addEventListener('click', event => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'save') setMode(false);
+      if (action === 'edit') setMode(true);
+    });
   </script>
 </body>
 </html>

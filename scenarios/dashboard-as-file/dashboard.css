@@ -1,6 +1,15 @@
 .dashboard-workspace { background:#f8f8f8; border-radius:8px 8px 0 0; padding-bottom:8px; }
 .editing .dashboard-workspace { padding:8px; }
-.editing.with-tabs .dashboard-workspace { padding-top: 40px; }
+.dashboard-search-row { display: none; justify-content: flex-end; }
+.editing.with-filter-right .dashboard-search-row { display: flex; }
+.viewer-header-filter { display: none; }
+.reading.with-filter-right .viewer-header-filter { display: flex; flex: none; }
+.reading.with-filter-right .bhd__actions { gap: var(--offset-offset_l, 16px); }
+.dashboard-navigation { display: none; height: var(--inline_height-inline_height_xl, 32px); }
+.with-tabs .dashboard-navigation { display: block; }
+.reading .dashboard-navigation { height: var(--inline_height-inline_height_2xl, 36px); padding-top: var(--offset-offset_2xs, 4px); }
+.with-filter-left .dashboard-navigation { display: block; height: var(--dashboard-navigation-height, var(--inline_height-inline_height_xl, 32px)); }
+.reading.with-filter-left .dashboard-navigation { height: calc(var(--dashboard-navigation-height, var(--inline_height-inline_height_xl, 32px)) + var(--offset-offset_2xs, 4px)); }
 .empty-tab .dashboard-top, .empty-tab .dashboard-middle, .empty-tab .incoming { display: none; }
 .editing.empty-tab .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
 .dashboard-layout { display:flex; flex-direction:column; gap:8px; }

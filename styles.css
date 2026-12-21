@@ -127,7 +127,17 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .dashboard-file-frame { z-index: 1; border-radius: inherit; }
 .stage.is-dashboard-file > :is(.ctor-header, .accordion, .content, .right-panel) { display: none; }
-.stage.is-dashboard-file > .tabs-w { position: absolute; top: 52px; right: 62px; font-family: var(--font); }
+.dashboard-file-navigation { position: absolute; z-index: 2; top: var(--dashboard-file-tabs-top, 52px); right: var(--dashboard-file-tabs-right, 62px); width: var(--dashboard-file-tabs-width, calc(100% - 78px)); display: flex; justify-content: flex-end; align-items: flex-start; font-family: var(--font); pointer-events: none; }
+.dashboard-file-navigation > .tabs-w { flex: 0 1 auto; align-self: auto; pointer-events: auto; }
+.dashboard-file-navigation > .pg-filter { display: none; }
+.stage[data-variant="filter-left"] > .dashboard-file-navigation { align-items: baseline; gap: var(--offset-offset_s, 8px); padding-left: var(--offset-offset_m, 12px); min-height: var(--inline_height-inline_height_xl, 32px); }
+.stage[data-variant="filter-left"] > .dashboard-file-navigation > .pg-filter { display: flex; flex: none; margin-right: auto; }
+.stage[data-variant="filter-left"] > .dashboard-file-navigation:has(> .tabs-w[hidden]) { align-items: center; }
+.stage.is-dashboard-file-loading > :is(.dashboard-file-frame, .dashboard-file-navigation) { visibility: hidden; }
+.stage.is-dashboard-file-reading > .dashboard-file-navigation { top: var(--dashboard-file-tabs-top, calc(44px + var(--offset-offset_2xs, 4px))); }
+.stage.is-dashboard-file-reading .dashboard-file-navigation > .tabs-w::after { display: none; }
+.stage.is-dashboard-file-reading .dashboard-file-navigation .tabs-w__toolbar { display: none; }
+.dashboard-file-navigation > .tabs-w[hidden] { display: none; }
 
 /* ---------- Шапка конструктора: из проекта popups ---------- */
 .ch { position: absolute; left: 0; top: 0; width: 1600px; height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
@@ -388,13 +398,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 .content__side { flex: none; width: 322px; overflow: hidden; display: flex; font-family: "Inter", sans-serif; }
 
 /* ---------- Информеры (42px) ---------- */
-.informers { flex: none; width: 42px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; background: var(--under-content); }
+.informers { position: relative; flex: none; width: 42px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; background: var(--under-content); }
 .informers__top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .informers__fio { position: relative; width: 26.975px; height: 26.975px; display: flex; align-items: center; justify-content: center; padding-left: 2.53px; font-size: 11.802px; font-weight: 600; letter-spacing: -.1664px; color: #8991a9; opacity: .4; } /* «СС» с точкой приглушены */
 .informers__fio img { position: absolute; left: 3.372px; top: 16.016px; }
 /* кнопка pale 24 (Figma nuC4KFMiS36uDWDUp9wKGl 17890:4318): фон background/contrast/pale_color, иконка s 16 icon/icon-color;
    ховер (17890:4334) — рамка border/hover_border-color, фон тот же; пока открыто меню «+ вкладка» — как ховер */
-.inf-plus { display: none; width: 24px; height: 24px; margin: 2px 0; align-items: center; justify-content: center; padding-bottom: 1px; border: 1px solid transparent; border-radius: 100px; background: rgba(51, 51, 51, .05); }
+.inf-plus { position: absolute; position-anchor: --tabs-widget; top: 62px; top: anchor(center, 62px); left: 50%; translate: -50% -50%; display: none; width: 24px; height: 24px; align-items: center; justify-content: center; padding-bottom: 1px; border: 1px solid transparent; border-radius: 100px; background: rgba(51, 51, 51, .05); }
 .inf-plus .ico { color: #333; }
 .inf-plus:hover, .inf-plus.is-active { border-color: #d0d0d0; }
 /* после добавления вкладки «+» остаётся — по нему создаются новые вкладки (кроме «По чипсе») */
@@ -505,7 +515,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   border: 0;
 }
 .properties-comparison :is(.ctor-header, .accordion, .content__side, .right-panel),
-.properties-comparison #pageMain > :not(#tabsWidget) {
+.properties-comparison #pageMain > :not(.pg-navigation) {
   display: none;
 }
 .properties-comparison:not(.is-mobile) .content {
@@ -526,12 +536,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 .properties-comparison #pageMain {
   padding-left: 0;
 }
+.properties-comparison .pg-navigation {
+  min-height: 0;
+  padding-top: 0;
+}
 .properties-comparison .tabs-w {
   align-self: flex-start;
   max-width: 100%;
 }
-/* высота шапки постоянная (10 + поле 24 + 7) — во всех сценариях и на скелетоне, что бы в ней ни стояло */
-.pg-head { flex: none; height: 41px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 0 7px 4px; }
 .pg-search {
   flex: none; width: 300px; height: 24px; box-sizing: border-box; padding: 0 4px 0 12px; display: flex; align-items: center;
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
@@ -556,15 +568,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* правая часть шапки: «+вкладка» и фильтры через 8px */
 .pg-head__right { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
 /* фильтры (Figma xMQ3ZEN4AUINgwjVoxR8hS 19325:47991): значение фильтра и кнопка-воронка 32×32, вписанная в высоту шапки */
-.pg-filters { display: none; align-items: baseline; }
+.pg-filters { display: none; }
 .stage[data-scenario="tab-dash-head"]:is([data-variant="filters"], [data-variant="chip-filters"]) .pg-filters { display: flex; }
-.pg-filter { height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 100px; background: #ebf4ff; font-size: 14px; line-height: 18px; letter-spacing: -.1974px; color: #000; white-space: nowrap; } /* background/same/secondary_same_background-color */
-.pg-filter-btn { align-self: center; width: 32px; height: 32px; margin: -4px 0; padding-top: 1px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
-.pg-filter-btn .ico { color: #656c87; } /* icons/secondary_icon-color */
 #pageMain .pg-head { align-items: baseline; }
+.pg-navigation { flex: none; display: flex; flex-direction: column; min-height: var(--inline_height-inline_height_2xl, 36px); padding-top: var(--offset-offset_2xs, 4px); }
 .pg-tabs { flex: none; align-self: flex-end; display: flex; gap: 12px; height: 32px; }
+.page--skeleton .pg-tabs { anchor-name: --tabs-widget; }
 #tabsList { gap: 0; height: var(--tabs-h, var(--inline_height-inline_height_xl)); }
-.pg-tabs__group { display: flex; align-items: stretch; }
+.pg-tabs__group { display: flex; align-items: stretch; min-width: 0; }
 .pg-tab { display: flex; align-items: center; justify-content: center; padding: 3px 12px 0; position: relative; font-size: 15px; letter-spacing: -.2115px; color: var(--c-name); white-space: nowrap; }
 .pg-tab.is-active { color: var(--accent2); font-weight: 600; }
 .pg-tab.is-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 4px; background: var(--accent2); }
@@ -636,6 +647,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   --tab-shadow: var(--tab-active-shadow);
 }
 #tabsWidget .pg-tab {
+  min-width: 0;
   border-radius: var(--tab-radius, 0);
   border-width: var(--tab-border-width, 0);
   border-style: var(--tab-border-style, none);
@@ -656,14 +668,15 @@ ul { list-style: none; margin: 0; padding: 0; }
   height: var(--tab-icon-size, var(--icon-icon_size-icon-size_s));
   font-size: var(--tab-icon-size, var(--icon-icon_size-icon-size_s));
 }
-.pg-tab__text { display: inline-grid; }
+.pg-tab__text { display: inline-grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .pg-tab__text::after { content: attr(data-text); font-weight: 600; height: 0; visibility: hidden; }
+.pg-tab__label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Виджет «Вкладки» (Figma xMQ3ZEN4AUINgwjVoxR8hS 18731:100134) ---------- */
 /* Наведение — рамка info 60%, выделение — сплошная рамка и тулбар над виджетом (40px вверх). */
 .stage.tabs-at-limit :is(#twPlus, #infPlus, #infAddTab, #dashAddTab, #infChipTab, #dashChipTab, #tabAddMenu) { display: none !important; }
 #rpUploadNotice [data-upload-mode][hidden] { display: none; }
-.tabs-w { position: relative; flex: none; align-self: flex-end; z-index: 2; cursor: default; user-select: none; anchor-name: --tabs-widget; }
+.tabs-w { position: relative; flex: none; align-self: flex-end; max-width: 100%; min-width: 0; z-index: 2; cursor: default; user-select: none; anchor-name: --tabs-widget; }
 .tabs-w::after { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-radius: 2px; pointer-events: none; }
 .stage .tabs-w:hover:not(:has(.dash-tab-reset .pe__mark[aria-expanded="true"]))::after { border-color: var(--info-border-soft); }
 .tabs-w.is-selected::after { border-color: var(--info-border); }
@@ -701,7 +714,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tabs-color__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--tabs-accent, var(--accent2)); }
 #tabsDel[hidden], #tabDotsMenu [data-act="delete"][hidden] { display: none; }
 /* правка названия по второму клику на активную вкладку — без подчёркивания, только каретка (всегда чёрная) */
-.pg-tab__text.is-editing { outline: none; cursor: text; user-select: text; caret-color: #000; }
+.pg-tab__label.is-editing { outline: none; cursor: text; user-select: text; caret-color: #000; text-overflow: clip; }
 
 .dash-tab-reset { position: absolute; top: 3px; right: 0; }
 .dash-tab-reset .pe__mark { display: block; margin: 0; }
@@ -885,7 +898,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   :is(.click-pin, .dash-pin) { visibility: hidden; }
 /* Точка-подсказка (Figma 18348:17461, clickDot 6×6) у элементов добавления вкладки в сценариях «Добавление вкладки»:
    плюс в колонке информеров и ссылка «+вкладка» — справа вверху. Пока вкладка не добавлена и меню не открыто. */
-#infPlus, #dashAddTab { position: relative; }
+#dashAddTab { position: relative; }
 .stage[data-scenario^="tab-"]:not(.tabs-added) :is(#infPlus, #dashAddTab):not(.is-active)::after {
   content: ""; position: absolute; width: 6px; height: 6px; border-radius: 10px; background: #6cc; pointer-events: none;
 }
@@ -1786,6 +1799,7 @@ button.sm-head:hover .sm-head__title { background: var(--submenu-item-hover); }
 .tw-style > .pe__rows { row-gap: var(--offset-offset_s); }
 .tw-style > .pe__rows > .pe__row { block-size: var(--inline_height-inline_height_m); }
 .tabs-win.is-appearance-open { visibility: hidden; }
+.tabs-appearance-shadow { position: absolute; z-index: 20; pointer-events: none; }
 .tabs-appearance-frame {
   position: absolute;
   z-index: 20;

@@ -4,6 +4,7 @@
 .icon-button:disabled { cursor: default; color: #c5c6ca; background: transparent; }
 .support { display: flex; flex-direction: column; flex: none; align-items: center; gap: 16px; }
 .viewer-header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr); align-items: center; height: 44px; flex: none; padding: 0 10px 0 20px; }
+.reading { background: var(--background-unaccented_background-color, #f8f8f8); }
 .viewer-title { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 8px; font-size: 15px; letter-spacing: -.2115px; }
 .viewer-title .icon { flex: none; color: var(--viewer-file-icon, var(--muted)); }
 .viewer-title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -36,6 +37,7 @@
 .viewer-close:is(:hover,:focus-visible,:active) img { content: url('./assets/c68e9.svg'); }
 .viewer-close img { width: 12px; height: 12px; }
 .viewer-main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 54px; padding-left: 8px; }
+.reading .viewer-main { column-gap: var(--offset-offset_s, 8px); }
 .viewer-workspace { position: relative; min-width: 0; min-height: 0; overflow: auto; border-radius: 8px 8px 0 0; background: #fff; scrollbar-width: none; }
 .viewer-toolbar { display: flex; align-items: center; flex-direction: column; justify-content: space-between; padding: 0 0 8px 2px; }
 .viewer-toolbar [data-help] { border: 1px solid #e1dbff; border-radius: 50%; background: #eeebff; }

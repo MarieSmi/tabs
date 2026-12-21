@@ -142,6 +142,7 @@
   const propertiesScenario = { id: 'properties-editor', title: 'Окно редактора свойств' };
   let propertiesReference;
   let dashboardFileReference;
+  let dashboardFileNavigation;
   const frame = window.DemoFrame?.mount({
     stage,
     head: {
@@ -157,7 +158,11 @@
       { id: 'editor-admin', title: 'Администратор' },
       { id: 'editor-user', title: 'Пользователь' },
       { group: '', items: [
-        { id: 'dashboard-as-file', title: 'Дашборд как файл на диске' },
+        { id: 'dashboard-as-file', title: 'Дашборд как файл на диске', variants: [
+          { id: 'no-filter', title: 'Без фильтра' },
+          { id: 'filter-left', title: 'Фильтр слева' },
+          { id: 'filter-right', title: 'Фильтр справа' },
+        ] },
       ] },
     ],
     // сценарии «Аккордеон» и «Подменю» — в отдельном прототипе github.com/MarieSmi/accordion-setup;
@@ -196,16 +201,30 @@
         changeScenario(selection);
         dashboardFileReference = el('iframe', 'dashboard-file-frame');
         dashboardFileReference.title = 'Дашборд как файл на диске';
-        dashboardFileReference.addEventListener('load', (event) => {
+        dashboardFileReference.addEventListener('load', async (event) => {
+          const iframe = event.currentTarget;
+          const doc = iframe.contentDocument;
+          if (!doc || iframe !== dashboardFileReference) return;
           syncDashboardFilePage();
-          event.currentTarget.contentDocument?.addEventListener('mousedown', () => {
+          doc.addEventListener('dashboard-mode-change', (modeEvent) => {
+            setDashboardFileReading(!modeEvent.detail.editing);
+          });
+          doc.addEventListener('mousedown', () => {
             if (!tw) selectTabs(false);
           });
+          // Показываем фрейм вместе с вкладками, когда текст и глифы уже имеют окончательные размеры.
+          await doc.fonts.ready;
+          if (iframe === dashboardFileReference && iframe.contentDocument === doc) stage.classList.remove('is-dashboard-file-loading');
         });
         dashboardFileReference.src = 'scenarios/dashboard-as-file/index.html';
         stage.append(dashboardFileReference);
-        stage.append(tabsW);
-        stage.classList.add('is-dashboard-file');
+        dashboardFileNavigation = el('div', 'dashboard-file-navigation', '<span class="pg-filter">За месяц</span>');
+        dashboardFileNavigation.append(tabsW);
+        stage.append(dashboardFileNavigation);
+        stage.classList.add('is-dashboard-file', 'is-dashboard-file-loading');
+      } else {
+        stage.dataset.variant = selection.variant;
+        syncDashboardFilePage();
       }
       return;
     }
@@ -213,8 +232,11 @@
     if (dashboardFileReference) {
       dashboardFileReference.remove();
       dashboardFileReference = null;
-      pageMain.insertBefore(tabsW, dashPanes[0]);
-      stage.classList.remove('is-dashboard-file');
+      $('.pg-navigation', pageMain).append(tabsW);
+      dashboardFileNavigation.remove();
+      dashboardFileNavigation = null;
+      stage.classList.remove('is-dashboard-file', 'is-dashboard-file-reading', 'is-dashboard-file-loading');
+      tabsW.hidden = false;
     }
 
     if (compareProperties) {
@@ -2259,6 +2281,7 @@
     if (!visible.some((tab) => tab.id === activeTab)) activeTab = visible[0]?.id ?? null;
     const canEditDash = isLinkedScenario(stage.dataset.scenario);
     const scenario = stage.dataset.scenario;
+    const reading = stage.classList.contains('is-dashboard-file-reading');
     tabsList.innerHTML = '';
     tabsW.classList.toggle('tabs--style-default', tabsStyle === 'default');
     tabsList.classList.toggle('tabs--size-4xl', tabsLarge);
@@ -2274,14 +2297,20 @@
       group.setAttribute('aria-label', scenario === 'dashboard-as-file' ? 'Страницы' : personal ? 'Мои страницы' : 'Общие страницы');
       tabsList.append(group);
       for (const t of items) {
-        const tab = el('span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
+        const tab = el(reading ? 'button' : 'span', 'pg-tab' + (t.id === activeTab ? ' is-active' : ''));
+        if (reading) {
+          tab.type = 'button';
+          tab.setAttribute('aria-pressed', String(t.id === activeTab));
+        }
         tab.dataset.id = t.id;
         tab.dataset.pane = t.pane;
         const text = el('span', 'pg-tab__text tabs__caption');
-        text.textContent = t.title;
+        const label = el('span', 'pg-tab__label tabs__caption');
+        label.textContent = t.title;
+        text.append(label);
         text.dataset.text = t.title;
         tab.append(text);
-        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon, t.id === activeTab);
+        const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon, !reading && t.id === activeTab);
         text.hidden = tabsDisplay === 'icon' && Boolean(icon);
         if (icon) {
           if (tabsDisplay === 'both' && tabsIconPosition === 'left') text.before(icon);
@@ -2319,8 +2348,38 @@
   function syncDashboardFilePage() {
     const body = dashboardFileReference?.contentDocument?.body;
     if (!body) return;
-    body.classList.add('with-tabs');
+    const reading = stage.classList.contains('is-dashboard-file-reading');
+    const filterLeft = stage.dataset.variant === 'filter-left';
+    tabsW.hidden = reading && orderedTabs().length <= 1;
+    body.classList.toggle('with-tabs', !tabsW.hidden);
     body.classList.toggle('empty-tab', findTab(activeTab)?.pane !== 'main');
+    body.classList.toggle('with-filter-left', filterLeft);
+    body.classList.toggle('with-filter-right', stage.dataset.variant === 'filter-right');
+    const navigation = $('.dashboard-navigation', body);
+    if (navigation && (!tabsW.hidden || filterLeft)) {
+      if (filterLeft && !tabsW.hidden) navigation.style.setProperty('--dashboard-navigation-height', `${tabsList.offsetHeight}px`);
+      else navigation.style.removeProperty('--dashboard-navigation-height');
+      const paddingTop = parseFloat(body.ownerDocument.defaultView.getComputedStyle(navigation).paddingTop);
+      dashboardFileNavigation.style.setProperty('--dashboard-file-tabs-top', `${navigation.getBoundingClientRect().top + paddingTop}px`);
+    }
+    const layout = $('.dashboard-layout', body);
+    if (layout) {
+      const rect = layout.getBoundingClientRect();
+      const right = dashboardFileReference.clientWidth - rect.right;
+      dashboardFileNavigation.style.setProperty('--dashboard-file-tabs-right', `${right}px`);
+      dashboardFileNavigation.style.setProperty('--dashboard-file-tabs-width', `${rect.width}px`);
+    }
+  }
+
+  function setDashboardFileReading(reading) {
+    if (reading) {
+      leaveTabs();
+      tabsPickers.forEach((picker) => picker.close());
+      closeFontStyles();
+      resetHistory();
+    }
+    stage.classList.toggle('is-dashboard-file-reading', reading);
+    renderTabs();
   }
 
   // single — сценарии «Добавление вкладки»: изначально доступна только вкладка «Главный».
@@ -2435,6 +2494,7 @@
   }
 
   tabsW.addEventListener('mousedown', (e) => {
+    if (stage.classList.contains('is-dashboard-file-reading')) return;
     if (e.button !== 0 || e.target.closest('.is-editing, .tabs-w__bar, .dash-tab-reset')) return;
     // Повторный клик редактирует вкладку, если виджет уже выделен.
     const wasSelected = tabsW.classList.contains('is-selected');
@@ -2455,6 +2515,13 @@
   });
 
   tabsList.addEventListener('click', (event) => {
+    if (stage.classList.contains('is-dashboard-file-reading')) {
+      const tab = event.target.closest('.pg-tab');
+      if (!tab) return;
+      setActiveTab(Number(tab.dataset.id));
+      if (event.detail === 0) $(`.pg-tab[data-id="${activeTab}"]`, tabsList)?.focus();
+      return;
+    }
     const icon = event.target.closest('.pg-tab__icon-button');
     if (!icon || event.detail !== 0) return;
     selectTabs(true);
@@ -2477,7 +2544,8 @@
   // Без выделения текста: каретка встаёт в точку клика (x, y), а если клик мимо текста — в конец названия.
   function startTabRename(tabEl, x, y) {
     const t = findTab(+tabEl.dataset.id);
-    const text = $('.pg-tab__text', tabEl);
+    const caption = $('.pg-tab__text', tabEl);
+    const text = $('.pg-tab__label', caption);
     closeTabMenus();
     text.classList.add('is-editing');
     text.contentEditable = 'plaintext-only';
@@ -2510,7 +2578,7 @@
       renderTabs();
       renderTabsWin();
     };
-    text.addEventListener('input', () => { text.dataset.text = text.textContent; });
+    text.addEventListener('input', () => { caption.dataset.text = text.textContent; });
     text.addEventListener('blur', () => finish(true));
     text.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); text.blur(); }
@@ -2590,6 +2658,7 @@
   $('#tabsItems').addEventListener('click', (e) => { closeTabMenus(); openTabsWin(e.currentTarget); });
   $('#tabsDots').addEventListener('click', (e) => (tabDotsMenu.hidden ? openDotsMenu(e.currentTarget) : closeTabMenus()));
   tabsW.addEventListener('contextmenu', (e) => {
+    if (stage.classList.contains('is-dashboard-file-reading')) return;
     if (e.target.closest('.is-editing')) return;
     e.preventDefault();
     openDotsMenu($('#tabsDots'), e);
@@ -3361,9 +3430,23 @@
   let fontStylesOpener = null;
   let tabsFontOpener = null;
   let tabsAppearanceFrame;
+  let tabsAppearanceShadow;
   let tabsAppearanceReady = false;
   let tabsAppearanceRequested = false;
   let tabsAppearanceEntry;
+
+  function syncTabsAppearanceShadow() {
+    if (tabsAppearanceShadow.hidden || tabsAppearanceFrame.hidden) return;
+    const panel = $('#socialList', tabsAppearanceFrame.contentDocument);
+    const rect = panel.getBoundingClientRect();
+    Object.assign(tabsAppearanceShadow.style, {
+      left: `${tabsAppearanceFrame.offsetLeft + rect.left}px`,
+      top: `${tabsAppearanceFrame.offsetTop + rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      borderRadius: panel.ownerDocument.defaultView.getComputedStyle(panel).borderRadius,
+    });
+  }
 
   function positionTabsAppearance(position) {
     const windowStyle = getComputedStyle(tabsWin);
@@ -3380,7 +3463,10 @@
     const frameRoot = tabsAppearanceFrame.contentDocument?.documentElement;
     frameRoot?.style.setProperty('--appearance-left', `${panelLeft - left}px`);
     frameRoot?.style.setProperty('--appearance-top', `${panelTop - top}px`);
-    frameRoot?.style.setProperty('--appearance-shadow', windowStyle.boxShadow);
+    frameRoot?.style.setProperty('--appearance-shadow', fromToolbar ? 'none' : windowStyle.boxShadow);
+    tabsAppearanceShadow.style.boxShadow = windowStyle.boxShadow;
+    tabsAppearanceShadow.hidden = !fromToolbar;
+    syncTabsAppearanceShadow();
   }
 
   function closeFontStyles(restoreFocus = false) {
@@ -3430,6 +3516,7 @@
     tabsAppearanceRequested = false;
     if (tabsColorTarget) closeTabsColor();
     tabsAppearanceFrame.hidden = true;
+    tabsAppearanceShadow.hidden = true;
     tabsWin.classList.remove('is-appearance-open');
     const opener = tabsFontOpener ?? tabsAppearanceTrigger;
     opener.setAttribute('aria-expanded', 'false');
@@ -3447,6 +3534,7 @@
     tabsAppearanceFrame.contentDocument.dispatchEvent(new CustomEvent('tabs-appearance-view', { detail: view }));
     positionTabsAppearance();
     tabsAppearanceFrame.hidden = false;
+    syncTabsAppearanceShadow();
     syncTabsColor();
     tabsWin.classList.add('is-appearance-open');
     (tabsFontOpener ?? tabsAppearanceTrigger).setAttribute('aria-expanded', 'true');
@@ -3460,12 +3548,17 @@
     tabsAppearanceRequested = true;
     tabsAppearanceEntry = structuredClone({ tabsColors, tabsRestColors, tabsAppearance });
     if (!tabsAppearanceFrame) {
+      tabsAppearanceShadow = el('div', 'tabs-appearance-shadow');
+      tabsAppearanceShadow.hidden = true;
+      tabsAppearanceShadow.setAttribute('aria-hidden', 'true');
+      stage.append(tabsAppearanceShadow);
       tabsAppearanceFrame = el('iframe', 'tabs-appearance-frame');
       tabsAppearanceFrame.title = 'Оформление вкладок';
       tabsAppearanceFrame.hidden = true;
       tabsAppearanceFrame.src = 'scenarios/common-appearance/index.html?mode=advanced&panel=appearance';
       tabsAppearanceFrame.addEventListener('load', () => {
         const panel = $('#socialList', tabsAppearanceFrame.contentDocument);
+        new ResizeObserver(syncTabsAppearanceShadow).observe(panel);
         $('.pe__head', panel).addEventListener('pointerdown', (event) => {
           startDrag(event, panel, {
             frame: tabsAppearanceFrame,

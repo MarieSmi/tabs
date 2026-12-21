@@ -37,7 +37,10 @@ function incoming() {
 }
 
 export function renderDashboard(editing) {
-  return `<main class="viewer-workspace dashboard-workspace"><div class="dashboard-layout">
+  return `<main class="viewer-workspace dashboard-workspace">
+    ${editing ? `<div class="pg-head dashboard-search-row"><div class="pg-filters" aria-label="Фильтр за месяц"><span class="pg-filter">За месяц</span></div></div>` : ''}
+    <div class="dashboard-navigation" aria-hidden="true"></div>
+    <div class="dashboard-layout">
     <div class="dashboard-top"><section class="dashboard-widget discounts"><div class="discount-totals"><div><small>Сумма скидки</small> <span>128 256</span></div><div><small>Продажи</small><small>Сумма</small><span class="faded">1 024</span><span>512 384</span></div></div><div class="dashboard-chart-row">${chart('discount')}<div class="dashboard-legend">${discounts.map(([color,label,sales,sum])=>`<div><span class="legend-label"><i style="background:${color}"></i>${label}</span><span class="faded">${sales}</span><span>${sum}</span></div>`).join('')}</div></div></section>
     <section class="dashboard-widget company-chart">${heading('Компании')}<div class="dashboard-chart-row"><div class="dashboard-legend">${companies.map(([color,label,sum])=>`<div><span class="legend-label"><i style="background:${color}"></i>${label}</span><span>${sum}</span></div>`).join('')}</div>${chart('companies')}</div></section></div>
     <div class="dashboard-middle">${outgoing()}<section class="dashboard-widget company-list">${heading('Компании')}<div class="dashboard-widget-body">${accounts.map(([name,location,number])=>`<div><span>${name} <span class="faded">${location}</span></span><span class="faded">${number}</span></div>`).join('')}</div></section>
