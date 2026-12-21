@@ -150,7 +150,6 @@
       href: 'https://axure.tensor.ru/StandardsV8/guidelines.html', status: 'Запущено согласование 30.09.26',
     },
     devices: [
-      { id: 'laptop', icon: 'laptop', label: 'Ноутбук', disabled: true }, // пока есть только монитор 1600×900
       { id: 'monitor', icon: 'monitor', label: 'Монитор', size: '1600х900', name: 'монитор' },
     ],
     device: 'monitor',
@@ -2356,8 +2355,8 @@
     body.classList.toggle('with-filter-left', filterLeft);
     body.classList.toggle('with-filter-right', stage.dataset.variant === 'filter-right');
     const navigation = $('.dashboard-navigation', body);
-    if (navigation && (!tabsW.hidden || filterLeft)) {
-      if (filterLeft && !tabsW.hidden) navigation.style.setProperty('--dashboard-navigation-height', `${tabsList.offsetHeight}px`);
+    if (navigation && (!tabsW.hidden || (filterLeft && !reading))) {
+      if (filterLeft && !reading && !tabsW.hidden) navigation.style.setProperty('--dashboard-navigation-height', `${tabsList.offsetHeight}px`);
       else navigation.style.removeProperty('--dashboard-navigation-height');
       const paddingTop = parseFloat(body.ownerDocument.defaultView.getComputedStyle(navigation).paddingTop);
       dashboardFileNavigation.style.setProperty('--dashboard-file-tabs-top', `${navigation.getBoundingClientRect().top + paddingTop}px`);
