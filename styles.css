@@ -571,6 +571,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-filters { display: none; }
 .stage[data-scenario="tab-dash-head"]:is([data-variant="filters"], [data-variant="chip-filters"]) .pg-filters { display: flex; }
 #pageMain .pg-head { align-items: baseline; }
+#pageMain .pg-head[hidden], .pg-search[hidden], #rp-search .rp-add[hidden] { display: none; }
 .pg-navigation { flex: none; display: flex; flex-direction: column; min-height: var(--inline_height-inline_height_2xl, 36px); padding-top: var(--offset-offset_2xs, 4px); }
 .pg-tabs { flex: none; align-self: flex-end; display: flex; gap: 12px; height: 32px; }
 .page--skeleton .pg-tabs { anchor-name: --tabs-widget; }
