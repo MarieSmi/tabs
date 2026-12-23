@@ -970,7 +970,8 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
   padding: 6px 16px 2px 12px; color: var(--text-label_text-color, #8991a9); font-size: 12px; letter-spacing: -.1692px;
 }
 .rp-scope-menu__caption::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .04); }
-.rp-scope-menu__tabs { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+.rp-scope-menu__tabs { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; scrollbar-width: none; }
+.rp-scope-menu__tabs::-webkit-scrollbar { display: none; }
 .rp-scope-menu__tabs > .mw-menu__item { flex: none; }
 .rp-copy-notice {
   position: absolute; z-index: 140; right: 12px; bottom: 12px;
