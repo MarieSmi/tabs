@@ -3848,7 +3848,7 @@
         });
         text.textContent = t.title;
         const cmds = el('span', 'tw-row__cmds',
-          (canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--ghost btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xE65C;</span></button>' : '') +
+          (canDeleteTab(t) ? '<button class="tw-row__cmd btn btn--link btn--style-danger btn--icon" type="button" data-cmd="delete" aria-label="Удалить"><span class="btn__icon ico24" aria-hidden="true">&#xE65C;</span></button>' : '') +
           '<button class="tw-row__cmd btn btn--link btn--style-secondary btn--icon" type="button" data-cmd="more" aria-label="Ещё" aria-controls="tabRowMenu" aria-expanded="false"><span class="btn__icon ico ico--20" aria-hidden="true">&#xE9D9;</span></button>');
         const icon = tabsDisplay === 'name' ? null : createTabIcon(t.id, t.icon);
         if (icon || (tabsDisplay !== 'name' && !canConfigureTab(t))) {
