@@ -1340,7 +1340,9 @@
     closeTabMenus();
     openPublishNotice(trigger);
   }
-  headerPublish.addEventListener('click', () => confirmAllPublication(headerPublish));
+  headerPublish.addEventListener('click', () => {
+    if (stage.dataset.scenario !== 'dashboard-as-file') confirmAllPublication(headerPublish);
+  });
 
   function positionHeaderMenu(trigger, menu, close) {
     const r = stageRect(trigger);
@@ -2285,9 +2287,13 @@
     tabsW.classList.toggle('tabs--style-default', tabsStyle === 'default');
     tabsList.classList.toggle('tabs--size-4xl', tabsLarge);
     stage.classList.toggle('tabs-at-limit', tabs.length >= maxTabs);
-    headerPublish.disabled = !unpublishedTabs().some((tab) => !isTabPrivate(tab)) && !hasStructureChanges();
+    const fileMode = scenario === 'dashboard-as-file';
+    const canPublish = unpublishedTabs().some((tab) => !isTabPrivate(tab)) || hasStructureChanges();
+    headerPublish.disabled = !fileMode && !canPublish;
+    if (fileMode) headerPublish.removeAttribute('aria-haspopup');
+    else headerPublish.setAttribute('aria-haspopup', 'dialog');
     const tabDotsPublish = $('#tabDotsPublish');
-    tabDotsPublish.hidden = headerPublish.disabled;
+    tabDotsPublish.hidden = !canPublish;
     for (const personal of [false, true]) {
       const items = visible.filter((tab) => isTabPrivate(tab) === personal);
       if (!items.length) continue;

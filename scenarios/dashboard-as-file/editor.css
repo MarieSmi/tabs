@@ -16,6 +16,8 @@
 .header-actions { grid-column: 3; justify-content: flex-end; gap: 12px; }
 .editor-history { position: relative; gap: 12px; padding-right: 13px; }
 .editor-history::after { content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 1px; height: 24px; background: #00000014; }
+.file-publish { --s-icon: var(--toolbar); }
+.file-publish .icon-large { font-family: CbucLarge; font-size: 20px; }
 .zoom { gap: 6px; color: #313e78; }
 .zoom .icon-button { width: 24px; height: 24px; border-radius: 50%; background: transparent; }
 .zoom .icon-button:is(:hover,:focus-visible,:active) { color: #1e5391; background: transparent; }
