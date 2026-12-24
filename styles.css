@@ -571,6 +571,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pg-filters { display: none; }
 .stage[data-scenario="tab-dash-head"]:is([data-variant="filters"], [data-variant="chip-filters"]) .pg-filters { display: flex; }
 #pageMain .pg-head { align-items: baseline; }
+#pageMain .pg-head[hidden], .pg-search[hidden], #rp-search .rp-add[hidden] { display: none; }
 .pg-navigation { flex: none; display: flex; flex-direction: column; min-height: var(--inline_height-inline_height_2xl, 36px); padding-top: var(--offset-offset_2xs, 4px); }
 .pg-tabs { flex: none; align-self: flex-end; display: flex; gap: 12px; height: 32px; }
 .page--skeleton .pg-tabs { anchor-name: --tabs-widget; }
@@ -969,7 +970,8 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
   padding: 6px 16px 2px 12px; color: var(--text-label_text-color, #8991a9); font-size: 12px; letter-spacing: -.1692px;
 }
 .rp-scope-menu__caption::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .04); }
-.rp-scope-menu__tabs { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+.rp-scope-menu__tabs { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; scrollbar-width: none; }
+.rp-scope-menu__tabs::-webkit-scrollbar { display: none; }
 .rp-scope-menu__tabs > .mw-menu__item { flex: none; }
 .rp-copy-notice {
   position: absolute; z-index: 140; right: 12px; bottom: 12px;
@@ -1022,9 +1024,7 @@ button.mw-menu__item.rp-more-item { cursor: pointer; }
 .rp-chips { display: flex; flex-direction: column; gap: 8px; padding: 0 8px 12px; }
 .rp-chip { height: 36px; display: flex; align-items: center; padding: 6px 12px 6px 10px; background: #fff; border-radius: 8px; }
 .rp-chip__name { flex: 1; font-size: 14px; font-weight: 600; letter-spacing: -.1974px; line-height: 1; }
-.rp-chip__x { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; cursor: default; }
-.rp-chip__x img { flex: none; display: block; border-radius: 50%; transition: background-color .12s; }
-.rp-chip__x:hover img { background: rgba(51, 51, 51, .05); }
+.rp-chip__x.close-button { margin-inline: -4px; transition: color .12s; }
 
 /* «Можно добавить» */
 .rp-add { display: flex; flex-direction: column; gap: 7px; padding-top: 8px; }

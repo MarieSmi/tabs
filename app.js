@@ -1087,6 +1087,49 @@
   let rpOpen = null;
   const rpBtn = (name) => $(`.rp-btn[data-rp="${name}"]`);
 
+  const searchPanel = $('#rp-search');
+  const searchOptions = $('.rp-add', searchPanel);
+  const availableSearches = $('.rp-add__list', searchOptions);
+  const searchChip = $('.rp-chip', searchPanel).cloneNode(true);
+  const searchField = $('#pageMain .pg-search');
+  const searchRow = searchField.closest('.pg-head');
+  const headerActions = $('.pg-head__right', searchRow);
+
+  function updateSearchRow() {
+    searchField.hidden = !$('.rp-chip', searchPanel);
+    searchRow.hidden = searchField.hidden && ![...headerActions.children].some(
+      action => getComputedStyle(action).display !== 'none'
+    );
+  }
+
+  // Сценарий, вариант и лимит вкладок меняют видимость команд в шапке.
+  new MutationObserver(updateSearchRow).observe(stage, {
+    attributeFilter: ['class', 'data-scenario', 'data-variant']
+  });
+  updateSearchRow();
+
+  searchPanel.addEventListener('click', (event) => {
+    const remove = event.target.closest('.rp-chip__x');
+    const add = event.target.closest('.rp-add__item');
+    if (remove) {
+      const chip = remove.closest('.rp-chip');
+      const option = el('button', 'rp-add__item');
+      option.type = 'button';
+      option.textContent = $('.rp-chip__name', chip).textContent;
+      availableSearches.append(option);
+      chip.remove();
+    } else if (add) {
+      const chip = searchChip.cloneNode(true);
+      $('.rp-chip__name', chip).textContent = add.textContent;
+      searchOptions.before(chip);
+      add.remove();
+    } else {
+      return;
+    }
+    searchOptions.hidden = !availableSearches.childElementCount;
+    updateSearchRow();
+  });
+
   function openRp(name) {
     const win = $('#rp-' + name);
     closeRp();
