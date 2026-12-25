@@ -173,6 +173,7 @@
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
         { title: 'Описание', href: 'https://project.sbis.ru/shared/disk/a5c11b62-0565-4c5b-9707-a3e7814bd7f3' },
+        { title: 'Бизнес процессы', href: 'https://online.saby.ru/shared/disk/ab37cf34-c07b-42d5-aa08-b91e23a37bbc' },
       ] },
       { label: 'Develop', name: 'Зотов Андрей', links: [
         { title: 'Разработка макета', href: 'https://online.saby.ru/opendoc.html?guid=01a217f6-0b19-79d3-9558-f53c484444af&client=3' },
