@@ -404,7 +404,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .informers__fio img { position: absolute; left: 3.372px; top: 16.016px; }
 /* кнопка pale 24 (Figma nuC4KFMiS36uDWDUp9wKGl 17890:4318): фон background/contrast/pale_color, иконка s 16 icon/icon-color;
    ховер (17890:4334) — рамка border/hover_border-color, фон тот же; пока открыто меню «+ вкладка» — как ховер */
-.inf-plus { position: absolute; position-anchor: --tabs-widget; top: 62px; top: anchor(center, 62px); left: 50%; translate: -50% -50%; display: none; width: 24px; height: 24px; align-items: center; justify-content: center; padding-bottom: 1px; border: 1px solid transparent; border-radius: 100px; background: rgba(51, 51, 51, .05); }
+.inf-plus { position: absolute; position-anchor: --tabs-widget; top: 62px; top: anchor(center, 62px); left: 50%; translate: -50% calc(-50% - var(--offset-offset_2xs, 4px)); display: none; width: 24px; height: 24px; align-items: center; justify-content: center; padding-bottom: 1px; border: 1px solid transparent; border-radius: 100px; background: rgba(51, 51, 51, .05); }
 .inf-plus .ico { color: #333; }
 .inf-plus:hover, .inf-plus.is-active { border-color: #d0d0d0; }
 /* после добавления вкладки «+» остаётся — по нему создаются новые вкладки (кроме «По чипсе») */
